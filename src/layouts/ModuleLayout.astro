@@ -1,0 +1,21 @@
+---
+import EditorialLayout from './EditorialLayout.astro';
+import { connectionLabels } from '../config/module-connection';
+import type { CollectionEntry } from 'astro:content';
+interface Props { entry: CollectionEntry<'modules'>; related: CollectionEntry<'modules'>[] }
+const { entry, related } = Astro.props;
+const { title, description, group, connection } = entry.data;
+---
+<EditorialLayout title={`${title} | SGS Segurança`} {description} path={`/modulos/${entry.slug}/`} eyebrow={group} heading={title} parent={{href:'/modulos/',label:'Módulos'}} lead>
+  <div class="editorial-columns">
+    <article class="prose"><slot /></article>
+    <aside class="reading-note" aria-label="Conectividade e módulos relacionados">
+      <h2>Conectividade</h2>
+      <p>{connectionLabels[connection]}</p>
+      <a href="/plataforma/#conectividade">Veja o que funciona sem conexão</a>
+      <h2>Veja também</h2>
+      <ul>{related.map(item => <li><a href={`/modulos/${item.slug}/`}>{item.data.title}</a></li>)}</ul>
+      <a href="/contato/">Tirar uma dúvida</a>
+    </aside>
+  </div>
+</EditorialLayout>

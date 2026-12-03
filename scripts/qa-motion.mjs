@@ -14,7 +14,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const WA = 'https://wa.me/553186937268?text=Ol%C3%A1!%20Quero%20conhecer%20o%20SGS%20Seguran%C3%A7a.';
 const report = { errors: [], overflow: [], checks: {}, axe: {} };
 
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined });
 
 async function overflow(page, label) {
   const data = await page.evaluate((label) => {

@@ -1,0 +1,15 @@
+---
+import { navigation } from '../config/navigation';
+const { active } = Astro.props;
+---
+<header class="site-header inner-header">
+  <div class="container inner-nav">
+    <a class="brand" href="/" aria-label="SGS Segurança, início">
+      <img src="/logo-sgs-mark.svg" alt="" width="36" height="36" /> SGS Segurança
+    </a>
+    <nav aria-label="Navegação principal">
+      {navigation.map(({href,label}) => <a href={href} aria-current={active === href ? 'page' : undefined}>{label}</a>)}
+      <a class="btn btn-primary" href="/demonstracao/">Demonstração</a>
+    </nav>
+  </div>
+</header>

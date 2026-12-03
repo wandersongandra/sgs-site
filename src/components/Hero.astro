@@ -1,6 +1,5 @@
 ---
-import { site, whatsappUrl } from '../config';
-import WaIcon from './WaIcon.astro';
+import { site } from '../config/site';
 ---
 
 <section class="hero hero-dark" id="topo" data-hero aria-labelledby="hero-title">
@@ -21,18 +20,17 @@ import WaIcon from './WaIcon.astro';
         treinamentos e indicadores em um só lugar — para quem está na obra e para quem decide no escritório.
       </p>
       <div class="hero-actions">
-        <a class="btn btn-light" data-magnetic href={whatsappUrl()} target="_blank" rel="noopener noreferrer">
-          <WaIcon />
-          Falar no WhatsApp
+        <a class="btn btn-light" data-magnetic href="/demonstracao/">
+          Solicitar demonstração
         </a>
         <a class="btn btn-ghost-on-dark" href="#modulos">Ver módulos</a>
       </div>
       <div class="hero-meta" aria-label="Destaques">
         <span class="pill pill-on-dark">Funciona no celular</span>
-        <span class="pill pill-on-dark">Offline em APR, PT, checklists e não conformidades</span>
+        <span class="pill pill-on-dark">Fila offline em APR, PT e checklists preparados</span>
         <span class="pill pill-on-dark">{site.plansLabel}</span>
       </div>
-      <p class="mock-caption mock-caption-hero">A ilustração é um exemplo de interface, não um resultado de cliente.</p>
+      <p class="mock-caption mock-caption-hero">Exemplo ilustrativo com dados fictícios</p>
     </div>
 
     <div class="hero-stage" data-hero-stage data-tilt-root aria-hidden="true">

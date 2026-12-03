@@ -1,0 +1,11 @@
+---
+import LegalLayout from '../layouts/LegalLayout.astro';
+import { site } from '../config/site';
+---
+<LegalLayout title="Privacidade" description="Informações sobre os dados usados quando você solicita contato ou navega no site comercial do SGS." path="/privacidade/">
+  <h2>Escopo e contato</h2><p>Este aviso é sobre o site comercial do SGS, da Gandra Tecnologia. Dúvidas sobre o tratamento dos seus dados podem ser enviadas para <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a>. O ambiente do aplicativo não faz parte deste aviso.</p>
+  <h2>Quando você pede uma demonstração</h2><p>Usamos nome, e-mail, empresa e, se informados, telefone e mensagem para responder e organizar a conversa comercial solicitada. Não envie ASOs, prontuários, documentos de trabalhadores ou outros dados sensíveis neste formulário.</p>
+  <h2>Serviços usados para atender o pedido</h2><p>A Cloudflare hospeda o site e o Turnstile ajuda a verificar se o envio é legítimo. O Resend entrega o pedido por e-mail à equipe responsável. Eventuais dados técnicos de segurança seguem a finalidade do serviço. Ao escolher WhatsApp ou e-mail, também se aplicam as condições do canal escolhido.</p>
+  <h2>Guarda, direitos e solicitações</h2><p>Os dados são mantidos pelo período necessário para tratar o pedido e atender às obrigações aplicáveis. Você pode procurar nosso canal de privacidade para solicitar acesso, correção ou informações sobre exclusão e demais direitos aplicáveis.</p>
+  <p>Para a navegação, consulte também o <a href="/cookies/">aviso de cookies</a>.</p>
+</LegalLayout>

@@ -1,4 +1,5 @@
 ---
+import { claims } from "../data/claims-policy";
 import { offlineCaps } from '../data/content';
 ---
 
@@ -6,10 +7,9 @@ import { offlineCaps } from '../data/content';
   <div class="container split">
     <div>
       <p class="eyebrow">Uso em campo</p>
-      <h2 id="offline-title">Funciona no celular, mesmo sem internet.</h2>
+      <h2 id="offline-title">Uso no celular, com offline nos fluxos preparados.</h2>
       <p class="lede">
-        Nos módulos preparados, o técnico continua registrando. Quando a rede volta, o SGS sincroniza.
-        Offline vale para APR, PT, checklists e não conformidades.
+        {claims.offlineQueue}
       </p>
     </div>
     <ul class="checklist">

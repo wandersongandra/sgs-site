@@ -1,0 +1,33 @@
+---
+import { site, whatsappUrl } from '../../config/site';
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY?.trim();
+---
+<section class="lead-panel" aria-labelledby="lead-title">
+  <h2 id="lead-title">Solicite uma demonstração</h2>
+  {siteKey ? <>
+    <p id="lead-help">Informe seu contato e o contexto da empresa. Não envie documentos de trabalhadores nem informações de saúde.</p>
+    <noscript><p>O formulário requer JavaScript para verificar o envio. Use o WhatsApp ou o e-mail abaixo.</p></noscript>
+    <form class="lead-form" data-lead-form data-turnstile-sitekey={siteKey} method="post" action="/api/lead" aria-describedby="lead-help">
+      <label for="lead-name">Nome (obrigatório)</label>
+      <input id="lead-name" name="name" autocomplete="name" minlength="2" maxlength="100" required />
+      <label for="lead-company">Empresa (obrigatório)</label>
+      <input id="lead-company" name="company" autocomplete="organization" minlength="2" maxlength="150" required />
+      <label for="lead-email">E-mail (obrigatório)</label>
+      <input id="lead-email" name="email" type="email" autocomplete="email" maxlength="200" required />
+      <label for="lead-phone">Telefone (opcional)</label>
+      <input id="lead-phone" name="phone" type="tel" autocomplete="tel" maxlength="30" />
+      <label for="lead-message">O que você quer ver? (opcional)</label>
+      <textarea id="lead-message" name="message" rows="4" maxlength="1200"></textarea>
+      <div hidden><label for="lead-website">Deixe este campo vazio</label><input id="lead-website" name="website" tabindex="-1" autocomplete="off" /></div>
+      <label><input type="checkbox" name="privacyAcknowledged" required /> Li o <a href="/privacidade/">aviso de privacidade</a>.</label>
+      <div data-turnstile-widget></div>
+      <button class="btn btn-primary" type="submit" disabled>Enviar pedido</button>
+      <p role="status" aria-live="polite" data-lead-status>Carregando verificação do formulário.</p>
+    </form>
+  </> : <p>O formulário ainda não está disponível neste ambiente. Você pode falar conosco pelos canais abaixo.</p>}
+  <p><a href={whatsappUrl()} target="_blank" rel="noopener noreferrer">Conversar no WhatsApp</a> ou <a href={`mailto:${site.supportEmail}`}>enviar e-mail</a>.</p>
+</section>
+<script>
+  import { bootLeadForm } from '../../scripts/lead-form';
+  bootLeadForm();
+</script>

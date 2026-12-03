@@ -1,0 +1,25 @@
+---
+import EditorialLayout from '../layouts/EditorialLayout.astro';
+import { claims } from '../data/claims-policy';
+---
+<EditorialLayout title="Plataforma de gestão de SST para empresas | SGS" description="Veja como campo, gestão e auditoria usam o SGS para organizar registros, acompanhar pendências e encontrar evidências pelo navegador." path="/plataforma/" eyebrow="Sistema de Gestão de Segurança do Trabalho" heading="Do registro à decisão" lead>
+  <div class="editorial-columns">
+    <article class="prose">
+      <h2>Prepare a atividade</h2>
+      <p>A equipe de SST registra os riscos, distribui responsabilidades e encaminha a revisão antes do início. Veja a <a href="/modulos/apr/">APR</a>, a <a href="/modulos/pt/">Permissão de Trabalho</a> e o <a href="/modulos/did/">Início do Dia</a>.</p>
+      <h2>Registre o que aconteceu no campo</h2>
+      <p>Quem executa a inspeção preenche o <a href="/modulos/checklists/">checklist</a> e registra as evidências. Quando encontra um desvio, a equipe organiza a <a href="/modulos/nao-conformidades/">não conformidade</a>, o responsável e o prazo de acompanhamento.</p>
+      <h2>Recupere o histórico</h2>
+      <p>Gestores podem acompanhar indicadores e pendências. A equipe de auditoria pode consultar os registros e a <a href="/governanca-documental/">conferência de documentos</a> de acordo com as permissões aplicáveis.</p>
+      <h2 id="conectividade">O que funciona no celular sem conexão?</h2>
+      <p>O acesso em campo é feito pelo navegador no celular. Os limites dependem do módulo:</p>
+      <ul><li>{claims.offlineQueue}</li><li>{claims.offlineRead}</li><li>{claims.online}</li></ul>
+      <p>Antes de sair para campo, confirme que o fluxo está preparado e que a informação necessária já foi carregada. Ao voltar à rede, confira se a fila foi sincronizada.</p>
+    </article>
+    <aside class="reading-note">
+      <h2>Na demonstração</h2>
+      <p>Escolha uma rotina da sua empresa: inspeção de campo, emissão de uma permissão ou acompanhamento de pendências. Assim a conversa parte do processo que você já usa.</p>
+      <a href="/modulos/">Explorar o catálogo</a>
+    </aside>
+  </div>
+</EditorialLayout>

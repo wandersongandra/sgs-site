@@ -1,20 +1,12 @@
 :root {
-  --blue-core: #1d5b8d;
-  --blue-deep: #0d3457;
-  --blue-mid: #5e99dc;
   --blue-logo: #06437f;
-  --surface: #fcfeff;
   --surface-soft: #eef4fa;
-  --ink: #0f2438;
-  --ink-muted: #3d556c;
   --line: rgba(13, 52, 87, 0.12);
-  --ok: #1f7a4d;
-  --warn: #9a6700;
   --shadow: 0 22px 60px rgba(13, 52, 87, 0.16);
   --radius: 20px;
   --radius-sm: 14px;
   --max: 1160px;
-  --font: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+  --font: "Inter", "Noto Sans", "Segoe UI", system-ui, sans-serif;
   --font-display: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui, sans-serif;
   --ls-display: -0.03em;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -70,7 +62,7 @@ textarea {
 }
 
 :focus-visible {
-  outline: 3px solid var(--blue-mid);
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 
@@ -3142,4 +3134,22 @@ html:has(#pausar-movimento:checked) .section-dark::after,
     visibility: visible !important;
   }
   .section-passage { display: none !important; }
+}
+
+.home-catalog-link { padding-bottom: 1.5rem; color: var(--blue-core); }
+/* O painel do herói é uma ilustração; não usar cor semântica como prova de status real. */
+.hero.hero-dark .dash-item .status { color: var(--blue-deep); background: #eaf4fb; }
+/* O header sticky começa sobre o fundo claro, antes de alcançar o herói. */
+.site-header.header-over-hero {
+  background: var(--surface);
+  border-bottom-color: var(--border);
+}
+.site-header.header-over-hero .brand span,
+.site-header.header-over-hero .nav-links a:not(.btn) {
+  color: var(--blue-deep);
+}
+.site-header.header-over-hero .nav-toggle span,
+.site-header.header-over-hero .nav-toggle span::before,
+.site-header.header-over-hero .nav-toggle span::after {
+  background: var(--blue-deep);
 }

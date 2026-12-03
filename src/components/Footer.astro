@@ -1,11 +1,12 @@
 ---
-import { site, whatsappUrl } from '../config';
+import { site, whatsappUrl } from '../config/site';
+import { navigation, legalNavigation } from '../config/navigation';
 ---
 
 <footer class="site-footer footer-v4">
   <div class="container footer-grid">
     <div>
-      <a class="brand" href="#topo">
+      <a class="brand" href="/">
         <img src="/logo-sgs-mark.svg" alt="" width="36" height="36" />
         <span>{site.name}</span>
       </a>
@@ -32,9 +33,9 @@ import { site, whatsappUrl } from '../config';
     <div>
       <strong>Institucional</strong>
       <ul>
-        <li><a href="#modulos">Módulos</a></li>
-        <li><a href="#faq">Perguntas frequentes</a></li>
-        <li><span>{site.plansLabel}</span></li>
+        {navigation.map(({href,label}) => <li><a href={href}>{label}</a></li>)}
+        <li><a href="/contato/">Contato</a></li>
+        {legalNavigation.map(({href,label}) => <li><a href={href}>{label}</a></li>)}
       </ul>
     </div>
   </div>

@@ -1,4 +1,5 @@
 ---
+import { claims } from "../data/claims-policy";
 import { sophieTasks, sophieChat } from '../data/content';
 ---
 
@@ -6,9 +7,9 @@ import { sophieTasks, sophieChat } from '../data/content';
   <div class="container">
     <div class="section-head">
       <p class="eyebrow">Sophie IA</p>
-      <h2 id="sophie-title">Uma assistente que fala a língua da segurança do trabalho.</h2>
+      <h2 id="sophie-title">Uma assistente opcional para apoiar a equipe de SST.</h2>
       <p>
-        Análise e apoio com dados da sua empresa, com controle de acesso e cuidado com informações sensíveis.
+        {claims.sophie}
       </p>
     </div>
 
@@ -18,7 +19,7 @@ import { sophieTasks, sophieChat } from '../data/content';
         <div>
           <h3 style="font-size:1.35rem; margin-bottom:0.4rem;">Sophie</h3>
           <p style="margin:0; color: var(--ink-muted);">
-            Exemplos ilustrativos do tipo de ajuda que ela oferece no sistema.
+            Exemplo ilustrativo com dados fictícios.
           </p>
           <div class="tag-cloud" aria-label="Capacidades da Sophie">
             {sophieTasks.map((t) => <span class="pill">{t}</span>)}

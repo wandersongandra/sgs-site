@@ -20,6 +20,7 @@ import Footer from '../components/Footer.astro';
   <main id="conteudo">
     <Hero />
     <Value />
+    <div class="container home-catalog-link"><a href="/plataforma/">Conheça a plataforma e veja como os registros se conectam</a></div>
     <Audience />
     <Marquee />
     <Modules />
@@ -33,3 +34,8 @@ import Footer from '../components/Footer.astro';
   </main>
   <Footer />
 </BaseLayout>
+
+<script>
+  import { initMotion } from '../scripts/motion';
+  initMotion();
+</script>

@@ -1,0 +1,17 @@
+---
+import EditorialLayout from '../layouts/EditorialLayout.astro';
+import { claims } from '../data/claims-policy';
+---
+<EditorialLayout title="Governança documental e conferência | SGS" description="Entenda como o SGS organiza histórico, aprovação, assinatura operacional e verificação dos documentos preparados para conferência." path="/governanca-documental/" eyebrow="Documentos e evidências" heading="Governança documental" lead>
+  <article class="prose">
+    <h2>Da criação à aprovação</h2>
+    <p>O registro operacional reúne campos e evidências da atividade. Quando o fluxo inclui aprovação, o histórico ajuda a saber quem participou da revisão e quando cada etapa ocorreu.</p>
+    <h2>Assinatura operacional</h2><p>{claims.signature}</p>
+    <p>A empresa deve definir que forma de aceite é apropriada ao documento e ao seu procedimento. O recurso não é uma garantia de validade jurídica para qualquer finalidade.</p>
+    <h2>Conferência fora do fluxo interno</h2><p>{claims.verification}</p>
+    <p>Na demonstração, compare o código apresentado no documento com a página de conferência. Não use documentos de trabalhadores reais para esse teste.</p>
+    <h2>Acesso e retenção</h2>
+    <p>Permissões, versão do documento e prazos de guarda devem ser discutidos na implantação. A disponibilidade de um registro pode mudar de acordo com a política aplicável.</p>
+    <p><a href="/seguranca-e-privacidade/">Conheça os controles de segurança e privacidade</a>.</p>
+  </article>
+</EditorialLayout>

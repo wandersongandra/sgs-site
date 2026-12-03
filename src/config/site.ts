@@ -2,14 +2,16 @@
  * Dados confirmados do produto SGS. Não inventar clientes, preços ou CNPJ.
  */
 
+import { SITE_ORIGIN } from './origin.mjs';
+
 export const site = {
   name: 'SGS Segurança',
   shortName: 'SGS',
   title: 'SGS Segurança | Gestão de Segurança do Trabalho',
   description:
-    'Sistema para gestão de Segurança e Saúde do Trabalho: análise de risco, permissão de trabalho, checklists, documentos, treinamentos, exames e indicadores — com uso em campo e Sophie IA.',
+    'Sistema de gestão de SST para empresas: APR, PT, checklists, evidências, documentos e acompanhamento de pendências do campo ao escritório.',
   locale: 'pt-BR',
-  url: 'https://sgsseguranca.com.br',
+  url: SITE_ORIGIN,
   appLoginUrl: 'https://app.sgsseguranca.com.br/login',
   supportEmail: 'suporte@sgsseguranca.com.br',
   /** E.164 sem +. Número informado pelo responsável. */

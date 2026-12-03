@@ -1,9 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import WaIcon from '../components/WaIcon.astro';
-import { site, whatsappUrl } from '../config';
+import { site, whatsappUrl } from '../config/site';
 ---
-<BaseLayout title="Página não encontrada | SGS Segurança" description="A página que você procurou não existe." noindex path="/404">
+<BaseLayout motion={false} title="Página não encontrada | SGS Segurança" description="A página que você procurou não existe." noindex path="/404">
   <main id="conteudo">
     <section class="cta-bleed" aria-labelledby="nf-title" style="min-height:100vh;display:grid;align-items:center;">
       <div class="cta-bleed-bg" aria-hidden="true"></div>

@@ -1,7 +1,10 @@
 ---
 import '@fontsource-variable/plus-jakarta-sans/wght.css';
+import '../styles/tokens.css';
 import '../styles/global.css';
-import { site } from '../config';
+import { site } from '../config/site';
+import { canonicalUrl, indexable as isIndexable } from '../lib/seo';
+import { schemaFor, safeJsonLd } from '../data/seo-schemas';
 import Preloader from '../components/Preloader.astro';
 import fontLatin from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url';
 
@@ -11,41 +14,14 @@ interface Props {
   /** Força noindex (ex.: 404), independente do PUBLIC_INDEXABLE. */
   noindex?: boolean;
   path?: string;
+  motion?: boolean;
 }
 
-const { title = site.title, description = site.description, noindex = false, path = '/' } = Astro.props;
-const indexable = import.meta.env.PUBLIC_INDEXABLE === 'true' && !noindex;
-const canonical = new URL(path, site.url).href;
-const ogImage = new URL('/og-image.png', site.url).href;
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'Organization',
-      '@id': `${site.url}/#org`,
-      name: site.name,
-      url: `${site.url}/`,
-      logo: new URL('/icon-512.png', site.url).href,
-      email: site.supportEmail,
-      contactPoint: {
-        '@type': 'ContactPoint',
-        contactType: 'sales',
-        telephone: '+55-31-8693-7268',
-        availableLanguage: 'pt-BR',
-      },
-    },
-    {
-      '@type': 'SoftwareApplication',
-      name: 'SGS Segurança',
-      applicationCategory: 'BusinessApplication',
-      operatingSystem: 'Web',
-      inLanguage: 'pt-BR',
-      url: `${site.url}/`,
-      description,
-      publisher: { '@id': `${site.url}/#org` },
-    },
-  ],
-};
+const { title = site.title, description = site.description, noindex = false, path = '/', motion = true } = Astro.props;
+const indexable = isIndexable(import.meta.env.PUBLIC_INDEXABLE, noindex);
+const canonical = canonicalUrl(path);
+const ogImage = new URL('/images/og/sgs.png', site.url).href;
+const jsonLd = schemaFor(path, title, description);
 ---
 
 <!doctype html>
@@ -80,7 +56,7 @@ const jsonLd = {
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
-    {!noindex && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    {!noindex && <script type="application/ld+json" set:html={safeJsonLd(jsonLd)} />}
     <script is:inline>
       document.documentElement.classList.remove('no-js');
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -98,6 +74,7 @@ const jsonLd = {
   </head>
   <body>
     <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+    {motion && <>
     <div class="motion-control">
       <label class="motion-pause-label">
         <input type="checkbox" id="pausar-movimento" class="motion-pause-input" data-motion-toggle />
@@ -108,10 +85,7 @@ const jsonLd = {
     </div>
     <Preloader />
     <div class="section-passage" data-passage aria-hidden="true"></div>
+    </>}
     <slot />
-    <script>
-      import { initMotion } from '../scripts/motion';
-      initMotion();
-    </script>
   </body>
 </html>

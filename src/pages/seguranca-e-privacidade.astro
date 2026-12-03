@@ -1,0 +1,18 @@
+---
+import EditorialLayout from '../layouts/EditorialLayout.astro';
+import { claims } from '../data/claims-policy';
+---
+<EditorialLayout title="Segurança e privacidade no SGS" description="Entenda os controles de acesso, as práticas de tratamento de dados e os limites de uso da assistência de IA no SGS." path="/seguranca-e-privacidade/" eyebrow="Controles do produto" heading="Segurança e privacidade" lead>
+  <article class="prose">
+    <h2>Acesso por papel e por empresa</h2>
+    <p>Na implantação, defina quais empresas, unidades e registros cada perfil precisa acessar. Revise as permissões na mudança de função e quando alguém sair da equipe.</p>
+    <h2>Registros e trilha de auditoria</h2>
+    <p>Use o histórico de ações e aprovações para reconstruir o fluxo de um documento. A abrangência do histórico varia conforme a ação e o módulo.</p>
+    <h2>Dados de saúde</h2>
+    <p>Restrinja o acesso ao que cada função precisa saber. A rotina administrativa pode acompanhar prazos e registros de <a href="/modulos/exames-ocupacionais/">exames ocupacionais</a> sem expor detalhes clínicos ao restante da operação.</p>
+    <h2>Sophie IA</h2><p>{claims.sophie}</p>
+    <p>Não use saídas da assistência como aprovação de atividade, parecer técnico ou decisão clínica. Na implantação, confirme quais dados podem ser usados e quais recursos estão habilitados.</p>
+    <h2>Dados deste site de apresentação</h2>
+    <p>A <a href="/privacidade/">política de privacidade do site</a> descreve o pedido comercial e seus canais. O uso do aplicativo segue as condições da contratação e as políticas aplicáveis a ele.</p>
+  </article>
+</EditorialLayout>

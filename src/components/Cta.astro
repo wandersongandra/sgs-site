@@ -1,5 +1,5 @@
 ---
-import { site, whatsappUrl } from '../config';
+import { site, whatsappUrl } from '../config/site';
 import WaIcon from './WaIcon.astro';
 ---
 
@@ -11,10 +11,11 @@ import WaIcon from './WaIcon.astro';
       Quer conhecer o SGS<br />na sua operação?
     </h2>
     <p class="cta-lede">
-      Fale conosco no WhatsApp {site.whatsappDisplay}. {site.plansLabel}.
+      Peça uma demonstração voltada para a rotina da sua equipe. {site.plansLabel}.
     </p>
     <div class="hero-actions">
-      <a class="btn btn-light btn-xl" data-magnetic href={whatsappUrl()} target="_blank" rel="noopener noreferrer">
+      <a class="btn btn-light btn-xl" href="/demonstracao/">Solicitar demonstração</a>
+      <a class="btn btn-ghost-on-dark" data-magnetic href={whatsappUrl()} target="_blank" rel="noopener noreferrer">
         <WaIcon />
         Abrir WhatsApp
       </a>

@@ -1,0 +1,23 @@
+---
+import { getCollection } from 'astro:content';
+import EditorialLayout from '../../layouts/EditorialLayout.astro';
+import { connectionLabels } from '../../config/module-connection';
+const modules = (await getCollection('modules')).sort((a,b) => a.data.order - b.data.order);
+const groups = [...new Set(modules.map(entry => entry.data.group))];
+---
+<EditorialLayout title="Módulos de gestão de SST | SGS Segurança" description="Veja como o SGS organiza a rotina de campo, o acompanhamento de desvios e os registros de saúde ocupacional." path="/modulos/" eyebrow="Catálogo do produto" heading="Módulos do SGS" lead>
+  {groups.map(group => <section class="module-group">
+    <h2>{group}</h2>
+    <div class="editorial-grid">
+      {modules.filter(item => item.data.group === group).map(({slug,data}) =>
+        <article class="editorial-card">
+          <p class="eyebrow">{data.code}</p>
+          <h3><a href={`/modulos/${slug}/`}>{data.title}</a></h3>
+          <p>{data.description}</p>
+          <small>{connectionLabels[data.connection]}</small>
+        </article>
+      )}
+    </div>
+  </section>)}
+  <p><a href="/plataforma/">Entenda como os módulos se conectam na plataforma</a>.</p>
+</EditorialLayout>

@@ -2,6 +2,12 @@
 import { moduleGroups } from '../data/content';
 import ModuleIcon from './ModuleIcon.astro';
 
+const modulePaths: Record<string, string> = {
+  APR: 'apr', PT: 'pt', ARR: 'arr', DDS: 'dds', DID: 'did',
+  Checklists: 'checklists', 'Não conformidades': 'nao-conformidades', RDO: 'rdo',
+  Treinamentos: 'treinamentos', 'Exames médicos': 'exames-ocupacionais',
+};
+
 const mockRows: Record<string, { title: string; status: string; tone: string }[]> = {
   campo: [
     { title: 'APR · Altura', status: 'Aprovada', tone: 'ok' },
@@ -76,6 +82,7 @@ const mockRows: Record<string, { title: string; status: string; tone: string }[]
         >
           <div class="mod-mock">
             <div class="label">{group.mockLabel}</div>
+            <p class="mock-caption">Exemplo ilustrativo com dados fictícios</p>
             <h3>{group.title}</h3>
             <p style="margin:0 0 1rem; opacity:0.85;">{group.lead}</p>
             <div class="mod-mock-list">
@@ -92,7 +99,7 @@ const mockRows: Record<string, { title: string; status: string; tone: string }[]
               <article class="mod-card" data-spotlight>
                 <ModuleIcon name={item.icon} />
                 <div>
-                  <h3>{item.name}</h3>
+                  <h3>{modulePaths[item.name] ? <a href={`/modulos/${modulePaths[item.name]}/`}>{item.name}</a> : item.name}</h3>
                   {item.full !== item.name && <div class="full">{item.full}</div>}
                 </div>
                 <p>{item.desc}</p>
@@ -104,4 +111,5 @@ const mockRows: Record<string, { title: string; status: string; tone: string }[]
     }
     </div>
   </div>
+  <div class="container"><a class="btn btn-primary" href="/modulos/">Explorar todos os módulos</a></div>
 </section>

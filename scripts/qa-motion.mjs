@@ -75,7 +75,7 @@ try {
  const noJs=await browser.newContext({javaScriptEnabled:false,viewport:{width:360,height:800},reducedMotion:'reduce'});
  const p=await noJs.newPage();
  await p.goto(base+'/');
- assert.ok(await p.getByRole('heading',{name:'Gestão de SST para campo e escritório'}).isVisible());
+ assert.ok(await p.getByRole('heading',{name:'Segurança do trabalho, do campo à gestão'}).isVisible());
  assert.ok(await p.getByRole('navigation',{name:'Navegação principal'}).getByRole('link',{name:'Visão geral'}).isVisible());
  assert.equal(await p.locator('[data-mod-panel]:visible').count(),5);
  assert.ok(await p.getByRole('heading',{name:'O caminho de um registro no SGS'}).isVisible());

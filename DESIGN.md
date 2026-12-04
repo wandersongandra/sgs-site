@@ -9,3 +9,8 @@ A revisão foi feita para equipes que avaliam software de SST: ela prioriza a ro
 - A imagem social também segue a paleta e não inclui resultado, cliente ou captura artificial. Capturas reais poderão ser avaliadas quando houver material autorizado e anonimizado.
 
 Rode `npm run validate` e, contra a build local com headers, `node scripts/qa-motion.mjs`. Os scripts históricos de gravação de maquetes não representam a Home atual. Não há deploy nesta revisão.
+
+## Revisão da abertura
+
+A abertura agora usa fotografia de contexto industrial, não imagem do aplicativo. O catálogo, o formulário e as demais rotas mantêm o tratamento anterior. Esta rodada ajusta só a Home acima da dobra.
+Interior industrial, foto disponibilizada no [catálogo Unsplash](https://unsplash.com/es/s/fotos/empresa-industrial), identificador de imagem `photo-1600683550547-2c38a96fb400). [Licença Unsplash](https://unsplash.com/license). A foto é ilustrativa; não mostra a interface do SGS, cliente, parceiro ou instalação da Gandra Tecnologia.

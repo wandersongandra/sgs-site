@@ -1,34 +1,30 @@
 ---
-const flow = [
-  { name: 'Preparar a atividade', detail: 'APR, Permissão de Trabalho e Início do Dia' },
-  { name: 'Registrar a execução', detail: 'Inspeções, checklists e evidências de campo' },
-  { name: 'Acompanhar o que falta', detail: 'Desvios, responsáveis, prazos e documentos' },
-];
+import '../styles/hero.css';
 ---
-<section class="business-hero" id="topo" aria-labelledby="hero-title">
-  <div class="container business-hero__grid">
-    <div>
-      <p class="eyebrow">Sistema de Gestão de Segurança do Trabalho</p>
-      <h1 id="hero-title">Gestão de SST para campo e escritório</h1>
-      <p class="hero-intro">Organize análises de risco, permissões de trabalho e inspeções. Quem está no campo registra o que aconteceu. Quem acompanha a operação encontra os documentos, as evidências e as pendências.</p>
-      <div class="actions">
-        <a class="btn btn-primary" href="/demonstracao/">Solicitar demonstração</a>
-        <a class="btn btn-outline" href="/modulos/">Conhecer os módulos</a>
+<section class="opening" id="topo" aria-labelledby="hero-title">
+  <div class="opening__content">
+    <div class="opening__copy">
+      <p class="opening__eyebrow">SGS Segurança <span aria-hidden="true">/</span> Software de SST</p>
+      <h1 id="hero-title">Segurança do trabalho, do campo à gestão</h1>
+      <p class="opening__intro">Registre APRs, permissões e inspeções. Acompanhe pendências e encontre as evidências da sua operação num só lugar.</p>
+      <div class="actions opening__actions">
+        <a class="btn btn-light" href="/demonstracao/">Solicitar demonstração</a>
+        <a class="opening__link" href="/modulos/">Ver os módulos</a>
       </div>
-      <p class="hero-note">Acesso pelo navegador no celular e no computador. Planos sob consulta.</p>
+      <p class="opening__note">No navegador, no celular e no computador.</p>
     </div>
-    <figure class="flow-sheet">
-      <figcaption>
-        <span>SGS · APLICAÇÃO NA ROTINA</span>
-        <strong>Da preparação ao acompanhamento</strong>
-      </figcaption>
-      <ol>
-        {flow.map(({name,detail}, i) => <li>
-          <span class="flow-sheet__index" aria-hidden="true">{String(i+1).padStart(2,'0')}</span>
-          <div><strong>{name}</strong><p>{detail}</p></div>
-        </li>)}
-      </ol>
-      <div class="flow-sheet__foot"><a href="/plataforma/">Como funciona a plataforma</a></div>
-    </figure>
   </div>
+  <figure class="opening__photo">
+    <img
+      src="/images/hero/sgs-industria-1280.webp"
+      srcset="/images/hero/sgs-industria-640.webp 640w, /images/hero/sgs-industria-1280.webp 1280w"
+      sizes="(max-width: 760px) 100vw, 51vw"
+      width="1280"
+      height="854"
+      alt="Interior de uma instalação industrial, com equipamentos e estruturas metálicas."
+      fetchpriority="high"
+      decoding="async"
+    />
+    <figcaption>Fotografia ilustrativa de ambiente industrial</figcaption>
+  </figure>
 </section>

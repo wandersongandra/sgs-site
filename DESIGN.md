@@ -1,16 +1,19 @@
-# Direção visual empresarial do SGS
+# Direção visual do site comercial SGS
 
-A revisão foi feita para equipes que avaliam software de SST: ela prioriza a rotina que o produto organiza, a leitura das áreas e o pedido de uma demonstração. O site reaproveita o repositório existente, seus módulos, SEO e formulário.
+## Tese
+O SGS precisa parecer um software para quem administra segurança do trabalho, não um site institucional sobre indústria. A Home abre com um problema da rotina de campo e mostra a ligação entre registro, tratativa e histórico. A ilustração é um desenho vetorial original de uma plataforma, com legenda. Não é captura do app, cliente, documento operacional ou desenho para execução.
 
-- Paleta: azul-marinho acinzentado, superfícies brancas e cinza claro. Inter local, contraste de texto e foco verificável.
-- Home: ilustrações simuladas com métricas, chat, letreiros e efeitos de painel saíram. A abertura mostra um fluxograma editorial com três passos, sem afirmar que seja uma captura real.
-- Escala moderada, seções com alinhamento editorial e linhas divisórias no lugar de cartões idênticos. Chamadas comerciais diretas.
-- GSAP permanece apenas na transição curta da aba escolhida. Lenis é usado sob demanda para âncoras no desktop, sem interferir no scroll normal; quem reduz movimento recebe navegação nativa. Sem JavaScript, os links do menu e todos os grupos de módulos continuam visíveis.
-- A imagem social também segue a paleta e não inclui resultado, cliente ou captura artificial. Capturas reais poderão ser avaliadas quando houver material autorizado e anonimizado.
+## Referências e escolhas
+- [HammerTech](https://www.hammertech.com/en-us/product/platform): apresenta inspeções, permissões e trabalho de campo como tarefas concretas. No SGS, uma inspeção dá contexto a três links para páginas existentes.
+- [Procore](https://www.procore.com/): exposição do produto ligada à rotina da obra e caminho direto para a demonstração. No SGS, há uma chamada principal já na abertura e uma demonstração que pode partir de um processo da equipe.
+- [Linear](https://linear.app/): hierarquia que separa claramente proposta, visual e detalhe técnico. No SGS, aplicamos isso à leitura de uma prancha técnica, sem reproduzir a identidade ou simular uma interface.
+- [SOC](https://www.soc.com.br/): organização por responsabilidades de SST. O catálogo do SGS mantém os grupos reais, sem importar alegações, números ou funcionalidades de concorrentes.
 
-Rode `npm run validate` e, contra a build local com headers, `node scripts/qa-motion.mjs`. Os scripts históricos de gravação de maquetes não representam a Home atual. Não há deploy nesta revisão.
+## Implementação
+- Logotipo original, tipografia Inter local, base quente clara, azul petróleo e linhas finas. A cor escura fica restrita à prancha e ao fechamento comercial.
+- A primeira seção depois da abertura desenvolve o exemplo. Módulos, perfis de equipe, conectividade, Sophie, governança e perguntas seguem na Home, com as mesmas rotas e sem alterar as regras de negócio.
+- As abas mantêm a transição curta, o teclado e a alternativa sem JavaScript. Âncoras continuam nativas sob preferência de movimento reduzido.
+- O SVG é estático, servido localmente, sem dependências e com dimensões declaradas. Foi retirada a foto genérica da revisão anterior.
+- A ilustração complementa o conteúdo, sem substituí-lo. O exemplo não afirma integração automática com um cliente ou recurso inexistente.
 
-## Revisão da abertura
-
-A abertura agora usa fotografia de contexto industrial, não imagem do aplicativo. O catálogo, o formulário e as demais rotas mantêm o tratamento anterior. Esta rodada ajusta só a Home acima da dobra.
-Interior industrial, foto disponibilizada no [catálogo Unsplash](https://unsplash.com/es/s/fotos/empresa-industrial), identificador de imagem `photo-1600683550547-2c38a96fb400). [Licença Unsplash](https://unsplash.com/license). A foto é ilustrativa; não mostra a interface do SGS, cliente, parceiro ou instalação da Gandra Tecnologia.
+Execute `npm run validate` e `node scripts/qa-motion.mjs` contra o build local com headers aplicados. Sem merge ou publicação nesta fase.

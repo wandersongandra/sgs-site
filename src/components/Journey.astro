@@ -1,17 +1,17 @@
 ---
-import { journeySteps } from '../data/content';
+import LinkArrow from './LinkArrow.astro';
 ---
-<section class="section section-muted" id="jornada" aria-labelledby="jornada-title">
-  <div class="container">
-    <div class="section-intro section-intro-wide">
-      <p class="eyebrow">Fluxo de trabalho</p>
-      <h2 id="jornada-title">O caminho de um registro no SGS</h2>
-      <p>Da atividade em campo ao acompanhamento de pendências pela gestão.</p>
+<section class="section home-story" id="jornada" aria-labelledby="jornada-title">
+  <div class="container home-story__layout">
+    <div class="section-intro">
+      <p class="eyebrow">Na prática</p>
+      <h2 id="jornada-title">Da inspeção à ação corretiva.</h2>
+      <p>O técnico identifica uma falha no guarda-corpo. Veja o que a equipe pode fazer com esse registro no SGS.</p>
     </div>
-    <ol class="work-steps">
-      {journeySteps.map(({n,title,text}) => <li>
-        <span aria-hidden="true">{n}</span><h3>{title}</h3><p>{text}</p>
-      </li>)}
+    <ol class="home-story__steps">
+      <li><span aria-hidden="true">01</span><div><h3>Registrar o que foi encontrado</h3><p>Preencha o checklist e anexe a evidência da inspeção.</p></div><a href="/modulos/checklists/">Checklists <LinkArrow /></a></li>
+      <li><span aria-hidden="true">02</span><div><h3>Definir quem corrige e até quando</h3><p>Vincule a não conformidade à inspeção e acompanhe a ação corretiva com responsável e prazo.</p></div><a href="/modulos/nao-conformidades/">Não conformidades <LinkArrow /></a></li>
+      <li><span aria-hidden="true">03</span><div><h3>Consultar o histórico da tratativa</h3><p>Veja os registros e as evidências conforme o acesso da sua equipe.</p></div><a href="/governanca-documental/">Governança <LinkArrow /></a></li>
     </ol>
   </div>
 </section>

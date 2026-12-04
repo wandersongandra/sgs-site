@@ -9,7 +9,7 @@ const out = 'qa/business';
 await mkdir(out, {recursive:true});
 const browser = await chromium.launch({headless:true, executablePath:process.env.CHROMIUM_PATH||undefined});
 try {
- for (const [width, height] of [[360,800],[768,950],[1440,960]]) {
+ for (const [width, height] of [[360,900],[768,950],[1024,850],[1440,960]]) {
    const context=await browser.newContext({viewport:{width,height}});
    const page=await context.newPage();
    const errors=[];
@@ -50,7 +50,19 @@ try {
    await page.goto(base+'/');
    await page.locator('html.tabs-ready').waitFor();
    await page.evaluate(()=>document.fonts.ready);
+   const drawing = page.locator('.plate__drawing');
+   await drawing.evaluate(image => image.decode());
+   assert.ok(await drawing.evaluate(image => image.naturalWidth > 0));
+   assert.equal(await page.locator('.opening__actions .btn').getAttribute('href'), '/demonstracao/');
    await page.screenshot({path:`${out}/SGS-Home-${width}.png`});
+   if (width === 1440) {
+     const story = page.locator('#jornada');
+     await story.screenshot({path:`${out}/SGS-Fluxo.png`});
+     await page.locator('#modulos').screenshot({path:`${out}/SGS-Catalogo.png`});
+     await story.getByRole('link',{name:'Checklists'}).click();
+     await page.waitForURL('**/modulos/checklists/');
+     assert.ok(await page.getByRole('heading',{level:1}).isVisible());
+   }
    await page.goto(base+'/modulos/');
    await page.evaluate(()=>document.fonts.ready);
    await page.screenshot({path:`${out}/SGS-Modulos-${width}.png`});
@@ -75,10 +87,10 @@ try {
  const noJs=await browser.newContext({javaScriptEnabled:false,viewport:{width:360,height:800},reducedMotion:'reduce'});
  const p=await noJs.newPage();
  await p.goto(base+'/');
- assert.ok(await p.getByRole('heading',{name:'Segurança do trabalho, do campo à gestão'}).isVisible());
+ assert.ok(await p.getByRole('heading',{name:'A rotina de SST, do campo à gestão.'}).isVisible());
  assert.ok(await p.getByRole('navigation',{name:'Navegação principal'}).getByRole('link',{name:'Visão geral'}).isVisible());
  assert.equal(await p.locator('[data-mod-panel]:visible').count(),5);
- assert.ok(await p.getByRole('heading',{name:'O caminho de um registro no SGS'}).isVisible());
+ assert.ok(await p.getByRole('heading',{name:'Da inspeção à ação corretiva.'}).isVisible());
  await noJs.close();
  const reduced=await browser.newContext({reducedMotion:'reduce',viewport:{width:1440,height:900}});
  const reducedPage=await reduced.newPage();
@@ -90,5 +102,5 @@ try {
  assert.equal(await tab.getAttribute('aria-selected'),'true');
  assert.equal(await reducedPage.getByRole('tabpanel').evaluate(x=>x.style.opacity),'');
  await reduced.close();
- console.log('Navegação, foco, abas, axe e ausência de overflow em 360 / 768 / 1440 px. Modos sem JS e com movimento reduzido conferidos.');
+ console.log('Navegação, foco, abas, axe e ausência de overflow em 360 / 768 / 1024 / 1440 px. Modos sem JS e com movimento reduzido conferidos.');
 } finally { await browser.close(); }

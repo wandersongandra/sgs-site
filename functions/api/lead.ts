@@ -8,6 +8,10 @@ type Env = {
   LEAD_TO_EMAIL?: string;
 };
 type Context = { request: Request; env: Env };
+const allowedMarkup: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/gu, char => allowedMarkup[char]);
+}
 const email = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/u;
 
 function reply(status: number, code: string) {
@@ -27,7 +31,7 @@ function reply(status: number, code: string) {
 
 function isAllowedOrigin(request: Request, setting: string) {
   const origin = request.headers.get('Origin');
-  if (!origin || !setting.split(',').map(item => item.trim()).includes(origin)) return false;
+  if (!origin || !new Set(setting.split(',').map(item => item.trim()).filter(Boolean)).has(origin)) return false;
   try {
     const declared = new URL(origin);
     const current = new URL(request.url);
@@ -64,39 +68,48 @@ export async function onRequest({ request, env }: Context): Promise<Response> {
   const size = request.headers.get('Content-Length');
   if (size && (!/^\d+$/.test(size) || Number(size) > MAX_LEAD_BYTES)) return reply(413, 'size');
 
+  let input: unknown;
+  try { input = await readJson(request); } catch (error) { return reply(error instanceof RangeError ? 413 : 400, 'payload'); }
+  if (input && typeof input === 'object' && !Array.isArray(input)
+    && Object.hasOwn(input, 'website') && typeof (input as { website?: unknown }).website === 'string'
+    && (input as { website: string }).website !== '') return reply(200, 'accepted');
+
+  const parsed = leadSchema.safeParse(input);
+  if (!parsed.success) return reply(400, 'invalid');
+  const lead = parsed.data;
   const secret = env.TURNSTILE_SECRET_KEY?.trim();
   const key = env.RESEND_API_KEY?.trim();
   const from = env.LEAD_FROM_EMAIL?.trim();
   const to = env.LEAD_TO_EMAIL?.trim();
   if (!secret || !key || !from || !to || !email.test(from) || !email.test(to)) return reply(503, 'unavailable');
 
-  let input: unknown;
-  try { input = await readJson(request); } catch (error) { return reply(error instanceof RangeError ? 413 : 400, 'payload'); }
-  const parsed = leadSchema.safeParse(input);
-  if (!parsed.success) return reply(400, 'invalid');
-  const lead = parsed.data;
   try {
+    const challengeBody = new URLSearchParams({ secret, response: lead.token });
+    const remoteIp = request.headers.get('CF-Connecting-IP');
+    if (remoteIp) challengeBody.set('remoteip', remoteIp);
     const verification = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
       method: 'POST',
-      body: new URLSearchParams({ secret, response: lead.token }),
+      body: challengeBody,
       signal: AbortSignal.timeout(6000),
     });
     if (!verification.ok) return reply(503, 'unavailable');
     const result = await verification.json() as { success?: boolean; action?: string; hostname?: string } | null;
     if (result?.success !== true || result.action !== LEAD_ACTION || result.hostname !== new URL(request.url).hostname) {
-      return reply(422, 'challenge');
+      return reply(403, 'challenge');
     }
+    const text = [
+      'Pedido recebido pelo site comercial SGS.',
+      `Nome: ${lead.name}`, `Empresa: ${lead.company}`, `E-mail: ${lead.email}`,
+      `Telefone: ${lead.phone || 'não informado'}`, '', lead.message || 'Sem mensagem adicional.',
+    ].join('\n');
+    const replyTo = lead.email.replace(/[\r\n]/gu, '');
     const delivery = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        from, to: [to], reply_to: lead.email,
+        from, to: [to], ...(email.test(replyTo) ? { reply_to: replyTo } : {}),
         subject: 'SGS | Pedido de demonstração',
-        text: [
-          'Pedido recebido pelo site comercial SGS.',
-          `Nome: ${lead.name}`, `Empresa: ${lead.company}`, `E-mail: ${lead.email}`,
-          `Telefone: ${lead.phone || 'não informado'}`, '', lead.message || 'Sem mensagem adicional.',
-        ].join('\n'),
+        text, html: '<pre>' + escapeHtml(text) + '</pre>',
       }),
       signal: AbortSignal.timeout(8000),
     });

@@ -33,13 +33,15 @@ export async function generateCfHeaders(dir, indexable) {
   const headerRows = ['/*', '  Content-Security-Policy: ' + contentSecurityPolicy([...scripts].sort(), [...styles].sort()),
     ...Object.entries(staticHeaders).map(([key,value]) => `  ${key}: ${value}`)];
   if (!indexable) headerRows.push('  X-Robots-Tag: noindex, nofollow');
-  else headerRows.push('/404', '  X-Robots-Tag: noindex, nofollow','/404.html','  X-Robots-Tag: noindex, nofollow');
+  else headerRows.push('/404', '  X-Robots-Tag: noindex, nofollow','/404.html','  X-Robots-Tag: noindex, nofollow', '/api/*','  X-Robots-Tag: noindex, nofollow');
   headerRows.push('/_astro/*','  Cache-Control: public, max-age=31536000, immutable',
-    '/fonts/*','  Cache-Control: public, max-age=86400',
+    '/fonts/*','  Cache-Control: public, max-age=31536000, immutable',
     '/images/*','  Cache-Control: public, max-age=86400');
-  if (headerRows.some(row => row.length > 2000)) throw new Error('Limite de 2000 caracteres por linha de _headers.');
+  if (headerRows.some(row => row.length >= 1500)) throw new Error('Orçamento interno de 1500 caracteres por linha de _headers.');
+  if (headerRows.filter(row => !row.startsWith(' ')).length > 100) throw new Error('Mais de 100 regras em _headers.');
   await writeFile(join(dir,'_headers'),headerRows.join('\n') + '\n');
-  await writeFile(join(dir,'robots.txt'),indexable ? `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE_ORIGIN}/sitemap.xml\n` : 'User-agent: *\nDisallow: /\n');
+  await writeFile(join(dir,'robots.txt'),indexable ? `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE_ORIGIN}/sitemap-index.xml\n` : 'User-agent: *\nDisallow: /\n');
+  await writeFile(join(dir,'sitemap-index.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexable ? `  <sitemap><loc>${SITE_ORIGIN}/sitemap.xml</loc></sitemap>\n` : ''}</sitemapindex>\n`);
   await writeFile(join(dir,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${routes.map(url => `  <url><loc>${url}</loc></url>`).join('\n')}\n</urlset>\n`);
 }
 

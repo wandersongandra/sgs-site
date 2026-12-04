@@ -6,6 +6,7 @@ const modulePaths: Record<string, string> = {
   APR: 'apr', PT: 'pt', ARR: 'arr', DDS: 'dds', DID: 'did',
   Checklists: 'checklists', 'Não conformidades': 'nao-conformidades', RDO: 'rdo',
   Treinamentos: 'treinamentos', 'Exames médicos': 'exames-ocupacionais',
+  EPI: 'epi', Acervo: 'documentos',
 };
 
 const mockRows: Record<string, { title: string; status: string; tone: string }[]> = {
@@ -84,7 +85,7 @@ const mockRows: Record<string, { title: string; status: string; tone: string }[]
             <div class="label">{group.mockLabel}</div>
             <p class="mock-caption">Exemplo ilustrativo com dados fictícios</p>
             <h3>{group.title}</h3>
-            <p style="margin:0 0 1rem; opacity:0.85;">{group.lead}</p>
+            <p class="module-mock-lead">{group.lead}</p>
             <div class="mod-mock-list">
               {(mockRows[group.id] || []).map((row) => (
                 <div class="mod-mock-row">

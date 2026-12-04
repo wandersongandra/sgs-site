@@ -5,7 +5,7 @@ import AxeBuilder from '@axe-core/playwright';
 const base = process.env.QA_BASE || 'http://127.0.0.1:4331';
 const executablePath = process.env.CHROMIUM_PATH || undefined;
 const browser = await chromium.launch({headless:true, executablePath});
-const pages = ['/', '/plataforma/', '/seguranca-e-privacidade/', '/governanca-documental/', '/faq/', '/contato/', '/demonstracao/', '/privacidade/', '/termos/', '/cookies/', '/modulos/', ...['apr','pt','arr','dds','did','checklists','nao-conformidades','rdo','treinamentos','exames-ocupacionais'].map(slug=>'/modulos/'+slug+'/')];
+const pages = ['/', '/plataforma/', '/seguranca-e-privacidade/', '/governanca-documental/', '/faq/', '/contato/', '/demonstracao/', '/privacidade/', '/termos/', '/cookies/', '/modulos/', ...['apr','pt','arr','dds','did','checklists','nao-conformidades','rdo','treinamentos','exames-ocupacionais','epi','documentos'].map(slug=>'/modulos/'+slug+'/')];
 const issues = [];
 let visits = 0;
 try {
@@ -54,6 +54,10 @@ try {
     await route.fulfill({contentType:'application/json',body:JSON.stringify({ok:true,code:'accepted'})});
   });
   const formPage=await active.newPage();
+  await formPage.addInitScript(() => {
+    window.sgsCspIssues = [];
+    document.addEventListener('securitypolicyviolation', event => window.sgsCspIssues.push(event.violatedDirective));
+  });
   await formPage.goto(base+'/demonstracao/');
   const submit=formPage.getByRole('button',{name:'Enviar pedido'});
   await submit.waitFor();
@@ -61,11 +65,12 @@ try {
   await formPage.getByLabel('Nome (obrigatório)').fill('Pessoa Sintética');
   await formPage.getByLabel('Empresa (obrigatório)').fill('Empresa de testes');
   await formPage.getByLabel('E-mail (obrigatório)').fill('demo@example.test');
-  await formPage.getByRole('checkbox',{name:/Li o aviso/}).check();
+  await formPage.getByRole('checkbox',{name:/Li e aceito/}).check();
   await submit.click();
   await formPage.getByText('Seu pedido foi aceito para encaminhamento.',{exact:false}).waitFor();
   assert.equal(sent,1);
   assert.ok(await submit.isDisabled());
+  assert.deepEqual(await formPage.evaluate(()=>window.sgsCspIssues),[]);
   await active.close();
   assert.deepEqual(issues,[]);
   console.log(`Chromium: ${visits} páginas/viewport, 2 respostas 404, navegação sem JS, axe amostrado e formulário simulado.`);

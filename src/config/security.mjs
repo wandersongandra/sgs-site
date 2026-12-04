@@ -1,6 +1,6 @@
 const challenge = 'https://challenges.cloudflare.com';
 export const staticHeaders = {
-  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+  'Strict-Transport-Security': 'max-age=63072000; includeSubDomains; preload',
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
@@ -14,7 +14,7 @@ export function contentSecurityPolicy(scriptHashes, styleHashes) {
     ["script-src 'self'", challenge, ...scriptHashes].join(' '),
     "style-src 'self'",
     ["style-src-elem 'self'", ...styleHashes].join(' '),
-    "style-src-attr 'unsafe-inline'",
+    "style-src-attr 'none'",
     "img-src 'self' data:",
     "font-src 'self'",
     `connect-src 'self' ${challenge}`,
@@ -24,5 +24,6 @@ export function contentSecurityPolicy(scriptHashes, styleHashes) {
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'none'",
+    "upgrade-insecure-requests",
   ].join('; ');
 }

@@ -4,11 +4,17 @@ import { connectionLabels } from '../config/module-connection';
 import type { CollectionEntry } from 'astro:content';
 interface Props { entry: CollectionEntry<'modules'>; related: CollectionEntry<'modules'>[] }
 const { entry, related } = Astro.props;
-const { title, description, group, connection } = entry.data;
+const { title, seoTitle, description, group, connection } = entry.data;
 ---
-<EditorialLayout title={`${title} | SGS Segurança`} {description} path={`/modulos/${entry.slug}/`} eyebrow={group} heading={title} parent={{href:'/modulos/',label:'Módulos'}} lead>
+<EditorialLayout title={seoTitle} {description} path={`/modulos/${entry.slug}/`} eyebrow={group} heading={title} parent={{href:'/modulos/',label:'Módulos'}} lead>
   <div class="editorial-columns">
-    <article class="prose"><slot /></article>
+    <article class="prose">
+      <slot />
+      <h2>Perguntas sobre este módulo</h2>
+      <div class="faq-list">
+        {entry.data.faq.map(({q,a}) => <details><summary>{q}</summary><p>{a}</p></details>)}
+      </div>
+    </article>
     <aside class="reading-note" aria-label="Conectividade e módulos relacionados">
       <h2>Conectividade</h2>
       <p>{connectionLabels[connection]}</p>

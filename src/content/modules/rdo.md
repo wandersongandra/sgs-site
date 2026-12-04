@@ -1,11 +1,13 @@
 ---
 title: "Relatório Diário de Obra"
-description: "Organize registros diários por obra, reúna ocorrências e evidências e preserve referências para consultar o histórico da execução."
+seoTitle: "Relatório Diário de Obra (RDO): rotina e histórico | SGS"
+description: "Organize registros por obra e por dia, reúna ocorrências e evidências e preserve o histórico da execução. Veja o que cabe ao Relatório Diário de Obra."
 code: "RDO"
 group: "Acompanhamento"
 connection: "online"
 related: ["did", "checklists", "nao-conformidades"]
 order: 8
+faq: [{"q": "O RDO substitui o registro de uma inspeção?", "a": "Não. Use o relatório para o histórico diário da obra e o registro próprio de SST quando o procedimento exigir."}]
 ---
 
 ## Como a equipe usa
@@ -18,7 +20,7 @@ O histórico ajuda a recuperar informações de uma data específica e a discuti
 
 ## Limites do registro
 
-O RDO não é controle de ponto ou folha. Use os fluxos adequados para esses fins.
+O RDO documenta a execução da obra e não substitui registros trabalhistas próprios.
 
 ## O que trazer para a demonstração
 

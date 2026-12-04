@@ -1,11 +1,13 @@
 ---
 title: "Exames ocupacionais"
-description: "Acompanhe prazos e registros administrativos de exames ocupacionais com acesso por perfil, sem substituir a decisão do profissional de saúde."
+seoTitle: "Exames ocupacionais: prazos e registros no SGS"
+description: "Acompanhe prazos e registros administrativos de exames ocupacionais com acesso por perfil. Entenda os limites do sistema na gestão dos dados de saúde."
 code: "Exames"
 group: "Saúde e capacitação"
 connection: "online"
 related: ["treinamentos", "did", "pt"]
 order: 10
+faq: [{"q": "O que a equipe administrativa precisa acompanhar?", "a": "Em geral, situação e prazos. Aptidão, resultados e outros elementos clínicos são tratados pelos profissionais de saúde habilitados."}]
 ---
 
 ## Como a equipe usa

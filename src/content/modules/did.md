@@ -1,11 +1,13 @@
 ---
 title: "Início do Dia"
-description: "Registre o Início do Dia e alinhe as frentes de trabalho antes da jornada, com consulta local do que já estiver no aparelho."
+seoTitle: "Início do Dia (DID): alinhamento de campo | SGS Segurança"
+description: "Organize o Início do Dia antes da jornada. Veja como registrar orientações, identificar pendências e consultar dados já disponíveis no aparelho."
 code: "DID"
 group: "Rotina de campo"
 connection: "leitura"
 related: ["dds", "pt", "rdo"]
 order: 5
+faq: [{"q": "Posso editar o Início do Dia sem internet?", "a": "Não. Em campo, a leitura local serve para consultar o que já foi carregado."}]
 ---
 
 ## Como a equipe usa

@@ -1,4 +1,5 @@
 import { site } from '../config/site';
+import { faqs } from './content';
 export function schemaFor(path: string, title: string, description: string) {
   const origin = site.url;
   const url = new URL(path, origin).href;
@@ -14,6 +15,7 @@ export function schemaFor(path: string, title: string, description: string) {
       { '@type': 'Organization', '@id': origin + '/#org', name: 'Gandra Tecnologia', url: origin + '/', logo: origin + '/icon-512.png', email: site.supportEmail },
       { '@type': 'SoftwareApplication', '@id': origin + '/#software', name: site.name, applicationCategory: 'BusinessApplication', operatingSystem: 'Web', inLanguage: 'pt-BR', url: origin + '/', description: site.description, publisher: { '@id': origin + '/#org' } },
       { '@type': 'WebPage', name: title, description, url, inLanguage: 'pt-BR', about: { '@id': origin + '/#software' } },
+      ...(path === '/faq/' ? [{ '@type': 'FAQPage', mainEntity: faqs.map(({q,a}) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] : []),
       ...(path === '/' ? [] : [{ '@type': 'BreadcrumbList', itemListElement: breadcrumb }]),
     ],
   };

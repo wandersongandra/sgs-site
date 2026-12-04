@@ -1,11 +1,13 @@
 ---
 title: "Diálogo Diário de Segurança"
-description: "Planeje e registre o Diálogo Diário de Segurança, com tema e histórico por turno ou frente de serviço, conforme a rotina da equipe."
+seoTitle: "Diálogo Diário de Segurança (DDS) da equipe | SGS"
+description: "Registre temas e orientações do Diálogo Diário de Segurança da equipe. Consulte o histórico por turno e veja como o DDS se relaciona com a capacitação."
 code: "DDS"
 group: "Rotina de campo"
 connection: "online"
 related: ["did", "treinamentos", "apr"]
 order: 4
+faq: [{"q": "Um DDS registrado substitui treinamento?", "a": "Não. O registro do diálogo ajuda a recuperar a orientação dada no turno, mas não substitui capacitação exigida."}]
 ---
 
 ## Como a equipe usa

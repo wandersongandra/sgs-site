@@ -21,12 +21,12 @@
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
-  src: url('/fonts/inter-latin.woff2') format('woff2');
+  src: url('/fonts/inter-latin.3100e775e861.woff2') format('woff2');
 }
 @font-face {
   font-family: 'Noto Sans';
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
-  src: url('/fonts/noto-sans-latin.woff2') format('woff2');
+  src: url('/fonts/noto-sans-latin.51ca196f49a3.woff2') format('woff2');
 }

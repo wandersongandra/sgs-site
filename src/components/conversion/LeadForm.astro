@@ -19,7 +19,7 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY?.trim();
       <label for="lead-message">O que você quer ver? (opcional)</label>
       <textarea id="lead-message" name="message" rows="4" maxlength="1200"></textarea>
       <div hidden><label for="lead-website">Deixe este campo vazio</label><input id="lead-website" name="website" tabindex="-1" autocomplete="off" /></div>
-      <label><input type="checkbox" name="privacyAcknowledged" required /> Li o <a href="/privacidade/">aviso de privacidade</a>.</label>
+      <label><input type="checkbox" name="privacyAcknowledged" required /> Li e aceito a <a href="/privacidade/">política de privacidade</a> para este pedido.</label>
       <div data-turnstile-widget></div>
       <button class="btn btn-primary" type="submit" disabled>Enviar pedido</button>
       <p role="status" aria-live="polite" data-lead-status>Carregando verificação do formulário.</p>

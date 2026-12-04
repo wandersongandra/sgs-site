@@ -7,7 +7,7 @@
   --radius-sm: 14px;
   --max: 1160px;
   --font: "Inter", "Noto Sans", "Segoe UI", system-ui, sans-serif;
-  --font-display: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-display: "Inter", "Noto Sans", system-ui, sans-serif;
   --ls-display: -0.03em;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -3153,3 +3153,26 @@ html:has(#pausar-movimento:checked) .section-dark::after,
 .site-header.header-over-hero .nav-toggle span::after {
   background: var(--blue-deep);
 }
+
+/* Estilos fixos do mock e das áreas de conteúdo; sem atributos style em HTML. */
+.static-bar-36 { --h: 36%; }
+.static-bar-42 { --h: 42%; }
+.static-bar-54 { --h: 54%; }
+.static-bar-64 { --h: 64%; }
+.static-bar-68 { --h: 68%; }
+.static-bar-70 { --h: 70%; }
+.static-bar-72 { --h: 72%; }
+.static-bar-80 { --h: 80%; }
+.static-bar-88 { --h: 88%; }
+.static-bar-96 { --h: 96%; }
+.mod-mock .module-mock-lead { margin: 0 0 1rem; opacity: .85; }
+.home-faq-stack { max-width: 46rem; }
+.offline-label { color: var(--blue-deep); }
+.offline-detail { color: var(--ink-muted); font-size: .92rem; }
+.section.audience-compact { padding-top: 0; }
+.audience-title { text-wrap: balance; max-width: 18ch; }
+.audience-detail { margin: .45rem 0 0; color: var(--ink-muted); font-size: .92rem; }
+.sophie-intro .sophie-name { font-size: 1.35rem; margin-bottom: .4rem; }
+.sophie-intro .sophie-summary { margin: 0; color: var(--ink-muted); }
+.not-found-section { min-height: 100vh; display: grid; align-items: center; }
+.not-found-brand { justify-content: center; margin-bottom: 2rem; color: #fff; }

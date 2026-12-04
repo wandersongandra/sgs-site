@@ -1,11 +1,13 @@
 ---
 title: "Checklists de inspeção"
-description: "Padronize inspeções com checklists, registre verificações e evidências e encaminhe desvios para acompanhamento pela equipe de SST."
+seoTitle: "Checklists de inspeção e evidências de campo | SGS"
+description: "Padronize inspeções com checklists e evidências de campo. Saiba como encaminhar desvios e conferir a sincronização nos fluxos preparados para uso offline."
 code: "Checklists"
 group: "Rotina de campo"
 connection: "fila"
 related: ["nao-conformidades", "apr", "rdo"]
 order: 6
+faq: [{"q": "Como sei se a inspeção chegou à gestão?", "a": "Nos fluxos preparados para uso offline, confira o estado de sincronização quando recuperar a rede. Um item em fila ainda não foi recebido."}]
 ---
 
 ## Como a equipe usa

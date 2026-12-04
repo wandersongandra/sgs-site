@@ -1,12 +1,11 @@
 ---
-import '@fontsource-variable/plus-jakarta-sans/wght.css';
 import '../styles/tokens.css';
 import '../styles/global.css';
 import { site } from '../config/site';
 import { canonicalUrl, indexable as isIndexable } from '../lib/seo';
 import { schemaFor, safeJsonLd } from '../data/seo-schemas';
 import Preloader from '../components/Preloader.astro';
-import fontLatin from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url';
+const fontLatin = '/fonts/inter-latin.3100e775e861.woff2';
 
 interface Props {
   title?: string;

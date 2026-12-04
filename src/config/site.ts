@@ -7,7 +7,7 @@ import { SITE_ORIGIN } from './origin.mjs';
 export const site = {
   name: 'SGS Segurança',
   shortName: 'SGS',
-  title: 'SGS Segurança | Gestão de Segurança do Trabalho',
+  title: 'SGS Segurança | Sistema de Gestão de Segurança do Trabalho',
   description:
     'Sistema de gestão de SST para empresas: APR, PT, checklists, evidências, documentos e acompanhamento de pendências do campo ao escritório.',
   locale: 'pt-BR',

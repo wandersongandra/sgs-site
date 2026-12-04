@@ -1,11 +1,13 @@
 ---
 title: "Treinamentos ocupacionais"
-description: "Acompanhe registros, certificados e vencimentos de treinamentos ocupacionais para planejar a capacitação da equipe com antecedência."
+seoTitle: "Treinamentos de SST: registros e vencimentos | SGS"
+description: "Acompanhe registros, certificados e vencimentos de treinamentos ocupacionais. Veja como a equipe pode usar o histórico para planejar a capacitação."
 code: "Treinamentos"
 group: "Saúde e capacitação"
 connection: "online"
 related: ["dds", "exames-ocupacionais", "pt"]
 order: 9
+faq: [{"q": "O SGS valida sozinho se a formação atende à atividade?", "a": "Não. A equipe responsável confere a formação exigida, os documentos e a atualização aplicável."}]
 ---
 
 ## Como a equipe usa

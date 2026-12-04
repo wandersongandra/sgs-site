@@ -5,7 +5,7 @@ import { connectionLabels } from '../../config/module-connection';
 const modules = (await getCollection('modules')).sort((a,b) => a.data.order - b.data.order);
 const groups = [...new Set(modules.map(entry => entry.data.group))];
 ---
-<EditorialLayout title="Módulos de gestão de SST | SGS Segurança" description="Veja como o SGS organiza a rotina de campo, o acompanhamento de desvios e os registros de saúde ocupacional." path="/modulos/" eyebrow="Catálogo do produto" heading="Módulos do SGS" lead>
+<EditorialLayout title="Catálogo de módulos de gestão de SST | SGS Segurança" description="Explore os módulos do SGS para organizar rotinas de campo, acompanhar desvios, registrar saúde ocupacional e consultar evidências de segurança do trabalho." path="/modulos/" eyebrow="Catálogo do produto" heading="Módulos do SGS" lead>
   {groups.map(group => <section class="module-group">
     <h2>{group}</h2>
     <div class="editorial-grid">

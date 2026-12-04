@@ -1,11 +1,13 @@
 ---
 title: "Não conformidades"
-description: "Registre desvios de inspeção com evidências e acompanhe ações, responsáveis e prazos para verificar a correção na operação."
+seoTitle: "Não conformidades: registro e acompanhamento | SGS"
+description: "Registre desvios de inspeção com evidências e acompanhe ações, prazos e responsáveis. Saiba o que verificar antes de encerrar uma não conformidade."
 code: "NC"
 group: "Acompanhamento"
 connection: "online"
 related: ["checklists", "arr", "rdo"]
 order: 7
+faq: [{"q": "Marcar uma ação como fechada comprova a correção?", "a": "A área responsável deve verificar a ação realizada e a evidência. O histórico ajuda nessa revisão."}]
 ---
 
 ## Como a equipe usa

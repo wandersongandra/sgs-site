@@ -7,7 +7,7 @@ import { join } from 'node:path';
 const origin = 'https://sgsseguranca.com.br';
 const indexable = process.env.PUBLIC_INDEXABLE === 'true';
 const routes = ['', 'plataforma/', 'seguranca-e-privacidade/', 'governanca-documental/', 'faq/', 'demonstracao/', 'contato/', 'privacidade/', 'termos/', 'cookies/', 'modulos/'];
-const moduleSlugs=['apr','pt','arr','dds','did','checklists','nao-conformidades','rdo','treinamentos','exames-ocupacionais'];
+const moduleSlugs=['apr','pt','arr','dds','did','checklists','nao-conformidades','rdo','treinamentos','exames-ocupacionais','epi','documentos'];
 const all = routes.concat(moduleSlugs.map(slug => 'modulos/'+slug+'/'));
 const html = route => readFile(join('dist',route,'index.html'),'utf8');
 const headers = await readFile('dist/_headers','utf8');
@@ -15,8 +15,8 @@ const robots = await readFile('dist/robots.txt','utf8');
 const sitemap = await readFile('dist/sitemap.xml','utf8');
 const sha = value => `'sha256-${createHash('sha256').update(value).digest('base64')}'`;
 
-test('21 páginas comerciais, 10 módulos e 404 real, todos com SEO coerente',async () => {
-  assert.equal((await readdir('dist/modulos',{withFileTypes:true})).filter(file=>file.isDirectory()).length,10);
+test('23 páginas comerciais, 12 módulos e 404 real, todos com SEO coerente',async () => {
+  assert.equal((await readdir('dist/modulos',{withFileTypes:true})).filter(file=>file.isDirectory()).length,12);
   const titles=new Set();
   for (const route of all) {
     const source=await html(route);
@@ -47,7 +47,7 @@ test('CSP cobre scripts e estilos inline em todas as rotas estáticas',async () 
     for (const [,body] of source.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)) assert.ok(headers.includes(sha(body)));
   }
   assert.doesNotMatch(headers,/script-src[^;]*(?:unsafe-inline|unsafe-eval)/);
-  assert.ok(headers.split('\n').every(line=>line.length<=2000));
+  assert.ok(headers.split('\n').every(line=>line.length<1500));
   const api=JSON.parse(await readFile('dist/_routes.json','utf8'));
   assert.deepEqual(api.include,['/api/lead']);
   assert.match(headers,/frame-src https:\/\/challenges.cloudflare.com/);

@@ -1,11 +1,13 @@
 ---
 title: "Análise de Risco Rápida"
-description: "Use a ARR no SGS para registrar uma condição observada no campo e encaminhar a necessidade de avaliação da equipe responsável."
+seoTitle: "Análise de Risco Rápida (ARR) em campo | SGS Segurança"
+description: "Registre com a ARR uma condição observada no campo e encaminhe o contexto para a equipe responsável. Saiba o que é possível consultar sem conexão."
 code: "ARR"
 group: "Rotina de campo"
 connection: "leitura"
 related: ["apr", "did", "nao-conformidades"]
 order: 3
+faq: [{"q": "Dá para registrar uma ARR sem internet?", "a": "Não. A leitura local fica disponível para dados já carregados; um novo registro exige conexão."}]
 ---
 
 ## Como a equipe usa

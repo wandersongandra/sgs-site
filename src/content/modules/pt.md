@@ -1,11 +1,13 @@
 ---
 title: "Permissão de Trabalho"
-description: "Organize requisitos, responsáveis e registros de aprovação de uma Permissão de Trabalho antes do início de atividades críticas."
+seoTitle: "Permissão de Trabalho (PT) para a operação | SGS"
+description: "Organize requisitos, responsáveis e aprovações de uma Permissão de Trabalho. Entenda o que a equipe precisa conferir antes de iniciar uma atividade."
 code: "PT"
 group: "Rotina de campo"
 connection: "fila"
 related: ["apr", "arr", "did"]
 order: 2
+faq: [{"q": "Um registro no SGS libera automaticamente a tarefa?", "a": "Não. Preserve as etapas, aprovações e verificações de campo exigidas pelo procedimento da empresa."}]
 ---
 
 ## Como a equipe usa

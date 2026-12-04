@@ -1,11 +1,13 @@
 ---
 title: "Análise Preliminar de Risco"
-description: "Organize o levantamento de perigos, as medidas de controle e a aprovação da APR na preparação de atividades de campo."
+seoTitle: "Análise Preliminar de Risco (APR) na operação | SGS"
+description: "Organize o levantamento de perigos, as medidas de controle e a aprovação da APR. Veja o que a equipe registra antes de começar uma atividade em campo."
 code: "APR"
 group: "Rotina de campo"
 connection: "fila"
 related: ["pt", "checklists", "arr"]
 order: 1
+faq: [{"q": "Posso usar a mesma análise quando muda a tarefa?", "a": "Se as condições mudarem, quem responde pela atividade deve verificar se a análise ainda se aplica antes de prosseguir."}]
 ---
 
 ## Como a equipe usa

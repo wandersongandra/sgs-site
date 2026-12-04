@@ -284,7 +284,7 @@ export const faqs = [
   },
   {
     q: 'Como funciona a verificação de documentos?',
-    a: 'Documentos preparados podem ser conferidos por código único, hash SHA-256 e QR Code em /validar. A assinatura é operacional e não equivale a um certificado ICP-Brasil.',
+    a: 'Documentos preparados podem ser conferidos por código único, hash SHA-256 e QR Code em /validar. A assinatura é operacional e não equivale à assinatura com certificado digital.',
   },
   {
     q: 'Quais planos e preços existem?',

@@ -1,0 +1,55 @@
+---
+import LinkArrow from './LinkArrow.astro';
+
+const stages = [
+  {
+    id: 'inspecao', number: '01', tab: 'Inspeção', title: 'Inspeção de uma plataforma',
+    kind: 'Checklist de campo', desc: 'O técnico registra o que encontrou e guarda a evidência com o checklist.',
+    rows: [['A', 'Guarda-corpo', 'Requer ação'], ['B', 'Área de circulação', 'Verificada'], ['C', 'Escada de acesso', 'Verificada']],
+    href: '/modulos/checklists/', link: 'Ver módulo de checklists',
+  },
+  {
+    id: 'tratativa', number: '02', tab: 'Ação corretiva', title: 'Tratar a falha identificada',
+    kind: 'Não conformidade', desc: 'A equipe consulta a ocorrência, define quem vai tratar e acompanha o prazo.',
+    rows: [['Item', 'Guarda-corpo'], ['Responsável', 'Equipe de manutenção'], ['Acompanhamento', 'Aguardando correção']],
+    href: '/modulos/nao-conformidades/', link: 'Ver módulo de não conformidades',
+  },
+  {
+    id: 'historico', number: '03', tab: 'Histórico', title: 'Consultar o registro da tratativa',
+    kind: 'Acompanhamento', desc: 'Com as permissões adequadas, a gestão consulta o histórico do que foi registrado e as evidências.',
+    rows: [['Origem', 'Checklist de campo'], ['Ocorrência', 'Falha no guarda-corpo'], ['Evidência', 'Anexada ao registro']],
+    href: '/governanca-documental/', link: 'Ver governança documental',
+  },
+];
+---
+<section class="workflow" aria-labelledby="workflow-title">
+  <header class="workflow__bar">
+    <h2 id="workflow-title">Veja um fluxo de trabalho</h2>
+    <p>Exemplo ilustrativo, não é uma tela do sistema</p>
+  </header>
+  <div class="workflow__tabs" data-workflow-tabs aria-label="Etapas do exemplo">
+    {stages.map(stage => <button type="button" id={`step-tab-${stage.id}`} data-workflow-tab={stage.id}><span aria-hidden="true">{stage.number}</span>{stage.tab}</button>)}
+  </div>
+  {stages.map(stage => (
+    <div class="workflow__panel" id={`step-panel-${stage.id}`} data-workflow-panel={stage.id}>
+      <div class="workflow__document">
+        <p class="workflow__kind">{stage.kind}</p>
+        <h3>{stage.title}</h3>
+        <p class="workflow__description">{stage.desc}</p>
+        <a class="workflow__link" href={stage.href}>{stage.link} <LinkArrow /></a>
+      </div>
+      {stage.id === 'inspecao' ?
+        <div class="workflow__inspection">
+          <dl class="workflow__rows" aria-label="Itens do checklist ilustrativo">
+            {stage.rows.map(([key, name, status]) => <div><dt><span aria-hidden="true">{key}</span>{name}</dt><dd class:list={[status === 'Requer ação' && 'requires-action']}>{status}</dd></div>)}
+          </dl>
+          <img class="plate__drawing" src="/images/hero/sgs-esquema-inspecao.svg" alt="" width="640" height="398" />
+        </div>
+        :
+        <dl class="workflow__rows workflow__rows--details" aria-label={stage.kind}>
+          {stage.rows.map(([key, value]) => <div><dt>{key}</dt><dd>{value}</dd></div>)}
+        </dl>
+      }
+    </div>
+  ))}
+</section>

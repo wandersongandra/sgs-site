@@ -1,31 +1,21 @@
 ---
 import '../styles/hero.css';
 import LinkArrow from './LinkArrow.astro';
+import WorkflowPreview from './WorkflowPreview.astro';
 ---
 <section class="opening" id="topo" aria-labelledby="hero-title">
   <div class="container opening__layout">
-    <div class="opening__copy">
+    <div>
       <p class="eyebrow opening__eyebrow">Software de segurança do trabalho</p>
-      <h1 id="hero-title">A rotina de SST, do campo à gestão.</h1>
-      <p class="opening__intro">Registre APRs, permissões de trabalho e inspeções no celular. Acompanhe pendências e consulte as evidências por obra ou unidade.</p>
+      <h1 id="hero-title">Segurança do trabalho<br class="opening__break" /> que sai da planilha.</h1>
+    </div>
+    <div class="opening__copy">
+      <p class="opening__intro">Do checklist em campo à ação corretiva. Acompanhe APRs, permissões e pendências por obra ou unidade.</p>
       <div class="opening__actions">
         <a class="btn btn-primary" href="/demonstracao/">Solicitar demonstração <LinkArrow /></a>
-        <a class="opening__link" href="#modulos">Explorar módulos <LinkArrow direction="down" /></a>
+        <a class="opening__link" href="#modulos">Ver módulos <LinkArrow direction="down" /></a>
       </div>
-      <p class="opening__note">Acesso pelo navegador, no celular e no computador.</p>
     </div>
-
-    <figure class="opening__figure">
-      <figcaption class="plate__header">
-        <span><span class="plate__eyebrow">Exemplo ilustrativo</span><strong>Inspeção de uma plataforma</strong></span>
-        <span class="plate__index" aria-hidden="true">FIG. 01</span>
-      </figcaption>
-      <img class="plate__drawing" src="/images/hero/sgs-esquema-inspecao.svg" alt="" width="640" height="398" fetchpriority="high" />
-      <dl class="plate__legend">
-        <div><dt>A</dt><dd>Guarda-corpo</dd></div>
-        <div><dt>B</dt><dd>Área de circulação</dd></div>
-        <div><dt>C</dt><dd>Escada de acesso</dd></div>
-      </dl>
-    </figure>
   </div>
+  <div class="container"><WorkflowPreview /></div>
 </section>

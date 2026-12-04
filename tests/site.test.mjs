@@ -55,8 +55,10 @@ test('CSP cobre scripts e estilos inline em todas as rotas estáticas',async () 
 
 test('home descreve o trabalho sem inventar métricas, exemplos de clientes ou capacidades',async () => {
   const source=await html('');
-  assert.match(source,/A rotina de SST, do campo à gestão\./);
-  assert.match(source,/Exemplo ilustrativo/);
+  assert.match(source,/Segurança do trabalho.*que sai da planilha\./);
+  assert.match(source,/Exemplo ilustrativo, não é uma tela do sistema/);
+  assert.equal([...source.matchAll(/data-workflow-panel="/g)].length,3);
+  assert.match(source,/Aguardando correção/);
   assert.doesNotMatch(source,/data-hero-stage|data-sophie-chat|data-kpi|dia conformidade.*%/i);
   assert.match(source,/Análise de Risco Rápida/);
   assert.match(source,/desativada por padrão/);

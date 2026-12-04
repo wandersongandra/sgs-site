@@ -17,3 +17,12 @@ O SGS precisa parecer um software para quem administra segurança do trabalho, n
 - A ilustração complementa o conteúdo, sem substituí-lo. O exemplo não afirma integração automática com um cliente ou recurso inexistente.
 
 Execute `npm run validate` e `node scripts/qa-motion.mjs` contra o build local com headers aplicados. Sem merge ou publicação nesta fase.
+
+## Rodada Awwwards e software de SST
+
+- [Serif Health no Awwwards](https://www.awwwards.com/sites/serif-health) e [site da Serif Health](https://www.serifhealth.com/): a explicação começa com um problema, mostra um fluxo e permite alternar o que se quer explorar. Adaptamos isso para três etapas do mesmo exemplo de SST, com abas acessíveis.
+- [Content Software no Awwwards](https://www.awwwards.com/sites/content-software-tm): a interface é parte da narrativa da página. Trouxemos um painel editorial para a primeira dobra, sem copiar o visual e sem usar WebGL, vídeo obrigatório ou animações de rolagem.
+- [BidJig no Awwwards](https://www.awwwards.com/sites/bidjig): referência adicional para interação e storytelling. Não transplantamos suas tecnologias ou a estética de consumo.
+- [HammerTech](https://www.hammertech.com/en-us/platform/permits) mostra ações junto às telas; [SOC](https://www.soc.com.br/seguranca-do-trabalho/) liga descrições aos módulos. O SGS mostra como um checklist pode originar uma tratativa, e cada aba leva ao recurso relevante. É um exemplo inventado, explicitamente não uma tela real. Não implica abertura automática de ocorrência, mapas em tempo real ou outras funções dos concorrentes.
+
+As três etapas continuam presentes sem JavaScript. Com JavaScript, o mesmo comportamento de abas do catálogo é reutilizado, com setas, Home/End, foco e respeito à preferência de movimento reduzido. O visual é próprio; nenhum asset de concorrente foi incorporado.

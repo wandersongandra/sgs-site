@@ -1,0 +1,32 @@
+:root {
+  --blue-deep: #223447;
+  --blue-core: #344e64;
+  --blue-hover: #263b50;
+  --blue-mid: #677c8d;
+  --blue-light: #edf1f4;
+  --surface: #ffffff;
+  --card: #fff;
+  --ink: #1b2833;
+  --ink-secondary: #304354;
+  --ink-muted: #505e69;
+  --border: #dce2e6;
+  --focus: #6d869e;
+  --ok: #15803d;
+  --warn: #a16500;
+  --danger: #b42318;
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/inter-latin.3100e775e861.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Noto Sans';
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/noto-sans-latin.51ca196f49a3.woff2') format('woff2');
+}

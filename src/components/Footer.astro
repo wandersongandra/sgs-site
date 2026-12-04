@@ -1,16 +1,17 @@
 ---
-import { site, whatsappUrl } from '../config';
+import { site, whatsappUrl } from '../config/site';
+import { navigation, legalNavigation } from '../config/navigation';
 ---
 
-<footer class="site-footer footer-v4">
+<footer class="site-footer">
   <div class="container footer-grid">
     <div>
-      <a class="brand" href="#topo">
-        <img src="/logo-sgs-mark.svg" alt="" width="36" height="36" />
+      <a class="brand" href="/">
+        <img src="/logo-sgs-mark.svg" alt="" width="36" height="36" loading="lazy" decoding="async" />
         <span>{site.name}</span>
       </a>
       <p>
-        Sistema de gestão de Segurança e Saúde do Trabalho para operação, conformidade e evidências.
+        Sistema de gestão de Segurança e Saúde do Trabalho da Gandra Tecnologia.
       </p>
     </div>
     <div>
@@ -32,18 +33,15 @@ import { site, whatsappUrl } from '../config';
     <div>
       <strong>Institucional</strong>
       <ul>
-        <li><a href="#modulos">Módulos</a></li>
-        <li><a href="#faq">Perguntas frequentes</a></li>
-        <li><span>{site.plansLabel}</span></li>
+        {navigation.map(({href,label}) => <li><a href={href}>{label}</a></li>)}
+        <li><a href="/contato/">Contato</a></li>
+        {legalNavigation.map(({href,label}) => <li><a href={href}>{label}</a></li>)}
       </ul>
     </div>
   </div>
-  <div class="container footer-wordmark" data-footer-wordmark aria-hidden="true">
-    <span>SGS</span>
-  </div>
   <div class="container legal-note">
     <p>
-      © {new Date().getFullYear()} {site.name}.
+      {new Date().getFullYear()} · Gandra Tecnologia
     </p>
   </div>
 </footer>

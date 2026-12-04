@@ -1,0 +1,15 @@
+---
+import EditorialLayout from '../layouts/EditorialLayout.astro';
+import LeadForm from '../components/conversion/LeadForm.astro';
+import { site } from '../config/site';
+---
+<EditorialLayout title="Contato comercial e suporte do sistema SGS Segurança" description="Fale com a equipe do SGS sobre demonstração, proposta comercial ou dúvidas de uso. Encontre os canais de atendimento e o acesso oficial ao aplicativo." path="/contato/" eyebrow="Gandra Tecnologia" heading="Contato">
+  <div class="editorial-columns">
+    <LeadForm />
+    <aside class="reading-note">
+      <h2>Já usa o SGS?</h2>
+      <p>Para dúvidas de uso, fale com <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a>. Não inclua dados sensíveis na mensagem inicial.</p>
+      <p><a href={site.appLoginUrl}>Acessar o aplicativo SGS</a></p>
+    </aside>
+  </div>
+</EditorialLayout>

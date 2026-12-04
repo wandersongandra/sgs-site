@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title">
+<title id="title">SGS Segurança. Gestão de SST para campo e escritório.</title>
+<rect width="1200" height="630" fill="#f2f4f5"/>
+<path d="M66 68h1068M66 546h1068" stroke="#cbd3da" stroke-width="2"/>
+<text x="70" y="120" font-family="DejaVu Sans,sans-serif" font-size="29" font-weight="bold" fill="#223447">SGS Segurança</text>
+<text x="70" y="244" font-family="DejaVu Sans,sans-serif" font-size="54" font-weight="bold" fill="#223447">Gestão de SST para</text>
+<text x="70" y="312" font-family="DejaVu Sans,sans-serif" font-size="54" font-weight="bold" fill="#223447">campo e escritório</text>
+<text x="72" y="403" font-family="DejaVu Sans,sans-serif" font-size="24" fill="#505e69">Análises de risco, permissões de trabalho,</text>
+<text x="72" y="438" font-family="DejaVu Sans,sans-serif" font-size="24" fill="#505e69">inspeções e evidências da operação.</text>
+<rect x="760" y="188" width="374" height="274" fill="#fff" stroke="#aab7c2" stroke-width="2"/>
+<path d="M760 190h374" stroke="#223447" stroke-width="5"/>
+<path d="M788 283h318M788 363h318" stroke="#dce2e6" stroke-width="2"/>
+<g font-family="DejaVu Sans,sans-serif" fill="#223447" font-size="21">
+  <text x="790" y="251">01   Preparar</text>
+  <text x="790" y="332">02   Registrar</text>
+  <text x="790" y="413">03   Acompanhar</text>
+</g>
+<text x="70" y="585" font-family="DejaVu Sans,sans-serif" font-size="19" fill="#505e69">Gandra Tecnologia</text>
+</svg>

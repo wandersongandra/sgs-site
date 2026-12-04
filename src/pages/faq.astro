@@ -1,0 +1,10 @@
+---
+import EditorialLayout from '../layouts/EditorialLayout.astro';
+import { faqs } from '../data/content';
+---
+<EditorialLayout title="Perguntas frequentes sobre o SGS Segurança do Trabalho" description="Tire dúvidas sobre acesso pelo celular, limites do uso offline, Sophie, conferência de documentos, planos e roteiro de demonstração do SGS Segurança." path="/faq/" eyebrow="Antes da demonstração" heading="Perguntas frequentes" lead>
+  <section class="prose faq-list" aria-label="Dúvidas sobre o SGS">
+    {faqs.map(({q,a}) => <details><summary>{q}</summary><p>{a}</p></details>)}
+    <details><summary>Como escolho o que ver na demonstração?</summary><p>Informe o tipo de operação e o fluxo que mais toma tempo hoje. Podemos partir de <a href="/modulos/">um módulo específico</a> ou da rotina completa.</p></details>
+  </section>
+</EditorialLayout>

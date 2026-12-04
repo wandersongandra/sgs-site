@@ -3,7 +3,7 @@
 export const audiences = [
   {
     title: 'Gestores',
-    text: 'Acompanhe conformidade e pendências em um painel único, sem chasing de planilha.',
+    text: 'Acompanhe conformidade e pendências em um painel único, sem juntar informações de várias planilhas.',
   },
   {
     title: 'Técnicos de segurança',
@@ -44,7 +44,7 @@ export const moduleGroups = [
       },
       {
         name: 'ARR',
-        full: 'Avaliação e Registro de Risco',
+        full: 'Análise de Risco Rápida',
         desc: 'Registro de risco no fluxo operacional.',
         icon: 'alert',
       },
@@ -56,7 +56,7 @@ export const moduleGroups = [
       },
       {
         name: 'DID',
-        full: 'Diário de Início do Dia',
+        full: 'Início do Dia',
         desc: 'Alinhamento operacional antes da jornada.',
         icon: 'sunrise',
       },
@@ -200,15 +200,15 @@ export const moduleGroups = [
 
 export const offlineCaps = [
   {
-    name: 'APR, PT, checklists e não conformidades',
-    status: 'Dá para ler e registrar sem internet; sincroniza depois.',
+    name: 'APR, PT e checklists preparados',
+    status: 'Use a fila offline e sincronize depois que a conexão voltar.',
   },
   {
-    name: 'ARR, início do dia e unidades',
+    name: 'ARR, Início do Dia e obras',
     status: 'Consulta do que já estiver no aparelho.',
   },
   {
-    name: 'DDS, RDO, treinamentos e exames',
+    name: 'Não conformidades, DDS, RDO, treinamentos e exames',
     status: 'Precisam de conexão com o servidor.',
   },
 ] as const;
@@ -227,41 +227,19 @@ export const journeySteps = [
   {
     n: '03',
     title: 'Vira evidência',
-    text: 'O registro entra no acervo, no relatório ou na tratativa, pronto para auditoria.',
+    text: 'Os documentos e evidências ficam disponíveis nos fluxos correspondentes, conforme as permissões da equipe.',
   },
   {
     n: '04',
     title: 'Aparece nos indicadores',
-    text: 'Gestores veem pendências e conformidade sem montar planilha na mão.',
-  },
-] as const;
-
-export const sophieTasks = [
-  'Análise de APR e PT',
-  'Sugestão de DDS',
-  'Leitura de checklists',
-  'Insights da operação',
-  'Apoio a relatório fotográfico',
-  'Chat com dados do sistema',
-] as const;
-
-export const sophieChat = [
-  { role: 'user', text: 'Quais APRs de altura estão pendentes de aprovação?' },
-  {
-    role: 'sophie',
-    text: 'Encontrei 3 APRs de trabalho em altura aguardando aprovação. Quer que eu resuma os riscos mais citados?',
-  },
-  { role: 'user', text: 'Sim, e sugira um DDS curto para o turno da tarde.' },
-  {
-    role: 'sophie',
-    text: 'Riscos mais citados: queda, ancoragem e clima. Preparei um rascunho de DDS focado nesses três pontos.',
+    text: 'A gestão acompanha pendências e consulta os registros que dão contexto a cada situação.',
   },
 ] as const;
 
 export const securityPoints = [
   {
     title: 'Cada cliente no seu espaço',
-    text: 'Consultas, arquivos e relatórios ficam isolados entre empresas. O banco reforça esse limite.',
+    text: 'O acesso é organizado por empresa e perfil. Na demonstração, confira como seu time atribui e revisa permissões.',
   },
   {
     title: 'LGPD no dia a dia',
@@ -284,15 +262,15 @@ export const faqs = [
   },
   {
     q: 'Dá para trabalhar sem internet?',
-    a: 'Sim, na APR, na PT, nos checklists e nas não conformidades: dá para ler e registrar sem conexão e sincronizar depois. Outros módulos só consultam o que já estiver no aparelho ou pedem internet.',
+    a: 'A fila offline está disponível em fluxos preparados de APR, PT e checklists. ARR, Início do Dia e obras permitem leitura local. Não conformidades, DDS, RDO, treinamentos e exames exigem conexão.',
   },
   {
     q: 'O que é a Sophie?',
-    a: 'Sophie é a assistência de IA do SGS. Ela ajuda a analisar APR e PT, sugerir DDS, ler checklists e conversar com dados da sua empresa, com controle de acesso e cuidado com informações sensíveis.',
+    a: 'A Sophie é um recurso opcional, desligado por padrão. Depende de habilitação, configuração do provedor e consentimento. Sugestões devem ser revisadas por uma pessoa responsável.',
   },
   {
     q: 'Como funciona a verificação de documentos?',
-    a: 'Documentos do sistema podem ser conferidos em páginas públicas de verificação, para validar autenticidade sem abrir o restante da operação.',
+    a: 'Documentos preparados podem ser conferidos por código único, hash SHA-256 e QR Code em /validar. A assinatura é operacional e não equivale à assinatura com certificado digital.',
   },
   {
     q: 'Quais planos e preços existem?',
@@ -306,15 +284,15 @@ export const faqs = [
 
 export const valuePoints = [
   {
-    title: 'Campo e escritório no mesmo fluxo',
-    text: 'Do checklist na obra ao PDF assinado e ao indicador no painel, sem retrabalho.',
+    title: 'Registro de campo',
+    text: 'A equipe registra a atividade no celular. A gestão consulta o histórico e as evidências quando precisa tomar uma decisão.',
   },
   {
-    title: 'Conformidade com evidência',
-    text: 'Aprovações, anexos, fotos e histórico sustentam a decisão e a fiscalização.',
+    title: 'Revisão e aprovação',
+    text: 'Aprovações, anexos e fotos ajudam a entender o que foi conferido, por quem e em qual etapa.',
   },
   {
-    title: 'Várias empresas, cada uma isolada',
-    text: 'Pensado para operar clientes e unidades com permissões claras e escala.',
+    title: 'Acesso por empresa e unidade',
+    text: 'Organize empresas, unidades, papéis e permissões conforme a responsabilidade de cada equipe.',
   },
 ] as const;

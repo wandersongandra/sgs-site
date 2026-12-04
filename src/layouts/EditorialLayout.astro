@@ -1,0 +1,33 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import InnerHeader from '../components/InnerHeader.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/editorial.css';
+interface Props {
+  title: string; description: string; path: string; eyebrow: string; heading: string;
+  noindex?: boolean; parent?: { href: string; label: string }; lead?: boolean;
+}
+const { title, description, path, eyebrow, heading, noindex, parent, lead = false } = Astro.props;
+---
+<BaseLayout {title} {description} {path} {noindex}>
+  <InnerHeader active={parent?.href ?? path} />
+  <main id="conteudo" class="editorial-main">
+    <section class="inner-hero">
+      <div class="container">
+        <nav class="breadcrumbs" aria-label="Caminho da página">
+          <a href="/">Início</a><span aria-hidden="true">/</span>
+          {parent && <><a href={parent.href}>{parent.label}</a><span aria-hidden="true">/</span></>}
+          <span aria-current="page">{heading}</span>
+        </nav>
+        <p class="eyebrow eyebrow-on-dark">{eyebrow}</p>
+        <h1>{heading}</h1>
+        <p>{description}</p>
+      </div>
+    </section>
+    <div class="container editorial-body">
+      <slot />
+      {lead && <p class="editorial-cta"><a class="btn btn-primary" href="/demonstracao/">Solicitar demonstração</a></p>}
+    </div>
+  </main>
+  <Footer />
+</BaseLayout>

@@ -12,3 +12,6 @@ test-results/
 *.mp4
 *.webm
 .DS_Store
+
+!.env.example
+.dev.vars*

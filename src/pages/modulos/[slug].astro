@@ -1,0 +1,18 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import ModuleLayout from '../../layouts/ModuleLayout.astro';
+export async function getStaticPaths() {
+  const modules = await getCollection('modules');
+  return modules.map(entry => ({
+    params: { slug: entry.slug },
+    props: { entry, related: entry.data.related.map(slug => {
+      const match = modules.find(item => item.slug === slug);
+      if (!match) throw new Error('Módulo relacionado ausente: ' + slug);
+      return match;
+    }) },
+  }));
+}
+const { entry, related } = Astro.props as {entry: CollectionEntry<'modules'>; related: CollectionEntry<'modules'>[]};
+const { Content } = await entry.render();
+---
+<ModuleLayout {entry} {related}><Content /></ModuleLayout>

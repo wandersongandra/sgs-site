@@ -1,0 +1,7 @@
+---
+import EditorialLayout from './EditorialLayout.astro';
+const { title, seoTitle, description, path } = Astro.props;
+---
+<EditorialLayout title={seoTitle ?? `${title} | SGS Segurança`} {description} {path} eyebrow="Gandra Tecnologia" heading={title}>
+  <article class="prose"><slot /></article>
+</EditorialLayout>

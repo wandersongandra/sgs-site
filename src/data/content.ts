@@ -227,27 +227,13 @@ export const journeySteps = [
   {
     n: '03',
     title: 'Vira evidência',
-    text: 'O registro entra no acervo, no relatório ou na tratativa, pronto para auditoria.',
+    text: 'Os documentos e evidências ficam disponíveis nos fluxos correspondentes, conforme as permissões da equipe.',
   },
   {
     n: '04',
     title: 'Aparece nos indicadores',
-    text: 'Gestores veem pendências e conformidade sem montar planilha na mão.',
+    text: 'A gestão acompanha pendências e consulta os registros que dão contexto a cada situação.',
   },
-] as const;
-
-export const sophieTasks = [
-  'Análise de APR e PT',
-  'Sugestão de DDS',
-  'Leitura de checklists',
-  'Insights da operação',
-  'Apoio a relatório fotográfico',
-  'Chat com dados do sistema',
-] as const;
-
-export const sophieChat = [
-  { role: 'user', text: 'Preciso estruturar um DDS sobre inspeção de ferramentas.' },
-  { role: 'sophie', text: 'Posso sugerir perguntas para a equipe discutir e listar pontos para o responsável revisar antes de usar o rascunho.' },
 ] as const;
 
 export const securityPoints = [
@@ -298,15 +284,15 @@ export const faqs = [
 
 export const valuePoints = [
   {
-    title: 'Campo e escritório no mesmo fluxo',
-    text: 'Do checklist na obra ao PDF assinado e ao indicador no painel, sem retrabalho.',
+    title: 'Registro de campo',
+    text: 'A equipe registra a atividade no celular. A gestão consulta o histórico e as evidências quando precisa tomar uma decisão.',
   },
   {
-    title: 'Conformidade com evidência',
-    text: 'Aprovações, anexos, fotos e histórico sustentam a decisão e a fiscalização.',
+    title: 'Revisão e aprovação',
+    text: 'Aprovações, anexos e fotos ajudam a entender o que foi conferido, por quem e em qual etapa.',
   },
   {
-    title: 'Várias empresas, cada uma isolada',
-    text: 'Pensado para operar clientes e unidades com permissões claras e escala.',
+    title: 'Acesso por empresa e unidade',
+    text: 'Organize empresas, unidades, papéis e permissões conforme a responsabilidade de cada equipe.',
   },
 ] as const;

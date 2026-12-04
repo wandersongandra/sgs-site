@@ -4,7 +4,6 @@ import '../styles/global.css';
 import { site } from '../config/site';
 import { canonicalUrl, indexable as isIndexable } from '../lib/seo';
 import { schemaFor, safeJsonLd } from '../data/seo-schemas';
-import Preloader from '../components/Preloader.astro';
 const fontLatin = '/fonts/inter-latin.3100e775e861.woff2';
 
 interface Props {
@@ -13,10 +12,9 @@ interface Props {
   /** Força noindex (ex.: 404), independente do PUBLIC_INDEXABLE. */
   noindex?: boolean;
   path?: string;
-  motion?: boolean;
 }
 
-const { title = site.title, description = site.description, noindex = false, path = '/', motion = true } = Astro.props;
+const { title = site.title, description = site.description, noindex = false, path = '/' } = Astro.props;
 const indexable = isIndexable(import.meta.env.PUBLIC_INDEXABLE, noindex);
 const canonical = canonicalUrl(path);
 const ogImage = new URL('/images/og/sgs.png', site.url).href;
@@ -24,7 +22,7 @@ const jsonLd = schemaFor(path, title, description);
 ---
 
 <!doctype html>
-<html lang="pt-BR" class="no-js">
+<html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -32,10 +30,7 @@ const jsonLd = schemaFor(path, title, description);
     <meta name="description" content={description} />
     <meta name="robots" content={indexable ? 'index, follow' : 'noindex, nofollow'} />
     <link rel="canonical" href={canonical} />
-    <meta name="theme-color" content="#0D3457" />
-    <style is:inline>
-      .preloader{display:none!important;visibility:hidden!important;pointer-events:none!important}
-    </style>
+    <meta name="theme-color" content="#223447" />
     <link rel="preload" href={fontLatin} as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href="/logo-sgs-mark.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
@@ -56,35 +51,9 @@ const jsonLd = schemaFor(path, title, description);
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
     {!noindex && <script type="application/ld+json" set:html={safeJsonLd(jsonLd)} />}
-    <script is:inline>
-      document.documentElement.classList.remove('no-js');
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        document.documentElement.classList.add('reduce-motion');
-      }
-      if (window.matchMedia('(pointer: fine)').matches) {
-        document.documentElement.classList.add('has-fine-pointer');
-      }
-      try {
-        if (sessionStorage.getItem('sgs-preloader-done') === '1') {
-          document.documentElement.classList.add('preloader-done');
-        }
-      } catch (e) {}
-    </script>
   </head>
   <body>
     <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
-    {motion && <>
-    <div class="motion-control">
-      <label class="motion-pause-label">
-        <input type="checkbox" id="pausar-movimento" class="motion-pause-input" data-motion-toggle />
-        <span class="motion-pause-icon" aria-hidden="true"></span>
-        <span class="when-play">Pausar movimento</span>
-        <span class="when-pause">Retomar movimento</span>
-      </label>
-    </div>
-    <Preloader />
-    <div class="section-passage" data-passage aria-hidden="true"></div>
-    </>}
     <slot />
   </body>
 </html>

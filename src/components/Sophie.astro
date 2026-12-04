@@ -1,46 +1,16 @@
 ---
-import { claims } from "../data/claims-policy";
-import { sophieTasks, sophieChat } from '../data/content';
+import { claims } from '../data/claims-policy';
 ---
-
-<section class="section section-soft" id="sophie" aria-labelledby="sophie-title">
-  <div class="container">
-    <div class="section-head">
-      <p class="eyebrow">Sophie IA</p>
-      <h2 id="sophie-title">Uma assistente opcional para apoiar a equipe de SST.</h2>
-      <p>
-        {claims.sophie}
-      </p>
+<section class="section section-muted" id="sophie" aria-labelledby="sophie-title">
+  <div class="container split-intro">
+    <div class="section-intro">
+      <p class="eyebrow">Recurso opcional</p>
+      <h2 id="sophie-title">Sophie IA</h2>
     </div>
-
-    <div class="sophie-grid">
-      <div class="sophie-intro">
-        <img src="/sophie-avatar.svg" alt="" width="72" height="72" loading="lazy" decoding="async" />
-        <div>
-          <h3 class="sophie-name">Sophie</h3>
-          <p class="sophie-summary">
-            Exemplo ilustrativo com dados fictícios.
-          </p>
-          <div class="tag-cloud" aria-label="Capacidades da Sophie">
-            {sophieTasks.map((t) => <span class="pill">{t}</span>)}
-          </div>
-        </div>
-      </div>
-
-      <div
-        class="chat"
-        data-sophie-chat
-        data-chat={JSON.stringify(sophieChat)}
-        aria-label="Demonstração ilustrativa de conversa"
-      >
-        {
-          sophieChat.map((m, i) => (
-            <div class={`chat-bubble ${m.role} is-in`} data-chat-bubble={i} data-full={m.text}>
-              {m.text}
-            </div>
-          ))
-        }
-      </div>
+    <div class="simple-copy">
+      <p>{claims.sophie}</p>
+      <p>Quando habilitada, pode ajudar a estruturar rascunhos, como tópicos para um DDS. A decisão e a aprovação continuam com os responsáveis da empresa.</p>
+      <a class="text-link" href="/seguranca-e-privacidade/">Entender os limites da assistência</a>
     </div>
   </div>
 </section>

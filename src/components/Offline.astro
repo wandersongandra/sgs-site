@@ -1,31 +1,16 @@
 ---
-import { claims } from "../data/claims-policy";
 import { offlineCaps } from '../data/content';
 ---
-
 <section class="section" id="campo" aria-labelledby="offline-title">
-  <div class="container split">
-    <div>
+  <div class="container split-intro">
+    <div class="section-intro">
       <p class="eyebrow">Uso em campo</p>
-      <h2 id="offline-title">Uso no celular, com offline nos fluxos preparados.</h2>
-      <p class="lede">
-        {claims.offlineQueue}
-      </p>
+      <h2 id="offline-title">O que funciona sem internet</h2>
+      <p>Use o SGS pelo navegador. A disponibilidade sem conexão depende do fluxo e dos dados que já estão no aparelho.</p>
+      <p><a class="text-link" href="/plataforma/#conectividade">Ver condições de uso em campo</a></p>
     </div>
-    <ul class="checklist">
-      {
-        offlineCaps.map((c) => (
-          <li>
-            <span class="mark mark-draw" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="14" height="14"><path data-check-draw d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </span>
-            <div>
-              <strong class="offline-label">{c.name}</strong>
-              <div class="offline-detail">{c.status}</div>
-            </div>
-          </li>
-        ))
-      }
-    </ul>
+    <dl class="line-list">
+      {offlineCaps.map(({name,status}) => <div><dt>{name}</dt><dd>{status}</dd></div>)}
+    </dl>
   </div>
 </section>

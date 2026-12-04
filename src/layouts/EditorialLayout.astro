@@ -9,7 +9,7 @@ interface Props {
 }
 const { title, description, path, eyebrow, heading, noindex, parent, lead = false } = Astro.props;
 ---
-<BaseLayout {title} {description} {path} {noindex} motion={false}>
+<BaseLayout {title} {description} {path} {noindex}>
   <InnerHeader active={parent?.href ?? path} />
   <main id="conteudo" class="editorial-main">
     <section class="inner-hero">

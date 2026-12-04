@@ -53,9 +53,10 @@ test('CSP cobre scripts e estilos inline em todas as rotas estáticas',async () 
   assert.match(headers,/frame-src https:\/\/challenges.cloudflare.com/);
 });
 
-test('home tem limites comerciais e não publica estudos fictícios como clientes',async () => {
+test('home descreve o trabalho sem inventar métricas, exemplos de clientes ou capacidades',async () => {
   const source=await html('');
-  assert.match(source,/Exemplo ilustrativo com dados fictícios/);
+  assert.match(source,/Da preparação ao acompanhamento/);
+  assert.doesNotMatch(source,/data-hero-stage|data-sophie-chat|data-kpi|dia conformidade.*%/i);
   assert.match(source,/Análise de Risco Rápida/);
   assert.match(source,/desativada por padrão/);
   assert.doesNotMatch(source,/APRs? de altura.{0,64}pendentes|checklists e não conformidades\s*<\/span>/i);

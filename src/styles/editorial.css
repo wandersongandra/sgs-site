@@ -5,8 +5,8 @@
 .inner-nav nav [aria-current] { font-weight: 700; }
 .inner-hero { background: var(--blue-deep); color: white; padding-block: clamp(2.2rem, 6vw, 5.6rem); }
 .inner-hero h1 { max-width: 22ch; margin: .3rem 0 1rem; font-size: clamp(2.2rem, 6vw, 5.1rem); color: white; line-height: 1.04; }
-.inner-hero p:not(.eyebrow) { max-width: 63ch; color: #eaf4fb; font-size: 1.1rem; }
-.breadcrumbs { display: flex; gap: .6rem; flex-wrap: wrap; color: #eaf4fb; font-size: .88rem; margin-bottom: 1.6rem; align-items: center; }
+.inner-hero p:not(.eyebrow) { max-width: 63ch; color: #e3e9ee; font-size: 1.1rem; }
+.breadcrumbs { display: flex; gap: .6rem; flex-wrap: wrap; color: #e3e9ee; font-size: .88rem; margin-bottom: 1.6rem; align-items: center; }
 .editorial-body { padding-block: clamp(2rem, 5vw, 4rem); }
 .editorial-columns { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; gap: clamp(1rem, 4vw, 3rem); }
 .prose { max-width: 74ch; color: var(--ink-secondary); overflow-wrap: anywhere; }

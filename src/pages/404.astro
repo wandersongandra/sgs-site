@@ -1,25 +1,17 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import WaIcon from '../components/WaIcon.astro';
-import { site, whatsappUrl } from '../config/site';
+import InnerHeader from '../components/InnerHeader.astro';
+import Footer from '../components/Footer.astro';
 ---
-<BaseLayout motion={false} title="Página não encontrada | SGS Segurança" description="A página que você procurou não existe." noindex path="/404">
-  <main id="conteudo">
-    <section class="cta-bleed not-found-section" aria-labelledby="nf-title">
-      <div class="cta-bleed-bg" aria-hidden="true"></div>
-      <div class="container cta-bleed-inner">
-        <a class="brand not-found-brand" href="/">
-          <img src="/logo-sgs-mark.svg" alt="" width="38" height="38" />
-          <span>{site.name}</span>
-        </a>
-        <p class="eyebrow eyebrow-on-dark">Erro 404</p>
-        <h1 id="nf-title" class="display-cta">Página não encontrada.</h1>
-        <p class="cta-lede">O endereço pode ter mudado ou estar incorreto.</p>
-        <div class="hero-actions">
-          <a class="btn btn-light btn-xl" href="/">Voltar ao início</a>
-          <a class="btn btn-ghost-on-dark" href={whatsappUrl()} target="_blank" rel="noopener noreferrer"><WaIcon />Falar no WhatsApp</a>
-        </div>
-      </div>
-    </section>
+<BaseLayout title="Página não encontrada | SGS Segurança" description="A página que você procurou não existe." noindex path="/404">
+  <InnerHeader />
+  <main id="conteudo" class="section">
+    <div class="container section-intro">
+      <p class="eyebrow">Erro 404</p>
+      <h1>Página não encontrada.</h1>
+      <p>O endereço pode ter mudado. Você pode voltar ao início ou conhecer os módulos do SGS.</p>
+      <div class="actions"><a class="btn btn-primary" href="/">Voltar ao início</a><a class="btn btn-outline" href="/modulos/">Ver módulos</a></div>
+    </div>
   </main>
+  <Footer />
 </BaseLayout>

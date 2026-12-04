@@ -31,23 +31,20 @@ function initNav() {
   document.documentElement.classList.add('nav-enhanced');
 }
 
-function initTabs(kind: 'mod' | 'workflow') {
-  const group = document.querySelector<HTMLElement>(`[data-${kind}-tabs]`);
-  const tabAttr = `data-${kind}-tab`;
-  const panelAttr = `data-${kind}-panel`;
-  const tabs = [...document.querySelectorAll<HTMLButtonElement>(`[${tabAttr}]`)];
-  const panels = [...document.querySelectorAll<HTMLElement>(`[${panelAttr}]`)];
+function initTabs() {
+  const group = document.querySelector<HTMLElement>('[data-mod-tabs]');
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-mod-tab]')];
+  const panels = [...document.querySelectorAll<HTMLElement>('[data-mod-panel]')];
   if (!group || !tabs.length || tabs.length !== panels.length
-    || tabs.some(tab => !panels.some(panel => panel.getAttribute(panelAttr) === tab.getAttribute(tabAttr)))) return;
+    || tabs.some(tab => !panels.some(panel => panel.dataset.modPanel === tab.dataset.modTab))) return;
   group.setAttribute('role', 'tablist');
   tabs.forEach((tab) => {
     tab.setAttribute('role', 'tab');
-    const panel = panels.find(item => item.getAttribute(panelAttr) === tab.getAttribute(tabAttr));
+    const panel = panels.find(item => item.dataset.modPanel === tab.dataset.modTab);
     if (panel) {
       tab.setAttribute('aria-controls', panel.id);
       panel.setAttribute('role', 'tabpanel');
       panel.setAttribute('aria-labelledby', tab.id);
-      if (kind === 'workflow') panel.tabIndex = 0;
     }
   });
   const activate = (index: number, animate = false) => {
@@ -58,7 +55,7 @@ function initTabs(kind: 'mod' | 'workflow') {
       tab.setAttribute('aria-selected', String(selected));
     });
     panels.forEach(panel => {
-      const selected = panel.getAttribute(panelAttr) === active.getAttribute(tabAttr);
+      const selected = panel.dataset.modPanel === active.dataset.modTab;
       panel.hidden = !selected;
       if (selected && animate && !reduced()) {
         gsap.killTweensOf(panel);
@@ -80,7 +77,7 @@ function initTabs(kind: 'mod' | 'workflow') {
     });
   });
   activate(0);
-  document.documentElement.classList.add(kind === 'mod' ? 'tabs-ready' : 'workflow-ready');
+  document.documentElement.classList.add('tabs-ready');
 }
 
 function initAnchors() {
@@ -124,7 +121,6 @@ function initAnchors() {
 
 export function initMotion() {
   initNav();
-  initTabs('workflow');
-  initTabs('mod');
+  initTabs();
   initAnchors();
 }

@@ -26,3 +26,11 @@ Execute `npm run validate` e `node scripts/qa-motion.mjs` contra o build local c
 - [HammerTech](https://www.hammertech.com/en-us/platform/permits) mostra ações junto às telas; [SOC](https://www.soc.com.br/seguranca-do-trabalho/) liga descrições aos módulos. O SGS mostra como um checklist pode originar uma tratativa, e cada aba leva ao recurso relevante. É um exemplo inventado, explicitamente não uma tela real. Não implica abertura automática de ocorrência, mapas em tempo real ou outras funções dos concorrentes.
 
 As três etapas continuam presentes sem JavaScript. Com JavaScript, o mesmo comportamento de abas do catálogo é reutilizado, com setas, Home/End, foco e respeito à preferência de movimento reduzido. O visual é próprio; nenhum asset de concorrente foi incorporado.
+
+## Abertura com a interface real do SGS
+
+A abertura usa o formulário nativo de **Início do Dia (DID)**, em enquadramentos próprios para computador e celular. A captura mostra parte do contexto do registro, o turno e o alinhamento da equipe. Não são dados de clientes, números comerciais ou uma interface recriada.
+
+As imagens foram capturadas a partir do frontend oficial do SGS, commit `daf4ce08a3267b2035cb97c6a27571f4e7b107be`, usando a rota de prévia local já existente do módulo DID (`app/devtools/did-preview`). O navegador permitiu apenas GET de página e recursos locais. Não foram usados dados, API, banco, conta ou sessão de produção. O recorte remove apenas os controles do ambiente de teste e limita a área visível; o restante segue a renderização nativa. A legenda identifica os dados fictícios.
+
+Saíram o desenho industrial e o painel ilustrativo. Catálogo, formulário de contato, navegação por teclado e alternativa sem JavaScript permanecem. Nenhuma mudança foi enviada ao repositório do aplicativo.

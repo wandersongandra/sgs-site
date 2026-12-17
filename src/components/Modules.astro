@@ -1,107 +1,51 @@
 ---
 import { moduleGroups } from '../data/content';
-import ModuleIcon from './ModuleIcon.astro';
-
-const mockRows: Record<string, { title: string; status: string; tone: string }[]> = {
-  campo: [
-    { title: 'APR · Altura', status: 'Aprovada', tone: 'ok' },
-    { title: 'PT · Confinado', status: 'Em análise', tone: 'warn' },
-    { title: 'Checklist EPI', status: 'Concluído', tone: 'ok' },
-    { title: 'DDS manhã', status: 'Publicado', tone: 'ok' },
-  ],
-  gestao: [
-    { title: 'NC · Guarda-corpo', status: 'Em tratativa', tone: 'warn' },
-    { title: 'Auditoria interna', status: 'Agendada', tone: 'sync' },
-    { title: 'Ação corretiva #18', status: 'No prazo', tone: 'ok' },
-    { title: 'CAT registrada', status: 'Arquivada', tone: 'ok' },
-  ],
-  saude: [
-    { title: 'Treinamento NR-35', status: 'Vence em 12d', tone: 'warn' },
-    { title: 'Exame periódico', status: 'Em dia', tone: 'ok' },
-    { title: 'EPI · Capacete', status: 'Entregue', tone: 'ok' },
-    { title: 'Calendário SST', status: '3 eventos', tone: 'sync' },
-  ],
-  docs: [
-    { title: 'PT assinada.pdf', status: 'v2', tone: 'ok' },
-    { title: 'APR altura.pdf', status: 'Assinar', tone: 'warn' },
-    { title: 'Verificação pública', status: 'Ativa', tone: 'ok' },
-    { title: 'Importação assistida', status: 'Pronta', tone: 'sync' },
-  ],
-  relatorios: [
-    { title: 'Conformidade', status: '96%', tone: 'ok' },
-    { title: 'Relatório fotográfico', status: '12 fotos', tone: 'sync' },
-    { title: 'RDO · Ontem', status: 'Enviado', tone: 'ok' },
-    { title: 'Pendências abertas', status: '4', tone: 'warn' },
-  ],
-};
+const codes: Record<string, string> = { APR: 'APR', PT: 'PT', ARR: 'ARR', DDS: 'DDS', DID: 'DID', Checklists: 'CHK', 'Não conformidades': 'NC', Auditorias: 'AUD', 'Ações corretivas': 'AC', CAT: 'CAT', Treinamentos: 'TRN', 'Exames médicos': 'EXM', EPI: 'EPI', 'Calendário': 'CAL', Acervo: 'ACV', Assinaturas: 'ASN', 'Verificação': 'VER', 'Importação': 'IMP', 'Relatórios': 'REL', Fotos: 'FOT', RDO: 'RDO', Indicadores: 'IND' };
+const total = moduleGroups.reduce((n, g) => n + g.items.length, 0);
 ---
-
-<section class="section section-soft" id="modulos" aria-labelledby="modulos-title">
+<section class="section modules" id="modulos" aria-labelledby="mod-title" data-modules>
   <div class="container">
-    <div class="section-head">
+    <div class="split-head">
       <p class="eyebrow">Módulos</p>
-      <h2 id="modulos-title">Tudo que a operação de segurança precisa, no mesmo sistema.</h2>
-      <p>Escolha uma área e veja o que o SGS cobre em cada etapa do trabalho.</p>
+      <div>
+        <h2 id="mod-title" class="h2" data-split>{total} módulos em cinco frentes de trabalho.</h2>
+        <p class="lede" data-reveal>Escolha uma frente para ver o que entra nela. Tudo conversa entre si: a inspeção abre a não conformidade, que vira ação corretiva, que aparece no indicador.</p>
+      </div>
     </div>
 
-    <div class="modules-pin" data-modules-pin>
-    <div class="mod-tabs" role="tablist" aria-label="Áreas do SGS" data-mod-tabs>
-      <span class="mod-tab-indicator" data-mod-indicator aria-hidden="true"></span>
-      {
-        moduleGroups.map((group, i) => (
-          <button
-            class="mod-tab"
-            type="button"
-            role="tab"
-            id={`tab-${group.id}`}
-            aria-selected={i === 0 ? 'true' : 'false'}
-            aria-controls={`panel-${group.id}`}
-            data-mod-tab={group.id}
-          >
-            {group.title}
+    <div class="mod-shell" data-reveal>
+      <div class="mod-tabs" role="tablist" aria-label="Frentes de módulos" data-mod-tabs>
+        {moduleGroups.map((g, i) => (
+          <button type="button" role="tab" id={`tab-${g.id}`} aria-controls={`panel-${g.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="mod-tab" data-mod-tab>
+            <span class="mono">{String(i + 1).padStart(2, '0')}</span>
+            <span class="mod-tab-t">{g.title}</span>
+            <span class="mod-tab-c mono">{g.items.length}</span>
           </button>
-        ))
-      }
-    </div>
+        ))}
+        <span class="mod-tab-ink" aria-hidden="true" data-mod-ink></span>
+      </div>
 
-    {
-      moduleGroups.map((group, i) => (
-        <div
-          class:list={['mod-panel', i === 0 && 'is-active']}
-          role="tabpanel"
-          id={`panel-${group.id}`}
-          aria-labelledby={`tab-${group.id}`}
-          data-mod-panel={group.id}
-          hidden={i !== 0}
-        >
-          <div class="mod-mock">
-            <div class="label">{group.mockLabel}</div>
-            <h3>{group.title}</h3>
-            <p style="margin:0 0 1rem; opacity:0.85;">{group.lead}</p>
-            <div class="mod-mock-list">
-              {(mockRows[group.id] || []).map((row) => (
-                <div class="mod-mock-row">
-                  <span>{row.title}</span>
-                  <span class={`status status-${row.tone}`}>{row.status}</span>
-                </div>
-              ))}
+      <div class="mod-panels">
+        {moduleGroups.map((g, i) => (
+          <div class="mod-panel" role="tabpanel" id={`panel-${g.id}`} aria-labelledby={`tab-${g.id}`} tabindex="0" data-mod-panel data-active={i === 0 ? 'true' : 'false'}>
+            <div class="mod-panel-head">
+              <h3 class="h3">{g.title}</h3>
+              <p>{g.lead}</p>
             </div>
+            <ul class="mod-list">
+              {g.items.map((m, j) => (
+                <li class="mod-item" style={`--j:${j}`}>
+                  <span class="mod-code mono">{codes[m.name] ?? m.name.slice(0, 3).toUpperCase()}</span>
+                  <div>
+                    <h4>{m.full}</h4>
+                    <p>{m.desc}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
           </div>
-          <div class="mod-bento" data-cols={group.items.length === 6 ? '3' : '2'}>
-            {group.items.map((item) => (
-              <article class="mod-card" data-spotlight>
-                <ModuleIcon name={item.icon} />
-                <div>
-                  <h3>{item.name}</h3>
-                  {item.full !== item.name && <div class="full">{item.full}</div>}
-                </div>
-                <p>{item.desc}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      ))
-    }
+        ))}
+      </div>
     </div>
   </div>
 </section>

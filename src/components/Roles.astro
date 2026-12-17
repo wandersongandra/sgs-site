@@ -1,0 +1,24 @@
+---
+import { audiences } from '../data/content';
+---
+<section class="section sheet" id="produto" aria-labelledby="roles-title">
+  <div class="container">
+    <div class="split-head">
+      <p class="eyebrow">Para quem é</p>
+      <div>
+        <h2 id="roles-title" class="h2" data-split>Cada pessoa da operação vê o que precisa, no mesmo sistema.</h2>
+        <p class="lede" data-reveal>Do técnico que registra na obra ao auditor que confere o histórico: as permissões separam o que cada função acessa, sem cópia de planilha entre um e outro.</p>
+      </div>
+    </div>
+    <ol class="roles" data-reveal-group>
+      {audiences.map((a, i) => (
+        <li class="role" data-reveal>
+          <span class="role-n mono">{String(i + 1).padStart(2, '0')}</span>
+          <h3 class="role-t">{a.title}</h3>
+          <p class="role-d">{a.text}</p>
+          <span class="role-line" aria-hidden="true"></span>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

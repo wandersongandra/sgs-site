@@ -1,31 +1,31 @@
 ---
 import { offlineCaps } from '../data/content';
+const levels = ['full', 'read', 'net'];
+const labels = ['Registra e sincroniza depois', 'Só consulta o que já está no aparelho', 'Precisa de internet'];
 ---
-
-<section class="section" id="campo" aria-labelledby="offline-title">
-  <div class="container split">
+<section class="section offline" id="offline" aria-labelledby="off-title" data-offline data-online="true">
+  <div class="container offline-grid">
     <div>
-      <p class="eyebrow">Uso em campo</p>
-      <h2 id="offline-title">Funciona no celular, mesmo sem internet.</h2>
-      <p class="lede">
-        Nos módulos preparados, o técnico continua registrando. Quando a rede volta, o SGS sincroniza.
-        Offline vale para APR, PT, checklists e não conformidades.
-      </p>
+      <p class="eyebrow">Modo campo</p>
+      <h2 id="off-title" class="h2" data-split>Sem sinal na frente de trabalho, a APR continua.</h2>
+      <p class="lede" data-reveal>O SGS roda no navegador do celular. Nos módulos preparados, o técnico lê e registra sem conexão, e o sistema sincroniza quando o sinal volta. Nos outros, a gente diz com clareza o que funciona.</p>
+      <button type="button" class="signal" aria-pressed="false" data-signal>
+        <span class="signal-track" aria-hidden="true"><span class="signal-knob"></span></span>
+        <span class="signal-l">Simular sem internet</span>
+      </button>
+      <p class="signal-state mono" aria-live="polite" data-signal-state>Conectado · tudo disponível</p>
     </div>
-    <ul class="checklist">
-      {
-        offlineCaps.map((c) => (
-          <li>
-            <span class="mark mark-draw" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="14" height="14"><path data-check-draw d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </span>
-            <div>
-              <strong style="color: var(--blue-deep);">{c.name}</strong>
-              <div style="color: var(--ink-muted); font-size: 0.92rem;">{c.status}</div>
-            </div>
-          </li>
-        ))
-      }
+    <ul class="caps" data-reveal>
+      {offlineCaps.map((c, i) => (
+        <li class={`cap cap-${levels[i]}`}>
+          <span class="cap-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+          <div>
+            <h3>{c.name}</h3>
+            <p>{c.status}</p>
+          </div>
+          <span class="cap-badge mono">{labels[i]}</span>
+        </li>
+      ))}
     </ul>
   </div>
 </section>

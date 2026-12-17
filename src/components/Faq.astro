@@ -4,16 +4,15 @@ import { faqs } from '../data/content';
 <section id="perguntas" class="section section--white">
   <div class="container">
     <header class="sec-head" data-reveal>
-      <span class="eyebrow">Perguntas frequentes</span>
-      <h2 class="sec-title">Dúvidas sobre o SGS Segurança</h2>
+      <h2 class="sec-title">Perguntas frequentes</h2>
       <p class="sec-lead">
-        Respostas diretas sobre acesso, modo offline, módulos, verificação de documentos e contratação.
+        Respostas diretas sobre acesso, uso offline, módulos e contratação do SGS Segurança.
       </p>
     </header>
 
     <div class="faq-list">
       {faqs.map((item, idx) => (
-        <details class="faq-item" open={idx === 0} data-reveal>
+        <details class="faq-item" open={idx === 0}>
           <summary>
             <span>{item.q}</span>
             <span class="faq-plus" aria-hidden="true">+</span>

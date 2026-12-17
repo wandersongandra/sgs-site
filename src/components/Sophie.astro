@@ -1,30 +1,54 @@
 ---
-import { sophieChat, sophieTasks } from '../data/content';
+import Icon from './Icon.astro';
+import { sophieTasks, sophieChat } from '../data/content';
+import { whatsappUrl } from '../config';
+
+const wa = whatsappUrl('Olá! Quero conhecer a Sophie IA dentro do SGS Segurança.');
 ---
-<section class="section sophie" id="sophie" aria-labelledby="so-title" data-sophie>
-  <div class="container sophie-grid">
-    <div class="sophie-copy">
-      <p class="eyebrow">Sophie · IA do SGS</p>
-      <h2 id="so-title" class="h2" data-split>Pergunte à operação. A Sophie responde com os dados do sistema.</h2>
-      <p class="lede" data-reveal>Ela ajuda a analisar APR e PT, sugerir DDS, ler checklists e conversar com os dados da sua empresa, respeitando as permissões de acesso e o cuidado com informações sensíveis.</p>
-      <ul class="tasks" data-reveal>
-        {sophieTasks.map((t) => <li>{t}</li>)}
-      </ul>
-    </div>
-    <div class="chat" data-chat>
-      <div class="chat-head">
-        <img src="/sophie-avatar.svg" alt="" width="36" height="36" />
-        <div><b>Sophie</b><span>Assistência de IA</span></div>
-        <small class="mono">Exemplo de conversa</small>
-      </div>
-      <ol class="chat-log" aria-label="Exemplo de conversa com a Sophie">
-        {sophieChat.map((m, i) => (
-          <li class={`msg msg-${m.role}`} style={`--i:${i}`}>
-            <span class="sr-only">{m.role === 'user' ? 'Usuário:' : 'Sophie:'}</span>{m.text}
+<section id="sophie" class="section section--white">
+  <div class="container split-grid">
+    <div data-reveal>
+      <span class="eyebrow">Inteligência artificial integrada</span>
+      <h2 class="sec-title">Sophie IA para acelerar a rotina de SST</h2>
+      <p class="sec-lead">
+        A assistência de IA do próprio SGS ajuda técnicos e gestores a analisar documentos, estruturar diálogos e consultar dados da empresa — com controle de acesso e cuidado com dados sensíveis.
+      </p>
+
+      <ul class="sophie-list">
+        {sophieTasks.map((task) => (
+          <li>
+            <Icon name="check-circle" size={18} />
+            <span>{task}</span>
           </li>
         ))}
-      </ol>
-      <div class="chat-typing" aria-hidden="true"><i></i><i></i><i></i></div>
+      </ul>
+
+      <a class="btn btn--wa" href={wa} target="_blank" rel="noopener noreferrer" data-magnetic>
+        <Icon name="whatsapp" size={18} />
+        <span>Conhecer a Sophie no WhatsApp</span>
+      </a>
+    </div>
+
+    <div class="chat-frame" data-reveal aria-label="Exemplo ilustrativo de conversa com a Sophie IA">
+      <div class="chat-head">
+        <div class="chat-head-id">
+          <div class="chat-avatar"><Icon name="spark" size={18} /></div>
+          <div>
+            <strong>Sophie · Assistente SGS</strong>
+            <span>Conectada ao contexto da sua operação</span>
+          </div>
+        </div>
+        <span class="mod-preview-pill">IA SGS</span>
+      </div>
+
+      <div class="chat-body">
+        {sophieChat.map((msg) => (
+          <div class={'chat-msg chat-msg--' + msg.role}>
+            <span class="chat-msg-label">{msg.role === 'user' ? 'Técnico de SST' : 'Sophie IA'}</span>
+            {msg.text}
+          </div>
+        ))}
+      </div>
     </div>
   </div>
 </section>

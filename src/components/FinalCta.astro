@@ -1,15 +1,28 @@
 ---
+import Icon from './Icon.astro';
 import { site, whatsappUrl } from '../config';
-import WaIcon from './WaIcon.astro';
+
+const wa = whatsappUrl('Olá! Quero conversar sobre o SGS Segurança para minha operação.');
 ---
-<section class="final" id="contato" aria-labelledby="final-title" data-final>
-  <div class="container final-inner">
-    <p class="eyebrow eyebrow-dark"><span class="eyebrow-tick" aria-hidden="true"></span>Conversa direta</p>
-    <h2 id="final-title" class="final-title" data-split>Conte como sua operação registra segurança hoje.</h2>
-    <p class="final-lede">A conversa é no WhatsApp, com quem conhece o sistema. Os planos são sob consulta, de acordo com o tamanho da operação.</p>
-    <a class="btn btn-wa btn-xl" href={whatsappUrl('Olá! Quero conhecer o SGS Segurança para a minha operação.')} target="_blank" rel="noopener noreferrer" data-magnetic>
-      <WaIcon /><span>Falar no WhatsApp</span><span class="btn-arrow" aria-hidden="true">→</span>
-    </a>
-    <p class="final-num mono">{site.whatsappDisplay}</p>
+<section id="contato" class="section section--subtle">
+  <div class="container">
+    <div class="cta-band" data-reveal>
+      <span class="eyebrow eyebrow--dark">{site.plansLabel}</span>
+      <h2>Pronto para organizar sua gestão de SST em um só lugar?</h2>
+      <p>
+        Converse diretamente pelo WhatsApp para ver o SGS Segurança na prática e entender o melhor formato para a sua operação ou consultoria.
+      </p>
+      <a class="btn btn--wa btn--wa-lg" href={wa} target="_blank" rel="noopener noreferrer" data-magnetic>
+        <Icon name="whatsapp" size={21} />
+        <span>Falar no WhatsApp · {site.whatsappDisplay}</span>
+      </a>
+      <div class="cta-meta">
+        <span>22 módulos em 5 frentes</span>
+        <span>•</span>
+        <span>Modo campo no celular</span>
+        <span>•</span>
+        <span>Planos sob consulta</span>
+      </div>
+    </div>
   </div>
 </section>

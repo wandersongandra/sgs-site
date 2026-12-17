@@ -1,20 +1,25 @@
 ---
+import Icon from './Icon.astro';
 import { securityPoints } from '../data/content';
+
+const secIcons = ['database', 'shield', 'lock', 'clipboard'] as const;
 ---
-<section class="section security" id="seguranca" aria-labelledby="sec-title">
+<section id="seguranca" class="section section--soft">
   <div class="container">
-    <div class="split-head">
-      <p class="eyebrow">Segurança e LGPD</p>
-      <div>
-        <h2 id="sec-title" class="h2" data-split>Dados de saúde e de acidentes pedem cuidado de verdade.</h2>
-      </div>
-    </div>
-    <div class="ledger">
-      {securityPoints.map((p, i) => (
-        <article class="ledger-i" data-reveal>
-          <span class="ledger-n mono">{String(i + 1).padStart(2, '0')}</span>
-          <h3>{p.title}</h3>
-          <p>{p.text}</p>
+    <header class="sec-head" data-reveal>
+      <span class="eyebrow">Segurança, isolamento e LGPD</span>
+      <h2 class="sec-title">Proteção pensada para dados sensíveis e auditoria</h2>
+      <p class="sec-lead">
+        Atenda múltiplas empresas e unidades com separação real de dados, controle de acesso por função e histórico rastreável.
+      </p>
+    </header>
+
+    <div class="sec-grid">
+      {securityPoints.map((pt, idx) => (
+        <article class="sec-card" data-reveal>
+          <div class="sec-card-icon"><Icon name={secIcons[idx]} size={21} /></div>
+          <h3>{pt.title}</h3>
+          <p>{pt.text}</p>
         </article>
       ))}
     </div>

@@ -1,22 +1,47 @@
 ---
-import { site } from '../config';
 import LogoMark from './LogoMark.astro';
-const year = 2026;
+import { site } from '../config';
 ---
-<footer class="footer">
-  <div class="container footer-grid">
-    <div class="footer-brand">
-      <LogoMark class="brand-mark" />
-      <p><b>SGS Segurança</b><br />Gestão de Segurança e Saúde do Trabalho. Um produto da Gandra Tecnologia.</p>
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="#topo">
+          <LogoMark class="brand-mark" />
+          <span class="brand-text"><strong>SGS</strong><span>Segurança</span></span>
+        </a>
+        <p class="footer-brand-desc">
+          Sistema web de gestão de Segurança e Saúde do Trabalho desenvolvido pela Gandra Tecnologia.
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h3>Navegação</h3>
+        <ul class="footer-links">
+          <li><a href="#produto">Produto</a></li>
+          <li><a href="#perfis">Para quem é</a></li>
+          <li><a href="#modulos">22 módulos</a></li>
+          <li><a href="#offline">Modo offline</a></li>
+          <li><a href="#sophie">Sophie IA</a></li>
+          <li><a href="#seguranca">Segurança e LGPD</a></li>
+          <li><a href="#perguntas">Perguntas frequentes</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3>Informações</h3>
+        <ul class="footer-links">
+          <li><span>Aplicativo: app.sgsseguranca.com.br</span></li>
+          <li><span>Suporte: {site.supportEmail}</span></li>
+          <li><span>WhatsApp: {site.whatsappDisplay}</span></li>
+          <li><span>{site.plansLabel}</span></li>
+        </ul>
+      </div>
     </div>
-    <dl class="footer-dl">
-      <div><dt>Acesso ao sistema</dt><dd><a href={site.appLoginUrl} rel="noopener">app.sgsseguranca.com.br</a></dd></div>
-      <div><dt>Suporte</dt><dd><a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a></dd></div>
-      <div><dt>WhatsApp</dt><dd>{site.whatsappDisplay}</dd></div>
-    </dl>
-  </div>
-  <div class="container footer-base">
-    <span>© {year} SGS Segurança</span>
-    <a href="#topo">Voltar ao topo ↑</a>
+
+    <div class="footer-bottom">
+      <span>© {new Date().getFullYear()} {site.name} — Gandra Tecnologia.</span>
+      <span>Gestão de Segurança e Saúde do Trabalho</span>
+    </div>
   </div>
 </footer>

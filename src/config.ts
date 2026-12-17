@@ -20,7 +20,7 @@ export const site = {
   plansLabel: 'Planos sob consulta',
 } as const;
 
-export function whatsappUrl(message = site.whatsappDefaultMessage): string {
+export function whatsappUrl(message: string = site.whatsappDefaultMessage): string {
   const text = encodeURIComponent(message);
   return `https://wa.me/${site.whatsapp}?text=${text}`;
 }

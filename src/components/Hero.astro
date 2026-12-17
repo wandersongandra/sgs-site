@@ -1,155 +1,154 @@
 ---
+import Icon from './Icon.astro';
+import LogoMark from './LogoMark.astro';
 import { whatsappUrl } from '../config';
-import { journeySteps } from '../data/content';
-import WaIcon from './WaIcon.astro';
-const headline = 'Do checklist no celular ao painel de conformidade.';
-const words = headline.split(' ');
----
-<section class="hero" id="topo" aria-labelledby="hero-title" data-hero>
-  <div class="hero-inner" data-hero-inner>
-    <div class="hero-rule" aria-hidden="true">
-      <span></span><span></span><span></span><span></span>
-    </div>
-    <div class="container hero-top">
-      <p class="eyebrow eyebrow-dark" data-hero-fade>
-        <span class="eyebrow-tick" aria-hidden="true"></span>
-        Gestão de Segurança e Saúde do Trabalho
-      </p>
-      <h1 id="hero-title" class="hero-title" aria-label={headline}>
-        {words.map((w, i) => (
-          <span class="w" aria-hidden="true"><span class="w-in" style={`--d:${i}`}>{w}</span></span>
-        ))}
-      </h1>
-    </div>
 
-    <div class="container hero-grid">
-      <div class="hero-copy">
-        <p class="hero-lede" data-hero-fade>
-          O SGS registra APR, PT, checklists e não conformidades na frente de trabalho, inclusive sem internet,
-          e entrega ao escritório documentos assinados, evidências e indicadores. Sem planilha no meio do caminho.
-        </p>
-        <div class="hero-actions" data-hero-fade>
-          <a class="btn btn-wa btn-lg" href={whatsappUrl()} target="_blank" rel="noopener noreferrer" data-magnetic>
-            <WaIcon /><span>Falar no WhatsApp</span>
-            <span class="btn-arrow" aria-hidden="true">→</span>
-          </a>
-        </div>
-        <ul class="hero-facts" data-hero-fade>
-          <li><span class="mono">WEB</span>Sistema web que funciona no celular</li>
-          <li><span class="mono">OFF</span>APR, PT, checklists e NC sem internet</li>
-          <li><span class="mono">IA</span>Sophie, assistência de IA do SGS</li>
-        </ul>
+const wa = whatsappUrl('Olá! Quero conhecer o SGS Segurança e entender como funciona na prática.');
+---
+<section id="topo" class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy" data-hero-enter>
+      <span class="eyebrow eyebrow--dark">Sistema web de gestão em SST</span>
+      <h1 class="hero-title">
+        Gestão de Segurança do Trabalho <span class="accent">sem planilhas e sem retrabalho.</span>
+      </h1>
+      <p class="hero-sub">
+        O SGS conecta a frente de trabalho ao escritório: registre APR, PT, checklists e não conformidades no celular — inclusive sem internet — e entregue documentos assinados e indicadores em tempo real.
+      </p>
+
+      <div class="hero-cta-row">
+        <a class="btn btn--wa btn--wa-lg" href={wa} target="_blank" rel="noopener noreferrer" data-magnetic>
+          <Icon name="whatsapp" size={20} />
+          <span>Falar no WhatsApp</span>
+        </a>
+        <a class="btn btn--ghost-dark" href="#modulos">
+          <span>Explorar 22 módulos</span>
+          <Icon name="arrow-down" size={17} />
+        </a>
       </div>
 
-      <figure class="console" data-console data-step="0" aria-labelledby="console-cap">
-        <div class="console-steps" role="group" aria-label="Etapas do fluxo no SGS">
-          {journeySteps.map((s, i) => (
-            <button type="button" class="console-step" aria-pressed={i === 0 ? 'true' : 'false'} data-console-step={i} data-caption={s.text}>
-              <span class="mono">{s.n}</span>{s.title}
-              <span class="console-step-bar" aria-hidden="true"><span></span></span>
-            </button>
-          ))}
-          <button type="button" class="console-pause" aria-pressed="false" data-console-pause>
-            <span class="sr-only" data-pause-label>Pausar a demonstração automática</span>
-            <span class="console-pause-i" aria-hidden="true"></span>
-          </button>
-        </div>
-
-        <div class="console-stage" data-tilt aria-hidden="true">
-          <div class="win">
-            <div class="win-bar">
-              <span class="win-dots"><i></i><i></i><i></i></span>
-              <span class="win-url mono">app.sgsseguranca.com.br</span>
-              <span class="win-sync"><i></i><b data-sync-label>Sincronizado</b></span>
-            </div>
-            <div class="win-body">
-              <div class="win-nav">
-                <span class="wn is-on">Painel</span><span class="wn">APR</span><span class="wn">PT</span><span class="wn">Checklists</span><span class="wn">Documentos</span><span class="wn">Indicadores</span>
-              </div>
-              <div class="win-main">
-                <!-- view 0: registros -->
-                <div class="view v0">
-                  <p class="v-kicker mono">Registros de hoje</p>
-                  <div class="rows">
-                    <div class="row row-new"><span class="tag tag-blue">APR</span><span class="row-t">Trabalho em altura · Frente B</span><span class="chip chip-wait">Recebido</span></div>
-                    <div class="row"><span class="tag">CHK</span><span class="row-t">Inspeção de andaime · Bloco 2</span><span class="chip chip-ok">Concluído</span></div>
-                    <div class="row"><span class="tag">PT</span><span class="row-t">Espaço confinado · Tanque 3</span><span class="chip chip-ok">Aprovada</span></div>
-                    <div class="row"><span class="tag">DDS</span><span class="row-t">Turno da manhã · Ancoragem</span><span class="chip chip-ok">Publicado</span></div>
-                  </div>
-                </div>
-                <!-- view 1: aprovação -->
-                <div class="view v1">
-                  <p class="v-kicker mono">APR · Trabalho em altura</p>
-                  <div class="flow">
-                    <div class="flow-i is-done"><i></i><span>Elaborada</span><em>Técnico de segurança</em></div>
-                    <div class="flow-i is-done"><i></i><span>Revisada</span><em>Supervisor da frente</em></div>
-                    <div class="flow-i is-now"><i></i><span>Assinada e aprovada</span><em>Responsável da área</em></div>
-                  </div>
-                  <svg class="sig" viewBox="0 0 240 60"><path d="M6 44c18-30 30-34 36-20s-4 26 6 22 18-36 28-34-6 30 6 30 20-24 30-22 2 20 14 18 22-14 34-12 24 8 36 2 14-8 22-10"/></svg>
-                </div>
-                <!-- view 2: evidência -->
-                <div class="view v2">
-                  <p class="v-kicker mono">Acervo documental</p>
-                  <div class="doc">
-                    <div class="doc-page"><b></b><i></i><i></i><i></i><i class="s"></i><span class="doc-stamp">ASSINADO</span></div>
-                    <div class="doc-meta">
-                      <span class="mono">APR-altura-frente-b.pdf</span>
-                      <span>Versão 2 · assinaturas registradas</span>
-                      <span class="doc-verify"><i></i>Verificação pública disponível</span>
-                    </div>
-                  </div>
-                </div>
-                <!-- view 3: indicadores -->
-                <div class="view v3">
-                  <p class="v-kicker mono">Indicadores · visão executiva</p>
-                  <div class="kpis">
-                    <div class="kpi"><em>Pendências</em><b>Abertas</b></div>
-                    <div class="kpi"><em>Ações corretivas</em><b>No prazo</b></div>
-                  </div>
-                  <div class="bars">
-                    <i style="--h:.42"></i><i style="--h:.58"></i><i style="--h:.5"></i><i style="--h:.71"></i><i style="--h:.64"></i><i style="--h:.83"></i><i style="--h:.77"></i>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="phone">
-            <div class="phone-notch"></div>
-            <div class="phone-screen">
-              <div class="pv pv0">
-                <p class="pv-h">Checklist · Altura</p>
-                <ul class="checks">
-                  <li><i></i>Linha de vida inspecionada</li>
-                  <li><i></i>Cinto e talabarte conferidos</li>
-                  <li><i></i>Área isolada e sinalizada</li>
-                  <li><i></i>Foto da ancoragem</li>
-                </ul>
-                <span class="pv-photo"></span>
-              </div>
-              <div class="pv pv1">
-                <p class="pv-h">Assinatura</p>
-                <div class="pv-sign"><svg viewBox="0 0 120 50"><path d="M6 36c10-22 18-26 22-14s-2 18 4 16 10-26 16-24-4 22 4 22 12-16 18-14 2 14 10 12 14-10 22-8"/></svg></div>
-                <span class="pv-btn">Aprovar</span>
-              </div>
-              <div class="pv pv2">
-                <p class="pv-h">Documento</p>
-                <span class="pv-doc"></span>
-                <span class="pv-ok">PDF assinado</span>
-              </div>
-              <div class="pv pv3">
-                <p class="pv-h">Minhas pendências</p>
-                <ul class="pend"><li>Treinamento a vencer</li><li>Ação corretiva · prazo</li><li>Exame periódico</li></ul>
-              </div>
-            </div>
-          </div>
-        </div>
-        <figcaption id="console-cap" class="console-cap">
-          <span data-console-caption>{journeySteps[0].text}</span>
-          <small>Interface ilustrativa com dados fictícios.</small>
-        </figcaption>
-      </figure>
+      <div class="hero-pills" aria-label="Destaques da plataforma">
+        <div class="hero-pill"><Icon name="layers" size={17} /><span>22 módulos integrados</span></div>
+        <div class="hero-pill"><Icon name="wifi-off" size={17} /><span>Modo offline em campo</span></div>
+        <div class="hero-pill"><Icon name="spark" size={17} /><span>Sophie IA integrada</span></div>
+        <div class="hero-pill"><Icon name="building" size={17} /><span>Multi-empresa isolado</span></div>
+      </div>
     </div>
-    <a class="hero-scroll" href="#produto"><span class="mono">Role</span><span class="hero-scroll-line" aria-hidden="true"></span><span class="sr-only">para conhecer o produto</span></a>
+
+    <div class="hero-stage" data-hero-stage>
+      <div class="app-window" data-tilt aria-label="Prévia ilustrativa do painel SGS Segurança">
+        <div class="app-chrome">
+          <div class="chrome-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          <span class="chrome-url">app.sgsseguranca.com.br</span>
+          <span class="chrome-status">Sincronizado</span>
+        </div>
+
+        <div class="app-body">
+          <aside class="app-sidebar" aria-hidden="true">
+            <div class="sb-brand">
+              <LogoMark class="brand-mark" />
+              <span>SGS Painel</span>
+            </div>
+            <div class="sb-item is-active"><Icon name="chart" size={14} /><span>Painel</span></div>
+            <div class="sb-item"><Icon name="shield" size={14} /><span>APR</span></div>
+            <div class="sb-item"><Icon name="permit" size={14} /><span>PT</span></div>
+            <div class="sb-item"><Icon name="check" size={14} /><span>Checklists</span></div>
+            <div class="sb-item"><Icon name="folder" size={14} /><span>Documentos</span></div>
+            <div class="sb-item"><Icon name="spark" size={14} /><span>Sophie IA</span></div>
+          </aside>
+
+          <div class="app-main">
+            <div class="app-topbar">
+              <span class="app-topbar-title">Visão operacional · Hoje</span>
+              <span class="app-topbar-unit">Unidade Industrial · Turno A</span>
+            </div>
+
+            <div class="kpi-row">
+              <div class="kpi-box">
+                <span class="kpi-label">APRs ativas</span>
+                <div class="kpi-val">14</div>
+                <span class="kpi-sub">12 aprovadas</span>
+              </div>
+              <div class="kpi-box">
+                <span class="kpi-label">PTs liberadas</span>
+                <div class="kpi-val">08</div>
+                <span class="kpi-sub">Altura e quente</span>
+              </div>
+              <div class="kpi-box">
+                <span class="kpi-label">Pendências</span>
+                <div class="kpi-val">03</div>
+                <span class="kpi-sub kpi-sub--warn">Com prazo</span>
+              </div>
+            </div>
+
+            <div class="ui-panel">
+              <div class="ui-panel-head">
+                <span>Conformidade por frente</span>
+                <span>5 frentes</span>
+              </div>
+              <div class="ui-bars">
+                <div class="ui-bar-row">
+                  <span>Campo e APR</span>
+                  <div class="ui-bar-track"><div class="ui-bar-fill" style="width:92%"></div></div>
+                  <span>92%</span>
+                </div>
+                <div class="ui-bar-row">
+                  <span>Checklists</span>
+                  <div class="ui-bar-track"><div class="ui-bar-fill" style="width:88%"></div></div>
+                  <span>88%</span>
+                </div>
+                <div class="ui-bar-row">
+                  <span>Treinamentos</span>
+                  <div class="ui-bar-track"><div class="ui-bar-fill" style="width:95%"></div></div>
+                  <span>95%</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="ui-list">
+              <div class="ui-row">
+                <div class="ui-row-left">
+                  <span class="ui-tag">APR</span>
+                  <span class="ui-row-name">Trabalho em altura · Galpão 02</span>
+                </div>
+                <span class="badge badge--ok">Aprovada</span>
+              </div>
+              <div class="ui-row">
+                <div class="ui-row-left">
+                  <span class="ui-tag">PT</span>
+                  <span class="ui-row-name">Espaço confinado · Tanque B</span>
+                </div>
+                <span class="badge badge--info">Assinada</span>
+              </div>
+              <div class="ui-row">
+                <div class="ui-row-left">
+                  <span class="ui-tag">CHK</span>
+                  <span class="ui-row-name">Inspeção de andaime · Frente Norte</span>
+                </div>
+                <span class="badge badge--warn">1 ação</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-phone" aria-hidden="true">
+        <div class="phone-head">
+          <span class="phone-title">Modo Campo · Celular</span>
+          <span class="badge badge--ok">Offline OK</span>
+        </div>
+        <div class="phone-checks">
+          <div class="phone-check"><Icon name="check-circle" size={15} /><span>Linha de vida inspecionada</span></div>
+          <div class="phone-check"><Icon name="check-circle" size={15} /><span>Cinto e talabarte conferidos</span></div>
+          <div class="phone-check"><Icon name="check-circle" size={15} /><span>Área isolada e sinalizada</span></div>
+        </div>
+        <div class="phone-foot">
+          <span>Evidência anexada</span>
+          <span>PDF pronto</span>
+        </div>
+      </div>
+
+      <p class="stage-note">Telas ilustrativas com exemplos operacionais do sistema web SGS Segurança.</p>
+    </div>
   </div>
 </section>

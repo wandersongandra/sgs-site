@@ -1,0 +1,62 @@
+---
+import Icon from './Icon.astro';
+import { valuePoints } from '../data/content';
+
+const pains = [
+  {
+    icon: 'x-circle',
+    title: 'Campo desconectado do escritório',
+    text: 'Fotos, APRs e checklists espalhados em mensagens e pastas sem vínculo com a unidade.',
+  },
+  {
+    icon: 'x-circle',
+    title: 'Retrabalho em planilhas soltas',
+    text: 'Horas gastas transcrevendo registros de campo para montar relatórios e indicadores na mão.',
+  },
+  {
+    icon: 'x-circle',
+    title: 'Documentos difíceis de comprovar',
+    text: 'Falta de versionamento, assinatura pendente ou histórico incompleto na hora da auditoria.',
+  },
+  {
+    icon: 'x-circle',
+    title: 'Várias unidades sem visão única',
+    text: 'Pendências, exames e treinamentos vencendo sem acompanhamento claro por empresa.',
+  },
+] as const;
+
+const pillarIcons = ['activity', 'shield', 'building'] as const;
+---
+<section id="produto" class="section section--white">
+  <div class="container">
+    <header class="sec-head" data-reveal>
+      <span class="eyebrow">O desafio na rotina de SST</span>
+      <h2 class="sec-title">Sua equipe ainda perde tempo juntando planilhas, fotos e papéis?</h2>
+      <p class="sec-lead">
+        O SGS substitui controles paralelos por um fluxo único entre frente de trabalho, documentação e gestão.
+      </p>
+    </header>
+
+    <div class="pains-grid">
+      {pains.map((item) => (
+        <article class="pain-card" data-reveal>
+          <div class="pain-icon"><Icon name={item.icon} size={22} /></div>
+          <h3>{item.title}</h3>
+          <p>{item.text}</p>
+        </article>
+      ))}
+    </div>
+
+    <div class="pillars-row">
+      {valuePoints.map((vp, idx) => (
+        <div class="pillar-item" data-reveal>
+          <div class="pillar-badge"><Icon name={pillarIcons[idx]} size={18} /></div>
+          <div>
+            <h3>{vp.title}</h3>
+            <p>{vp.text}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

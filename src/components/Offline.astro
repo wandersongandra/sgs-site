@@ -1,31 +1,77 @@
 ---
+import Icon from './Icon.astro';
 import { offlineCaps } from '../data/content';
-const levels = ['full', 'read', 'net'];
-const labels = ['Registra e sincroniza depois', 'Só consulta o que já está no aparelho', 'Precisa de internet'];
+
+const dots = ['ok', 'mid', 'net'] as const;
 ---
-<section class="section offline" id="offline" aria-labelledby="off-title" data-offline data-online="true">
-  <div class="container offline-grid">
-    <div>
-      <p class="eyebrow">Modo campo</p>
-      <h2 id="off-title" class="h2" data-split>Sem sinal na frente de trabalho, a APR continua.</h2>
-      <p class="lede" data-reveal>O SGS roda no navegador do celular. Nos módulos preparados, o técnico lê e registra sem conexão, e o sistema sincroniza quando o sinal volta. Nos outros, a gente diz com clareza o que funciona.</p>
-      <button type="button" class="signal" aria-pressed="false" data-signal>
-        <span class="signal-track" aria-hidden="true"><span class="signal-knob"></span></span>
-        <span class="signal-l">Simular sem internet</span>
+<section id="offline" class="section section--ocean">
+  <div class="container split-grid">
+    <div data-reveal>
+      <span class="eyebrow eyebrow--dark">Modo campo no navegador</span>
+      <h2 class="sec-title">Sem internet na obra ou na planta? O registro não para.</h2>
+      <p class="sec-lead">
+        O SGS é um sistema web preparado para o celular do técnico. Nos módulos de campo essenciais, você continua registrando mesmo sem sinal e sincroniza assim que a conexão voltar.
+      </p>
+
+      <button
+        type="button"
+        class="offline-toggle"
+        aria-pressed="false"
+        data-offline-toggle
+      >
+        <Icon name="wifi-off" size={18} />
+        <span data-offline-btn-label>Simular sem internet</span>
       </button>
-      <p class="signal-state mono" aria-live="polite" data-signal-state>Conectado · tudo disponível</p>
-    </div>
-    <ul class="caps" data-reveal>
-      {offlineCaps.map((c, i) => (
-        <li class={`cap cap-${levels[i]}`}>
-          <span class="cap-bars" aria-hidden="true"><i></i><i></i><i></i></span>
-          <div>
-            <h3>{c.name}</h3>
-            <p>{c.status}</p>
+
+      <div class="offline-tiers">
+        {offlineCaps.map((cap, idx) => (
+          <div class="tier-item">
+            <span class={'tier-dot tier-dot--' + dots[idx]} aria-hidden="true"></span>
+            <div>
+              <strong>{cap.name}</strong>
+              <span>{cap.status}</span>
+            </div>
           </div>
-          <span class="cap-badge mono">{labels[i]}</span>
-        </li>
-      ))}
-    </ul>
+        ))}
+      </div>
+    </div>
+
+    <div class="sync-card" data-sync-card data-reveal>
+      <div class="sync-head">
+        <div>
+          <strong style="display:block;font-size:0.98rem;">Fila de campo · Celular</strong>
+          <span style="font-size:0.78rem;color:var(--ink-muted);" data-sync-sub>Conexão ativa com app.sgsseguranca.com.br</span>
+        </div>
+        <span class="sync-pill" data-sync-pill aria-live="polite">Online · Sincronizado</span>
+      </div>
+
+      <div class="sync-list">
+        <div class="sync-item">
+          <div>
+            <strong>APR · Trabalho em altura</strong>
+            <span>Galpão 02 · 2 fotos anexadas</span>
+          </div>
+          <span class="sync-state" data-sync-state>Enviado</span>
+        </div>
+        <div class="sync-item">
+          <div>
+            <strong>PT · Serviço a quente</strong>
+            <span>Caldeiraria · Assinaturas de campo</span>
+          </div>
+          <span class="sync-state" data-sync-state>Enviado</span>
+        </div>
+        <div class="sync-item">
+          <div>
+            <strong>Checklist + Não conformidade</strong>
+            <span>Inspeção de escada · Ação registrada</span>
+          </div>
+          <span class="sync-state" data-sync-state>Enviado</span>
+        </div>
+      </div>
+
+      <div class="sync-footer" data-sync-footer>
+        Todos os registros de campo estão sincronizados com o painel do escritório.
+      </div>
+    </div>
   </div>
 </section>

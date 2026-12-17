@@ -1,25 +1,41 @@
 ---
 import { journeySteps } from '../data/content';
-const shots = ['Checklist preenchido no celular, com foto e observação.', 'Fluxo com quem elaborou, revisou e aprovou.', 'PDF no acervo, com versão e verificação pública.', 'Pendências e conformidade no painel do gestor.'];
+
+const highlights = [
+  { num: '22', label: 'Módulos integrados', sub: 'Em 5 frentes de SST' },
+  { num: '5', label: 'Frentes de gestão', sub: 'Campo, conformidade, saúde, docs e indicadores' },
+  { num: 'Offline', label: 'Registro em campo', sub: 'APR, PT, checklists e NC sem internet' },
+  { num: 'Isolado', label: 'Multi-empresa', sub: 'Clientes e unidades com dados separados' },
+] as const;
 ---
-<section class="journey" id="jornada" aria-labelledby="jr-title" data-journey>
-  <div class="journey-pin" data-journey-pin>
-    <div class="container journey-head">
-      <p class="eyebrow eyebrow-dark"><span class="eyebrow-tick" aria-hidden="true"></span>Como o registro anda</p>
-      <h2 id="jr-title" class="h2 h2-dark" data-split>Do registro na obra à evidência na auditoria, sem redigitar nada.</h2>
-    </div>
-    <div class="journey-rail" aria-hidden="true"><span data-journey-bar></span></div>
-    <ol class="journey-track" data-journey-track>
-      {journeySteps.map((s, i) => (
-        <li class="jstep">
-          <span class="jstep-n" aria-hidden="true">{s.n}</span>
-          <div class="jstep-body">
-            <h3>{s.title}</h3>
-            <p>{s.text}</p>
-            <p class="jstep-shot mono">{shots[i]}</p>
-          </div>
-        </li>
+<section id="fluxo" class="section section--ocean">
+  <div class="container">
+    <header class="sec-head" data-reveal>
+      <span class="eyebrow eyebrow--dark">Fluxo completo de ponta a ponta</span>
+      <h2 class="sec-title">Do registro no campo ao indicador de conformidade</h2>
+      <p class="sec-lead">
+        Cada preenchimento na obra alimenta aprovações, acervo documental e indicadores sem digitar duas vezes.
+      </p>
+    </header>
+
+    <div class="stats-grid">
+      {highlights.map((h) => (
+        <div class="stat-card" data-reveal>
+          <div class="stat-num">{h.num}</div>
+          <div class="stat-label">{h.label}</div>
+          <div class="stat-sub">{h.sub}</div>
+        </div>
       ))}
-    </ol>
+    </div>
+
+    <div class="flow-grid">
+      {journeySteps.map((step) => (
+        <article class="flow-card" data-reveal>
+          <span class="flow-step">{step.n}</span>
+          <h3>{step.title}</h3>
+          <p>{step.text}</p>
+        </article>
+      ))}
+    </div>
   </div>
 </section>

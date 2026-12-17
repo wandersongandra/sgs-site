@@ -1,24 +1,27 @@
 ---
+import Icon from './Icon.astro';
 import { audiences } from '../data/content';
+
+const roleIcons = ['chart', 'hardhat', 'building', 'search', 'users'] as const;
 ---
-<section class="section sheet" id="produto" aria-labelledby="roles-title">
+<section id="perfis" class="section section--soft">
   <div class="container">
-    <div class="split-head">
-      <p class="eyebrow">Para quem é</p>
-      <div>
-        <h2 id="roles-title" class="h2" data-split>Cada pessoa da operação vê o que precisa, no mesmo sistema.</h2>
-        <p class="lede" data-reveal>Do técnico que registra na obra ao auditor que confere o histórico: as permissões separam o que cada função acessa, sem cópia de planilha entre um e outro.</p>
-      </div>
-    </div>
-    <ol class="roles" data-reveal-group>
-      {audiences.map((a, i) => (
-        <li class="role" data-reveal>
-          <span class="role-n mono">{String(i + 1).padStart(2, '0')}</span>
-          <h3 class="role-t">{a.title}</h3>
-          <p class="role-d">{a.text}</p>
-          <span class="role-line" aria-hidden="true"></span>
-        </li>
+    <header class="sec-head" data-reveal>
+      <span class="eyebrow">Para quem é o SGS</span>
+      <h2 class="sec-title">Um sistema desenhado para cada papel da operação</h2>
+      <p class="sec-lead">
+        Cada função acessa exatamente os módulos, empresas e unidades necessários, com permissões por perfil.
+      </p>
+    </header>
+
+    <div class="roles-grid">
+      {audiences.map((role, idx) => (
+        <article class="role-card" data-reveal>
+          <div class="role-icon"><Icon name={roleIcons[idx]} size={23} /></div>
+          <h3>{role.title}</h3>
+          <p>{role.text}</p>
+        </article>
       ))}
-    </ol>
+    </div>
   </div>
 </section>

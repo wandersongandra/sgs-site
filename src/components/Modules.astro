@@ -1,51 +1,178 @@
 ---
+import Icon from './Icon.astro';
 import { moduleGroups } from '../data/content';
-const codes: Record<string, string> = { APR: 'APR', PT: 'PT', ARR: 'ARR', DDS: 'DDS', DID: 'DID', Checklists: 'CHK', 'Não conformidades': 'NC', Auditorias: 'AUD', 'Ações corretivas': 'AC', CAT: 'CAT', Treinamentos: 'TRN', 'Exames médicos': 'EXM', EPI: 'EPI', 'Calendário': 'CAL', Acervo: 'ACV', Assinaturas: 'ASN', 'Verificação': 'VER', 'Importação': 'IMP', 'Relatórios': 'REL', Fotos: 'FOT', RDO: 'RDO', Indicadores: 'IND' };
-const total = moduleGroups.reduce((n, g) => n + g.items.length, 0);
+
+const groupMocks: Record<string, {
+  title: string;
+  pill: string;
+  metrics: { label: string; value: string }[];
+  rows: { main: string; sub: string; badge: string; tone: 'ok' | 'info' | 'warn' }[];
+}> = {
+  campo: {
+    title: 'SGS · Campo e operação',
+    pill: 'APR · PT · Checklists',
+    metrics: [
+      { label: 'APRs hoje', value: '14' },
+      { label: 'PTs ativas', value: '08' },
+      { label: 'DDS publicados', value: '06' },
+    ],
+    rows: [
+      { main: 'APR #408 · Trabalho em altura', sub: 'Frente Galpão 02 · Com fotos', badge: 'Aprovada', tone: 'ok' },
+      { main: 'PT #192 · Espaço confinado', sub: 'Tanque B · Assinatura digital', badge: 'Liberada', tone: 'info' },
+      { main: 'Checklist · Andaime tubular', sub: 'Turno A · 1 apontamento', badge: 'Em ação', tone: 'warn' },
+      { main: 'DDS · Proteção contra quedas', sub: 'Equipe manutenção · 18 registros', badge: 'Publicado', tone: 'ok' },
+    ],
+  },
+  gestao: {
+    title: 'SGS · Gestão e conformidade',
+    pill: 'NC · Auditorias · Ações',
+    metrics: [
+      { label: 'NC abertas', value: '05' },
+      { label: 'No prazo', value: '91%' },
+      { label: 'Auditorias', value: '03' },
+    ],
+    rows: [
+      { main: 'NC #087 · Sinalização de piso', sub: 'Resp.: Coord. Obra · Prazo 3 dias', badge: 'Em tratativa', tone: 'warn' },
+      { main: 'Ação #142 · Guarda-corpo bloco C', sub: 'Evidência fotográfica anexada', badge: 'Concluída', tone: 'ok' },
+      { main: 'Auditoria interna · Unidade Sul', sub: '42 itens verificados', badge: 'Em curso', tone: 'info' },
+      { main: 'CAT · Fluxo de registro SST', sub: 'Histórico centralizado', badge: 'Estruturado', tone: 'info' },
+    ],
+  },
+  saude: {
+    title: 'SGS · Saúde ocupacional',
+    pill: 'Treinamentos · Exames · EPI',
+    metrics: [
+      { label: 'Em dia', value: '94%' },
+      { label: 'Vencem 30d', value: '07' },
+      { label: 'Fichas EPI', value: '128' },
+    ],
+    rows: [
+      { main: 'Treinamento · Trabalho em altura', sub: 'Certificados válidos · Turma 04', badge: 'Regular', tone: 'ok' },
+      { main: 'Exame periódico · Equipe elétrica', sub: 'Vencimento em 18 dias', badge: 'Atenção', tone: 'warn' },
+      { main: 'Ficha de EPI · Capacete e cinto', sub: 'Entrega registrada por colaborador', badge: 'Assinada', tone: 'info' },
+      { main: 'Calendário de segurança', sub: 'Compromissos da unidade', badge: 'Atualizado', tone: 'ok' },
+    ],
+  },
+  docs: {
+    title: 'SGS · Controle de documentos',
+    pill: 'Acervo · Assinatura · Verificação',
+    metrics: [
+      { label: 'Versões', value: '100%' },
+      { label: 'Assinados', value: '48' },
+      { label: 'Verificação', value: 'Pública' },
+    ],
+    rows: [
+      { main: 'APR-2026-0408.pdf · v2', sub: 'Hash validado em página pública', badge: 'Autêntico', tone: 'ok' },
+      { main: 'PT-2026-0192.pdf · v1', sub: 'Assinatura de emissor e executante', badge: 'Assinado', tone: 'info' },
+      { main: 'Relatório de auditoria · Unidade B', sub: 'Aguardando ciência do gestor', badge: 'Pendente', tone: 'warn' },
+      { main: 'Importação assistida', sub: 'Entrada estruturada com apoio de IA', badge: 'Ativa', tone: 'info' },
+    ],
+  },
+  relatorios: {
+    title: 'SGS · Relatórios e indicadores',
+    pill: 'RDO · Fotos · Painel',
+    metrics: [
+      { label: 'RDOs mês', value: '22' },
+      { label: 'Evidências', value: '316' },
+      { label: 'Unidades', value: '04' },
+    ],
+    rows: [
+      { main: 'Relatório fotográfico · Obra Norte', sub: 'Evidências organizadas por frente', badge: 'PDF pronto', tone: 'ok' },
+      { main: 'RDO · Turno diurno', sub: 'Clima, efetivo e ocorrências SST', badge: 'Consolidado', tone: 'info' },
+      { main: 'Indicadores de conformidade', sub: 'Comparativo por unidade e módulo', badge: 'Tempo real', tone: 'ok' },
+      { main: 'Central de relatórios', sub: 'Saídas operacionais para gestão', badge: 'Disponível', tone: 'info' },
+    ],
+  },
+};
 ---
-<section class="section modules" id="modulos" aria-labelledby="mod-title" data-modules>
+<section id="modulos" class="section section--white">
   <div class="container">
-    <div class="split-head">
-      <p class="eyebrow">Módulos</p>
-      <div>
-        <h2 id="mod-title" class="h2" data-split>{total} módulos em cinco frentes de trabalho.</h2>
-        <p class="lede" data-reveal>Escolha uma frente para ver o que entra nela. Tudo conversa entre si: a inspeção abre a não conformidade, que vira ação corretiva, que aparece no indicador.</p>
-      </div>
+    <header class="sec-head" data-reveal>
+      <span class="eyebrow">22 módulos em 5 frentes</span>
+      <h2 class="sec-title">Conheça os módulos do SGS Segurança</h2>
+      <p class="sec-lead">
+        Navegue pelas cinco áreas da plataforma para ver cada módulo e como o fluxo se conecta no dia a dia.
+      </p>
+    </header>
+
+    <div class="mod-tabs" role="tablist" aria-label="Frentes de módulos do SGS">
+      {moduleGroups.map((group, idx) => (
+        <button
+          type="button"
+          class="mod-tab"
+          role="tab"
+          id={'tab-' + group.id}
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          aria-controls={'panel-' + group.id}
+          tabindex={idx === 0 ? 0 : -1}
+          data-mod-tab={group.id}
+        >
+          <span>{group.title}</span>
+          <span class="mod-tab-count">{group.items.length}</span>
+        </button>
+      ))}
     </div>
 
-    <div class="mod-shell" data-reveal>
-      <div class="mod-tabs" role="tablist" aria-label="Frentes de módulos" data-mod-tabs>
-        {moduleGroups.map((g, i) => (
-          <button type="button" role="tab" id={`tab-${g.id}`} aria-controls={`panel-${g.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="mod-tab" data-mod-tab>
-            <span class="mono">{String(i + 1).padStart(2, '0')}</span>
-            <span class="mod-tab-t">{g.title}</span>
-            <span class="mod-tab-c mono">{g.items.length}</span>
-          </button>
-        ))}
-        <span class="mod-tab-ink" aria-hidden="true" data-mod-ink></span>
-      </div>
-
-      <div class="mod-panels">
-        {moduleGroups.map((g, i) => (
-          <div class="mod-panel" role="tabpanel" id={`panel-${g.id}`} aria-labelledby={`tab-${g.id}`} tabindex="0" data-mod-panel data-active={i === 0 ? 'true' : 'false'}>
-            <div class="mod-panel-head">
-              <h3 class="h3">{g.title}</h3>
-              <p>{g.lead}</p>
+    {moduleGroups.map((group, idx) => {
+      const mock = groupMocks[group.id];
+      return (
+        <div
+          id={'panel-' + group.id}
+          class="mod-panel"
+          role="tabpanel"
+          aria-labelledby={'tab-' + group.id}
+          hidden={idx !== 0}
+          data-mod-panel={group.id}
+        >
+          <div class="mod-layout">
+            <div>
+              <p class="mod-group-lead">{group.lead}</p>
+              <div class="mod-cards">
+                {group.items.map((item) => (
+                  <article class="mod-card">
+                    <div class="mod-card-top">
+                      <div class="mod-icon-sq"><Icon name={item.icon} size={20} /></div>
+                      <div>
+                        <h3>{item.name}</h3>
+                        {item.full !== item.name && <span class="mod-card-sub">{item.full}</span>}
+                      </div>
+                    </div>
+                    <p>{item.desc}</p>
+                  </article>
+                ))}
+              </div>
             </div>
-            <ul class="mod-list">
-              {g.items.map((m, j) => (
-                <li class="mod-item" style={`--j:${j}`}>
-                  <span class="mod-code mono">{codes[m.name] ?? m.name.slice(0, 3).toUpperCase()}</span>
-                  <div>
-                    <h4>{m.full}</h4>
-                    <p>{m.desc}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
+
+            <div class="mod-preview" aria-label={'Exemplo ilustrativo de ' + group.title}>
+              <div class="mod-preview-bar">
+                <span>{mock.title}</span>
+                <span class="mod-preview-pill">{mock.pill}</span>
+              </div>
+              <div class="mod-preview-body">
+                <div class="mock-metrics">
+                  {mock.metrics.map((m) => (
+                    <div class="mock-metric">
+                      <span>{m.label}</span>
+                      <strong>{m.value}</strong>
+                    </div>
+                  ))}
+                </div>
+                <div class="mock-table">
+                  {mock.rows.map((r) => (
+                    <div class="mock-tr">
+                      <div>
+                        <span class="mock-tr-main">{r.main}</span>
+                        <span class="mock-tr-sub">{r.sub}</span>
+                      </div>
+                      <span class={'badge badge--' + r.tone}>{r.badge}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
-        ))}
-      </div>
-    </div>
+        </div>
+      );
+    })}
   </div>
 </section>

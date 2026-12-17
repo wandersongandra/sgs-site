@@ -6,18 +6,18 @@ import { whatsappUrl } from '../config';
 const wa = whatsappUrl('Olá! Quero conhecer a Sophie IA dentro do SGS Segurança.');
 ---
 <section id="sophie" class="section section--white">
-  <div class="container split-grid">
+  <div class="container split">
     <div data-reveal>
-      <span class="eyebrow">Inteligência artificial integrada</span>
-      <h2 class="sec-title">Sophie IA para acelerar a rotina de SST</h2>
-      <p class="sec-lead">
-        A assistência de IA do próprio SGS ajuda técnicos e gestores a analisar documentos, estruturar diálogos e consultar dados da empresa — com controle de acesso e cuidado com dados sensíveis.
+      <span class="sec-label">Inteligência artificial integrada</span>
+      <h2 class="sec-title">Sophie IA na rotina de SST</h2>
+      <p class="sec-lead" style="margin-inline:0;">
+        A assistência de IA do SGS apoia técnicos e gestores na análise de documentos, sugestão de DDS e consulta aos dados da operação, com controle de acesso.
       </p>
 
-      <ul class="sophie-list">
+      <ul class="clean-list">
         {sophieTasks.map((task) => (
           <li>
-            <Icon name="check-circle" size={18} />
+            <Icon name="check-circle" size={19} />
             <span>{task}</span>
           </li>
         ))}
@@ -29,26 +29,13 @@ const wa = whatsappUrl('Olá! Quero conhecer a Sophie IA dentro do SGS Seguranç
       </a>
     </div>
 
-    <div class="chat-frame" data-reveal aria-label="Exemplo ilustrativo de conversa com a Sophie IA">
-      <div class="chat-head">
-        <div class="chat-head-id">
-          <div class="chat-avatar"><Icon name="spark" size={18} /></div>
-          <div>
-            <strong>Sophie · Assistente SGS</strong>
-            <span>Conectada ao contexto da sua operação</span>
-          </div>
+    <div class="chat-card" data-reveal aria-label="Exemplo ilustrativo de conversa com a Sophie IA">
+      {sophieChat.map((msg) => (
+        <div class={'chat-msg chat-msg--' + msg.role}>
+          <span class="chat-author">{msg.role === 'user' ? 'Técnico de SST' : 'Sophie IA'}</span>
+          {msg.text}
         </div>
-        <span class="mod-preview-pill">IA SGS</span>
-      </div>
-
-      <div class="chat-body">
-        {sophieChat.map((msg) => (
-          <div class={'chat-msg chat-msg--' + msg.role}>
-            <span class="chat-msg-label">{msg.role === 'user' ? 'Técnico de SST' : 'Sophie IA'}</span>
-            {msg.text}
-          </div>
-        ))}
-      </div>
+      ))}
     </div>
   </div>
 </section>

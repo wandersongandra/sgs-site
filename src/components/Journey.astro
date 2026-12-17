@@ -1,41 +1,47 @@
 ---
+import Icon from './Icon.astro';
 import { journeySteps } from '../data/content';
-
-const highlights = [
-  { num: '22', label: 'Módulos integrados', sub: 'Em 5 frentes de SST' },
-  { num: '5', label: 'Frentes de gestão', sub: 'Campo, conformidade, saúde, docs e indicadores' },
-  { num: 'Offline', label: 'Registro em campo', sub: 'APR, PT, checklists e NC sem internet' },
-  { num: 'Isolado', label: 'Multi-empresa', sub: 'Clientes e unidades com dados separados' },
-] as const;
 ---
 <section id="fluxo" class="section section--ocean">
   <div class="container">
     <header class="sec-head" data-reveal>
-      <span class="eyebrow eyebrow--dark">Fluxo completo de ponta a ponta</span>
+      <span class="sec-kicker">Tudo em um só lugar</span>
       <h2 class="sec-title">Do registro no campo ao indicador de conformidade</h2>
-      <p class="sec-lead">
-        Cada preenchimento na obra alimenta aprovações, acervo documental e indicadores sem digitar duas vezes.
-      </p>
     </header>
 
-    <div class="stats-grid">
-      {highlights.map((h) => (
-        <div class="stat-card" data-reveal>
-          <div class="stat-num">{h.num}</div>
-          <div class="stat-label">{h.label}</div>
-          <div class="stat-sub">{h.sub}</div>
-        </div>
-      ))}
+    <div class="stats-top">
+      <div class="stat-big" data-reveal>
+        <div class="stat-big-val">22</div>
+        <div class="stat-big-label">módulos integrados</div>
+        <div class="stat-big-sub">em 5 frentes de SST</div>
+      </div>
+      <div class="stat-big" data-reveal>
+        <div class="stat-big-val">5 frentes</div>
+        <div class="stat-big-label">operação completa</div>
+        <div class="stat-big-sub">campo, conformidade, saúde, docs e relatórios</div>
+      </div>
+      <div class="stat-big" data-reveal>
+        <div class="stat-big-val">Offline</div>
+        <div class="stat-big-label">registro em campo</div>
+        <div class="stat-big-sub">APR, PT, checklists e NC sem internet</div>
+      </div>
     </div>
 
-    <div class="flow-grid">
+    <div class="flow-row">
       {journeySteps.map((step) => (
-        <article class="flow-card" data-reveal>
-          <span class="flow-step">{step.n}</span>
+        <article class="flow-step-card" data-reveal>
+          <span class="flow-num">{step.n}</span>
           <h3>{step.title}</h3>
           <p>{step.text}</p>
         </article>
       ))}
+    </div>
+
+    <div class="ocean-badge-wrap" data-reveal>
+      <span class="ocean-badge">
+        <Icon name="shield" size={17} />
+        <span>Multi-empresa com isolamento de dados e LGPD</span>
+      </span>
     </div>
   </div>
 </section>

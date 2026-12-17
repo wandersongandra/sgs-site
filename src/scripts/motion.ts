@@ -123,22 +123,12 @@ export function initMotion(): void {
 
   // 6. Hero entrance choreography
   const heroCopy = document.querySelector('[data-hero-enter]');
-  const heroStage = document.querySelector('[data-hero-stage]');
-  if (heroCopy && heroStage) {
+  if (heroCopy) {
     gsap.from(heroCopy.children, {
       opacity: 0,
       y: 22,
       duration: 0.72,
       stagger: 0.08,
-      ease: 'power3.out',
-      clearProps: 'transform,opacity',
-    });
-    gsap.from(heroStage, {
-      opacity: 0,
-      y: 28,
-      scale: 0.98,
-      duration: 0.85,
-      delay: 0.14,
       ease: 'power3.out',
       clearProps: 'transform,opacity',
     });

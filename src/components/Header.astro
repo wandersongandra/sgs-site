@@ -7,7 +7,6 @@ const nav = [
   { href: '#produto', label: 'Produto' },
   { href: '#perfis', label: 'Para quem é' },
   { href: '#modulos', label: 'Módulos' },
-  { href: '#fluxo', label: 'Fluxo' },
   { href: '#offline', label: 'Offline' },
   { href: '#sophie', label: 'Sophie IA' },
   { href: '#seguranca', label: 'Segurança' },
@@ -26,9 +25,9 @@ const wa = whatsappUrl();
       {nav.map((item) => <a href={item.href}>{item.label}</a>)}
     </nav>
 
-    <div class="header-actions">
+    <div style="display:flex;align-items:center;gap:10px;">
       <a class="btn btn--wa btn--sm header-cta-desktop" href={wa} target="_blank" rel="noopener noreferrer" data-magnetic>
-        <Icon name="whatsapp" size={17} />
+        <Icon name="whatsapp" size={16} />
         <span>Falar no WhatsApp</span>
       </a>
       <button

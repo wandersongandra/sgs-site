@@ -19,6 +19,7 @@
 - Cada detalhe exige visão geral, público, entregáveis, fluxo, FAQ com três perguntas e CTA.
 - `scripts/module-quality.mjs` roda no hook `astro:build:done` e em `qa-static`: mínimo de 400 palavras no corpo, seções obrigatórias, placeholders proibidos, similaridade de shingles limitada a 0,5 e comparação com o resumo do hub.
 - `npm run test:antithin-negative` demonstra a rejeição de uma fixture curta; a falha é esperada dentro do teste e o comando termina com sucesso.
+- `npm run test:parity` compara a Home com a `main`; a seção `#modulos` permanece igual após a allowlist e o link do catálogo já existente é preservado.
 - O sitemap e os gates de indexação derivam as onze rotas públicas diretamente do catálogo.
 - **Execução local nesta revisão:** bloqueada porque o Chromium do Playwright não estava disponível no ambiente; a instalação CDN retornou HTTP 403. O job `browser` do CI instala Chromium, usa cache e publica artefatos em caso de falha.
 - **Cabeçalhos e SEO:** `X-Robots-Tag`, CSP estrita com hash, canonical por rota, sitemap com 11 URLs e JSON-LD condicional ao build indexável.

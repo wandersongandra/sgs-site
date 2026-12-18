@@ -103,6 +103,7 @@ try {
   const mainModules = extractSection(mainHtml, 'modulos');
   const branchModules = extractSection(branchHtml, 'modulos');
   const moduleLinkAdded = !/href=["']\/modulos\/["']/i.test(mainModules) && /href=["']\/modulos\/["']/i.test(branchModules);
+  const moduleLinkPreserved = /href=["']\/modulos\/["']/i.test(mainModules) && /href=["']\/modulos\/["']/i.test(branchModules);
   const modulesEqual = normalize(stripExpectedModuleLink(mainModules)) === normalize(stripExpectedModuleLink(branchModules));
 
   const mainTokens = path.join(tempRoot, 'main-index.tokens');
@@ -114,12 +115,12 @@ try {
   const regressions = hunks.filter((hunk) => hunk.classification === 'regressão');
   const report = {
     mainRef,
-    moduleSection: { equalAfterAllowlist: modulesEqual, moduleLinkAdded, status: modulesEqual && moduleLinkAdded ? 'pass' : 'fail' },
+    moduleSection: { equalAfterAllowlist: modulesEqual, moduleLinkAdded, moduleLinkPreserved, status: modulesEqual && (moduleLinkAdded || moduleLinkPreserved) ? 'pass' : 'fail' },
     fullPage: { hunks, status: regressions.length ? 'fail' : 'pass' },
     commands,
   };
   console.log(JSON.stringify(report, null, 2));
-  if (!modulesEqual || !moduleLinkAdded || regressions.length) {
+  if (!modulesEqual || (!moduleLinkAdded && !moduleLinkPreserved) || regressions.length) {
     const first = regressions[0] || { header: 'module-section', unexpected: ['seção de módulos divergente'] };
     console.error(`qa-parity: primeira divergência: ${first.header} — ${first.unexpected.join(' | ')}`);
     process.exitCode = 1;

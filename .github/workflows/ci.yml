@@ -65,6 +65,8 @@ jobs:
         run: npm run test:indexing:index
       - name: Run static regression checks
         run: npm run test:static
+      - name: Verify Home parity against main
+        run: npm run test:parity
       - name: Upload diagnostics on failure
         if: failure()
         uses: actions/upload-artifact@v4

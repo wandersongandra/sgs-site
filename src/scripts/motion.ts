@@ -24,10 +24,24 @@ export function initMotion(): void {
   // 2. Mobile drawer with focus containment and progressive hidden state
   const toggleBtn = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
   const drawer = document.querySelector<HTMLElement>('[data-mobile-drawer]');
-  const pageContent = document.querySelector<HTMLElement>('[data-page-content]');
+  const pageBackground = Array.from(
+    document.querySelectorAll<HTMLElement>('[data-page-content] > .skip-link, [data-page-content] > main, [data-page-content] > footer'),
+  );
   let drawerOpen = false;
   let previousBodyOverflow = '';
   let lastFocused: HTMLElement | null = null;
+
+  const setBackgroundInert = (inert: boolean) => {
+    pageBackground.forEach((element) => {
+      if (inert) {
+        element.setAttribute('inert', '');
+        element.setAttribute('aria-hidden', 'true');
+      } else {
+        element.removeAttribute('inert');
+        element.removeAttribute('aria-hidden');
+      }
+    });
+  };
 
   const drawerFocusables = () =>
     drawer
@@ -47,8 +61,7 @@ export function initMotion(): void {
       lastFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       previousBodyOverflow = document.body.style.overflow;
       drawer.hidden = false;
-      pageContent?.setAttribute('inert', '');
-      pageContent?.setAttribute('aria-hidden', 'true');
+      setBackgroundInert(true);
       document.body.style.overflow = 'hidden';
       requestAnimationFrame(() => {
         drawer.classList.add('is-open');
@@ -58,8 +71,7 @@ export function initMotion(): void {
     }
 
     drawer.classList.remove('is-open');
-    pageContent?.removeAttribute('inert');
-    pageContent?.removeAttribute('aria-hidden');
+    setBackgroundInert(false);
     document.body.style.overflow = previousBodyOverflow;
     window.setTimeout(() => {
       if (!drawer.classList.contains('is-open')) drawer.hidden = true;

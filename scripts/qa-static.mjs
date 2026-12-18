@@ -38,7 +38,7 @@ expect(!modules.includes('hidden={idx !== 0}'), 'Painéis de módulos ainda depe
 expect(css.includes('.mobile-drawer[hidden]'), 'CSS não preserva o comportamento nativo do atributo hidden.');
 expect(css.includes('.js.motion-ready:not(.reduce-motion)'), 'Reveals ainda podem ocultar conteúdo antes da inicialização do motion.');
 expect(motion.includes('FOCUSABLE_SELECTOR'), 'Gerenciamento de foco do menu não foi implementado.');
-expect(motion.includes("pageContent?.setAttribute('inert', '')"), 'Conteúdo de fundo não é tornado inerte durante o menu.');
+expect(motion.includes('setBackgroundInert(true)'), 'Conteúdo de fundo não é tornado inerte durante o menu.');
 expect(motion.includes("root.classList.add('motion-ready')"), 'Inicialização do motion não possui gate explícito.');
 
 const staleSelectors = [

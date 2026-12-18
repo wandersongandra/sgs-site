@@ -66,6 +66,7 @@ for (const view of [
         hidden: drawer?.hasAttribute('hidden'),
         open: drawer?.classList.contains('is-open'),
         rects: drawer?.getClientRects().length,
+        backgroundInert: document.querySelector('main')?.hasAttribute('inert'),
       };
     });
     await lastDrawerControl.evaluate((element) => element.focus());
@@ -90,7 +91,7 @@ for (const view of [
       expanded: document.querySelector('[data-menu-toggle]')?.getAttribute('aria-expanded'),
       hidden: document.querySelector('[data-mobile-drawer]')?.hasAttribute('hidden'),
       activeToggle: document.activeElement === document.querySelector('[data-menu-toggle]'),
-      inert: document.querySelector('[data-page-content]')?.hasAttribute('inert'),
+      inert: document.querySelector('main')?.hasAttribute('inert'),
       focusBeforeTab,
       drawerStateAfterOpen,
       focusAfterTab,

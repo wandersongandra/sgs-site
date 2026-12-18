@@ -69,7 +69,7 @@ for (const view of [
     const wrapped = focusAfterTab.withinDrawer && focusAfterTab.firstDrawerLink;
     await page.keyboard.press('Escape');
     await wait(300);
-    menu = await page.evaluate(({ focusables: focusableCount, wrapped: focusWrapped }) => ({
+    menu = await page.evaluate(({ focusables: focusableCount, wrapped: focusWrapped, focusAfterTab }) => ({
       focusables: focusableCount,
       wrapped: focusWrapped,
       expanded: document.querySelector('[data-menu-toggle]')?.getAttribute('aria-expanded'),
@@ -77,7 +77,7 @@ for (const view of [
       activeToggle: document.activeElement === document.querySelector('[data-menu-toggle]'),
       inert: document.querySelector('[data-page-content]')?.hasAttribute('inert'),
       focusAfterTab,
-    }), { focusables, wrapped });
+    }), { focusables, wrapped, focusAfterTab });
   }
 
   const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();

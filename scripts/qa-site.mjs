@@ -107,7 +107,7 @@ for (const view of [
     axe: axe.violations.map((violation) => ({
       id: violation.id,
       impact: violation.impact,
-      nodes: violation.nodes.map((node) => ({ target: node.target, html: node.html, failureSummary: node.failureSummary })),
+      nodes: violation.nodes.length,
     })),
   };
   report.views[view.name] = viewReport;

@@ -104,11 +104,7 @@ for (const view of [
     hiddenRevealsAfterScroll: reveal,
     tabs: { initial: tabResult, afterClick: tabAfter },
     menu,
-    axe: axe.violations.map((violation) => ({
-      id: violation.id,
-      impact: violation.impact,
-      nodes: violation.nodes.map((node) => ({ target: node.target, html: node.html, failureSummary: node.failureSummary })),
-    })),
+    axe: axe.violations.map((violation) => ({ id: violation.id, impact: violation.impact, nodes: violation.nodes.length })),
   };
   report.views[view.name] = viewReport;
   report.errors.push(...errors);

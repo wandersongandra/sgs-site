@@ -24,6 +24,7 @@ QA_BASE=http://127.0.0.1:4331/ QA_OUT=shots npm run test:e2e
 Checks locais:
 
 ```bash
+npm audit --audit-level=moderate
 npm run lint:syntax
 npm run typecheck
 npm run test:static

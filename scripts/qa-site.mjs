@@ -37,6 +37,11 @@ for (const view of [
     motionReady: document.documentElement.classList.contains('motion-ready'),
     indexableMeta: document.querySelector('meta[name="robots"]')?.getAttribute('content'),
   }), sections);
+  await page.evaluate(() => document.getElementById('seguranca')?.scrollIntoView({ block: 'start' }));
+  await wait(120);
+  const currentNav = await page.evaluate(() => document.querySelector('[data-section-link][aria-current="location"]')?.getAttribute('href') ?? null);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await wait(80);
   const overflowBefore = await checkOverflow(page);
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await wait(500);
@@ -85,6 +90,7 @@ for (const view of [
     status: response?.status(),
     errors,
     initial,
+    currentNav,
     overflowBefore,
     overflowAfter,
     hiddenRevealsAfterScroll: reveal,
@@ -96,6 +102,7 @@ for (const view of [
   report.errors.push(...errors);
   if (response?.status() !== 200) report.errors.push(`${view.name}: home status ${response?.status()}`);
   if (initial.ids.length) report.errors.push(`${view.name}: missing sections ${initial.ids.join(', ')}`);
+  if (currentNav !== '#seguranca') report.errors.push(`${view.name}: current section indicator failed (${currentNav})`);
   if (!initial.motionReady) report.errors.push(`${view.name}: motion did not initialize`);
   if (!overflowBefore.ok || !overflowAfter.ok) report.errors.push(`${view.name}: horizontal overflow`);
   if (reveal) report.errors.push(`${view.name}: ${reveal} reveal(s) remained hidden after scroll`);

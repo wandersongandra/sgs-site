@@ -21,6 +21,27 @@ export function initMotion(): void {
   updateHeader();
   window.addEventListener('scroll', updateHeader, { passive: true });
 
+  // Keep the visible section discoverable to assistive technology and keyboard users.
+  const sectionLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-section-link]'));
+  const sectionTargets = sectionLinks
+    .map((link) => document.getElementById(link.hash.slice(1)))
+    .filter((section): section is HTMLElement => section !== null);
+  const updateCurrentSection = () => {
+    if (!sectionLinks.length || !sectionTargets.length) return;
+    const marker = window.scrollY + Math.min(window.innerHeight * 0.35, 240);
+    let currentId = '';
+    sectionTargets.forEach((section) => {
+      if (section.getBoundingClientRect().top + window.scrollY <= marker) currentId = section.id;
+    });
+    sectionLinks.forEach((link) => {
+      if (currentId && link.hash === `#${currentId}`) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  };
+  updateCurrentSection();
+  window.addEventListener('scroll', updateCurrentSection, { passive: true });
+  window.addEventListener('resize', updateCurrentSection);
+
   // 2. Mobile drawer with focus containment and progressive hidden state
   const toggleBtn = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
   const drawer = document.querySelector<HTMLElement>('[data-mobile-drawer]');

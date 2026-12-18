@@ -22,10 +22,10 @@ const wa = whatsappUrl();
     </a>
 
     <nav class="nav-desktop" aria-label="Navegação principal">
-      {nav.map((item) => <a href={item.href}>{item.label}</a>)}
+      {nav.map((item) => <a href={item.href} data-section-link>{item.label}</a>)}
     </nav>
 
-    <div style="display:flex;align-items:center;gap:10px;">
+    <div class="header-actions">
       <a class="btn btn--wa btn--sm header-cta-desktop" href={wa} target="_blank" rel="noopener noreferrer" data-magnetic>
         <Icon name="whatsapp" size={16} />
         <span>Falar no WhatsApp</span>
@@ -50,7 +50,7 @@ const wa = whatsappUrl();
 
 <nav id="mobile-drawer" class="mobile-drawer" hidden aria-hidden="true" data-mobile-drawer aria-label="Navegação móvel">
   <div class="mobile-nav">
-    {nav.map((item) => <a href={item.href} data-mobile-link>{item.label}</a>)}
+    {nav.map((item) => <a href={item.href} data-section-link data-mobile-link>{item.label}</a>)}
   </div>
   <a class="btn btn--wa btn--wa-lg" href={wa} target="_blank" rel="noopener noreferrer">
     <Icon name="whatsapp" size={20} />

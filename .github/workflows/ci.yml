@@ -22,6 +22,8 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Audit dependencies
+        run: npm audit --audit-level=moderate --fetch-retries=2 --fetch-timeout=30000
       - name: Check JavaScript syntax
         run: npm run lint:syntax
       - name: Typecheck Astro

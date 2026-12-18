@@ -53,6 +53,8 @@ function prodFiles() {
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+  X-Permitted-Cross-Domain-Policies: none
 ${INDEXABLE ? '' : '  X-Robots-Tag: noindex, nofollow\n'}
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable

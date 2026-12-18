@@ -59,7 +59,22 @@ for (const view of [
     await wait(250);
     const focusables = await page.locator('[data-mobile-drawer] a, [data-mobile-drawer] button').count();
     const lastDrawerControl = page.locator('[data-mobile-drawer] a, [data-mobile-drawer] button').last();
-    await lastDrawerControl.press('Tab');
+    const drawerStateAfterOpen = await page.evaluate(() => {
+      const drawer = document.querySelector('[data-mobile-drawer]');
+      return {
+        expanded: document.querySelector('[data-menu-toggle]')?.getAttribute('aria-expanded'),
+        hidden: drawer?.hasAttribute('hidden'),
+        open: drawer?.classList.contains('is-open'),
+        rects: drawer?.getClientRects().length,
+      };
+    });
+    await lastDrawerControl.focus();
+    const focusBeforeTab = await page.evaluate(() => ({
+      tag: document.activeElement?.tagName,
+      text: document.activeElement?.textContent?.trim(),
+      withinDrawer: document.activeElement?.closest('[data-mobile-drawer]') !== null,
+    }));
+    await page.keyboard.press('Tab');
     const focusAfterTab = await page.evaluate(() => ({
       tag: document.activeElement?.tagName,
       text: document.activeElement?.textContent?.trim(),
@@ -69,15 +84,17 @@ for (const view of [
     const wrapped = focusAfterTab.withinDrawer && focusAfterTab.firstDrawerLink;
     await page.keyboard.press('Escape');
     await wait(300);
-    menu = await page.evaluate(({ focusables: focusableCount, wrapped: focusWrapped, focusAfterTab }) => ({
+    menu = await page.evaluate(({ focusables: focusableCount, wrapped: focusWrapped, focusAfterTab, focusBeforeTab, drawerStateAfterOpen }) => ({
       focusables: focusableCount,
       wrapped: focusWrapped,
       expanded: document.querySelector('[data-menu-toggle]')?.getAttribute('aria-expanded'),
       hidden: document.querySelector('[data-mobile-drawer]')?.hasAttribute('hidden'),
       activeToggle: document.activeElement === document.querySelector('[data-menu-toggle]'),
       inert: document.querySelector('[data-page-content]')?.hasAttribute('inert'),
+      focusBeforeTab,
+      drawerStateAfterOpen,
       focusAfterTab,
-    }), { focusables, wrapped, focusAfterTab });
+    }), { focusables, wrapped, focusAfterTab, focusBeforeTab, drawerStateAfterOpen });
   }
 
   const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();

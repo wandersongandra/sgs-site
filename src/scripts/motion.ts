@@ -26,6 +26,18 @@ export function initMotion(): void {
   const sectionTargets = sectionLinks
     .map((link) => document.getElementById(link.hash.slice(1)))
     .filter((section): section is HTMLElement => section !== null);
+  const scrollToHashTarget = () => {
+    if (!window.location.hash) return;
+    const targetId = decodeURIComponent(window.location.hash.slice(1));
+    const target = document.getElementById(targetId);
+    if (!target) return;
+    const top = target.getBoundingClientRect().top + window.scrollY - (header?.offsetHeight ?? 68) - 16;
+    const previousBehavior = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto';
+    window.scrollTo(0, Math.max(0, top));
+    root.style.scrollBehavior = previousBehavior;
+  };
+  window.setTimeout(scrollToHashTarget, 80);
   const updateCurrentSection = () => {
     if (!sectionLinks.length || !sectionTargets.length) return;
     const marker = window.scrollY + Math.min(window.innerHeight * 0.35, 240);

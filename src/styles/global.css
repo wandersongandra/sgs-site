@@ -217,6 +217,7 @@ h1, h2, h3, h4 {
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   transition: background-color 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
 }
+.site-header--inner { background: rgba(0, 26, 44, 0.98); }
 .site-header.is-scrolled {
   background: rgba(255, 255, 255, 0.98);
   border-bottom-color: var(--border);

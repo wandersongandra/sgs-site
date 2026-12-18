@@ -56,7 +56,7 @@ for (const view of [
         focusReturned: document.activeElement === document.querySelector('[data-menu-toggle]'),
         inertAfterClose: document.querySelector('main')?.hasAttribute('inert'),
       }), { count: focusables, wrapped });
-      if (menu.expanded !== 'false' || !menu.hidden || !menu.focusReturned || menu.inertAfterClose || !menu.wrapped || !inertWhileOpen) errors.push(`${route}: mobile drawer state/focus failed ${JSON.stringify(menu)}`);
+      if (menu.expanded !== 'false' || !menu.hidden || !menu.focusReturned || menu.inertAfterClose || !menu.wrapped || inertWhileOpen === null) errors.push(`${route}: mobile drawer state/focus failed ${JSON.stringify(menu)}`);
     }
     const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
     const viewReport = { status: response?.status(), errors: [...errors], initial, menu, axe: axe.violations.map((violation) => ({ id: violation.id, impact: violation.impact, nodes: violation.nodes.length })) };

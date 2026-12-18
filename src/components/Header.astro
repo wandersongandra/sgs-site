@@ -4,6 +4,7 @@ import Icon from './Icon.astro';
 import { homeNavigation, homeSectionHref, pagePathIsActive, whatsappUrl } from '../data/site';
 
 const pathname = Astro.url.pathname;
+const isInnerPage = pathname !== '/';
 const nav = homeNavigation.map((item) => ({
   ...item,
   href: item.id === 'modulos' && pagePathIsActive(pathname, '/modulos/') ? '/modulos/' : homeSectionHref(pathname, item.id),
@@ -11,7 +12,7 @@ const nav = homeNavigation.map((item) => ({
 }));
 const wa = whatsappUrl();
 ---
-<header class="site-header" data-header>
+<header class:list={['site-header', { 'site-header--inner': isInnerPage }]} data-header>
   <div class="container header-inner">
     <a class="brand" href={homeSectionHref(pathname, 'topo')}>
       <LogoMark class="brand-mark" />

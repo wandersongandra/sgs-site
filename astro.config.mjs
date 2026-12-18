@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const SITE = 'https://sgsseguranca.com.br';
+const PUBLIC_ROUTES = ['/', '/modulos/', '/privacidade/', '/termos/'];
 /**
  * A indexação é opt-in e falha fechada em previews do Cloudflare Pages.
  * Assim, uma variável de produção herdada por um deploy de branch não libera
@@ -45,6 +46,7 @@ function prodFiles() {
           "form-action 'none'",
           "frame-ancestors 'none'",
         ].join('; ');
+        const sitemapUrls = PUBLIC_ROUTES.map((route) => `  <url><loc>${SITE}${route}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod></url>`).join('\n');
         const headers = `/*
   Content-Security-Policy: ${csp}
   Strict-Transport-Security: max-age=31536000; includeSubDomains
@@ -64,6 +66,14 @@ ${INDEXABLE ? '' : '  X-Robots-Tag: noindex, nofollow\n'}
 
 /*.svg
   Cache-Control: public, max-age=86400
+
+https://:project.pages.dev/*
+  ! X-Robots-Tag
+  X-Robots-Tag: noindex, nofollow
+
+https://:version.:project.pages.dev/*
+  ! X-Robots-Tag
+  X-Robots-Tag: noindex, nofollow
 `;
         await writeFile(path.join(out, '_headers'), headers);
         await writeFile(
@@ -72,7 +82,7 @@ ${INDEXABLE ? '' : '  X-Robots-Tag: noindex, nofollow\n'}
         );
         await writeFile(
           path.join(out, 'sitemap.xml'),
-          `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${SITE}/</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod></url>\n</urlset>\n`,
+          `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls}\n</urlset>\n`,
         );
       },
     },

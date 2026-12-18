@@ -1,14 +1,15 @@
 ---
 import LogoMark from './LogoMark.astro';
-import { site, whatsappUrl } from '../config';
+import { footerPageLinks, footerSectionLinks, homeSectionHref, pagePathIsActive, site, whatsappUrl } from '../data/site';
 
+const pathname = Astro.url.pathname;
 const wa = whatsappUrl();
 ---
 <footer class="site-footer">
   <div class="container">
     <div class="footer-grid">
       <div>
-        <a class="brand" href="#topo">
+        <a class="brand" href={homeSectionHref(pathname, 'topo')}>
           <LogoMark class="brand-mark" />
           <span class="brand-text"><strong>SGS</strong><span>Segurança</span></span>
         </a>
@@ -20,13 +21,8 @@ const wa = whatsappUrl();
       <div class="footer-col">
         <h3>Navegação</h3>
         <ul class="footer-links">
-          <li><a href="#produto">O problema</a></li>
-          <li><a href="#perfis">Para quem é</a></li>
-          <li><a href="#modulos">22 módulos</a></li>
-          <li><a href="#offline">Modo offline</a></li>
-          <li><a href="#sophie">Sophie IA</a></li>
-          <li><a href="#seguranca">Segurança e LGPD</a></li>
-          <li><a href="#perguntas">Perguntas frequentes</a></li>
+          {footerSectionLinks.map((item) => <li><a href={homeSectionHref(pathname, item.id)} data-section-link>{item.label}</a></li>)}
+          {footerPageLinks.map((item) => <li><a href={item.href} aria-current={pagePathIsActive(pathname, item.href as '/' | '/modulos/' | '/privacidade/' | '/termos/') ? 'page' : undefined}>{item.label}</a></li>)}
         </ul>
       </div>
 

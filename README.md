@@ -1,6 +1,8 @@
 # SGS Segurança — site
 
-Site de uma página do SGS Segurança (Astro 7, GSAP, Lenis). Redesign "Misto" de dez/2026: abertura escura + corpo claro. Documentação em `docs/` (DESIGN, MOTION, SEO-GEO, SECURITY, QA). O conteúdo e a base azul `#1D5B8D` seguem a identidade já aprovada. `npm run build` gera `dist/` para Cloudflare Pages, com `_headers`, `robots.txt` e `sitemap.xml`.
+Site institucional multipágina do SGS Segurança (Astro 7, GSAP, Lenis). A Home preserva o redesign "Misto" de dez/2026; o catálogo de módulos e as páginas legais usam a mesma fundação visual. Documentação em `docs/` (DESIGN, MOTION, SEO-GEO, SECURITY, QA). O conteúdo e a base azul `#1D5B8D` seguem a identidade já aprovada. `npm run build` gera `dist/` para Cloudflare Pages, com `_headers`, `robots.txt` e `sitemap.xml`.
+
+Rotas públicas indexáveis no lançamento: `/`, `/modulos/`, `/privacidade/` e `/termos/`. A rota `/404.html` é sempre `noindex` e não recebe canonical. O padrão de URL é diretório com trailing slash; links de seções vindos de páginas internas usam `/#secao`.
 
 Por padrão o build sai **noindex**. Para indexar no lançamento:
 
@@ -28,11 +30,14 @@ npm audit --audit-level=moderate
 npm run lint:syntax
 npm run typecheck
 npm run test:static
+npm run test:indexing:noindex
+PUBLIC_INDEXABLE=true CF_PAGES=1 CF_PAGES_BRANCH=main npm run build
+npm run test:indexing:index
 ```
 
 ## Motion
 
-Uma página só (`/` e `404`). A navegação entre seções é o equivalente de transição de rota: âncora com foco, indicador da seção atual e um fio que atravessa a jornada registrar → assinar → evidenciar → acompanhar. Sem preloader bloqueante, sem cursor artificial, sem scroll sequestrado e sem pinning. `prefers-reduced-motion` deixa o conteúdo estático e não liga o Lenis.
+Na Home (`/`), a navegação entre seções usa âncoras com foco e indicador da seção atual. As páginas internas preservam o menu, breadcrumbs e links de retorno. Sem preloader bloqueante, sem cursor artificial, sem scroll sequestrado e sem pinning. `prefers-reduced-motion` deixa o conteúdo estático e não liga o Lenis.
 
 Detalhe em `NOTA-TECNICA.md`.
 

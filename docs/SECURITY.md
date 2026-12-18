@@ -14,14 +14,16 @@
 | X-Permitted-Cross-Domain-Policies | `none` |
 | X-Robots-Tag | `noindex, nofollow` (enquanto `PUBLIC_INDEXABLE` não for `true`) |
 
+Além da regra ampla de preview, o `_headers` contém regras específicas para `https://:project.pages.dev/*` e `https://:version.:project.pages.dev/*`. Elas removem (`! X-Robots-Tag`) uma eventual herança e aplicam `noindex, nofollow` às URLs pages.dev, inclusive quando um build indexável é gerado para validação local.
+
 `style-src` mantém `'unsafe-inline'` porque o Astro injeta CSS inline e o GSAP escreve estilos inline; o site não recebe entrada de usuário.
 
 ## Dependências
 - Astro atualizado de 5.18 para **7.5.2** (o 5.x tinha alerta crítico no `npm audit`).
 - `overrides` para `css-what@^8.1.0` (dependência transitiva do svgo, usada só no build).
-- `npm audit`: **0 vulnerabilidades** (produção e desenvolvimento) em 17/12/2026.
+- `npm audit`: **0 vulnerabilidades** (produção e desenvolvimento) em 18/12/2026.
 
 ## Outros
-- Sem segredos, sem `.env`, sem chamadas a APIs externas. Fontes self-hosted.
+- Sem segredos, sem `.env`, sem chamadas a APIs externas no site institucional. Fontes self-hosted; WhatsApp, e-mail e o app são links externos voluntários.
 - Links externos com `rel="noopener noreferrer"`.
 - O CI executa `npm audit --audit-level=moderate` antes do typecheck e do build.

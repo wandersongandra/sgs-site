@@ -16,6 +16,8 @@ export const site = {
   whatsappIsPlaceholder: false,
   whatsappDefaultMessage: 'Olá! Quero conhecer o SGS Segurança.',
   plansLabel: 'Planos sob consulta',
+  contentUpdatedAt: '2026-12-18',
+  contentUpdatedLabel: '18 de dezembro de 2026',
 } as const;
 
 export const homeNavigation = [

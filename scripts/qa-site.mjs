@@ -37,7 +37,15 @@ for (const view of [
     motionReady: document.documentElement.classList.contains('motion-ready'),
     indexableMeta: document.querySelector('meta[name="robots"]')?.getAttribute('content'),
   }), sections);
-  await page.evaluate(() => document.getElementById('seguranca')?.scrollIntoView({ block: 'start' }));
+  await page.evaluate(() => {
+    const target = document.getElementById('seguranca');
+    if (!target) return;
+    const root = document.documentElement;
+    const previousBehavior = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto';
+    window.scrollTo(0, target.getBoundingClientRect().top + window.scrollY);
+    root.style.scrollBehavior = previousBehavior;
+  });
   await wait(120);
   const currentNav = await page.evaluate(() => document.querySelector('[data-section-link][aria-current="location"]')?.getAttribute('href') ?? null);
   await page.evaluate(() => window.scrollTo(0, 0));

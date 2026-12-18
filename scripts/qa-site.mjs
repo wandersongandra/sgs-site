@@ -108,9 +108,10 @@ for (const view of [
       errors.push(`${route}: desktop drawer baseline failed ${JSON.stringify(initial)}`);
     }
     const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
-    const viewReport = { status: response?.status(), errors: [...errors], initial, menu, axe: axe.violations.map((violation) => ({ id: violation.id, impact: violation.impact, nodes: violation.nodes.length })) };
+    const routeErrors = route === '/nao-existe' ? errors.filter((error) => !error.includes('Failed to load resource: the server responded with a status of 404 (Not Found)')) : errors;
+    const viewReport = { status: response?.status(), errors: [...routeErrors], initial, menu, axe: axe.violations.map((violation) => ({ id: violation.id, impact: violation.impact, nodes: violation.nodes.length })) };
     report.routes[`${route}|${view.name}`] = viewReport;
-    report.errors.push(...errors);
+    report.errors.push(...routeErrors);
     const expectedStatus = route === '/nao-existe' ? 404 : 200;
     if (response?.status() !== expectedStatus) report.errors.push(`${route}|${view.name}: status ${response?.status()} != ${expectedStatus}`);
     if (initial.h1 !== 1) report.errors.push(`${route}|${view.name}: expected one h1`);

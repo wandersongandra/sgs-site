@@ -10,6 +10,8 @@
 | Referrer-Policy | `strict-origin-when-cross-origin` |
 | Permissions-Policy | `camera=(), microphone=(), geolocation=(), payment=(), usb=()` |
 | Cross-Origin-Opener-Policy | `same-origin` |
+| Cross-Origin-Resource-Policy | `same-origin` |
+| X-Permitted-Cross-Domain-Policies | `none` |
 | X-Robots-Tag | `noindex, nofollow` (enquanto `PUBLIC_INDEXABLE` não for `true`) |
 
 `style-src` mantém `'unsafe-inline'` porque o Astro injeta CSS inline e o GSAP escreve estilos inline; o site não recebe entrada de usuário.
@@ -22,3 +24,4 @@
 ## Outros
 - Sem segredos, sem `.env`, sem chamadas a APIs externas. Fontes self-hosted.
 - Links externos com `rel="noopener noreferrer"`.
+- O CI executa `npm audit --audit-level=moderate` antes do typecheck e do build.

@@ -1,6 +1,8 @@
 ---
 import LogoMark from './LogoMark.astro';
-import { site } from '../config';
+import { site, whatsappUrl } from '../config';
+
+const wa = whatsappUrl();
 ---
 <footer class="site-footer">
   <div class="container">
@@ -31,9 +33,9 @@ import { site } from '../config';
       <div class="footer-col">
         <h3>Contato</h3>
         <ul class="footer-links">
-          <li><span>WhatsApp: {site.whatsappDisplay}</span></li>
-          <li><span>Suporte: {site.supportEmail}</span></li>
-          <li><span>Aplicativo: app.sgsseguranca.com.br</span></li>
+          <li><a href={wa} target="_blank" rel="noopener noreferrer">WhatsApp: {site.whatsappDisplay}</a></li>
+          <li><a href={`mailto:${site.supportEmail}`}>Suporte: {site.supportEmail}</a></li>
+          <li><a href={site.appLoginUrl} target="_blank" rel="noopener noreferrer">Aplicativo: app.sgsseguranca.com.br</a></li>
           <li><span>{site.plansLabel}</span></li>
         </ul>
       </div>

@@ -5,9 +5,18 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { site } from './src/data/site.ts';
+import { allModules } from './src/data/modules.ts';
+import { validateModulePages } from './scripts/module-quality.mjs';
 
 const SITE = site.url;
-const PUBLIC_ROUTES = ['/', '/modulos/', '/privacidade/', '/termos/'];
+const publishedModules = allModules.filter((module) => module.publishPage);
+const PUBLIC_ROUTES = [
+  '/',
+  '/modulos/',
+  ...publishedModules.map((module) => `/modulos/${module.slug}/`),
+  '/privacidade/',
+  '/termos/',
+];
 /**
  * A indexação é opt-in e falha fechada em previews do Cloudflare Pages.
  * Assim, uma variável de produção herdada por um deploy de branch não libera
@@ -39,6 +48,15 @@ function prodFiles() {
       /** @param {{ dir: URL }} params */
       'astro:build:done': async ({ dir }) => {
         const out = fileURLToPath(dir);
+        if (publishedModules.length !== 7 || publishedModules.some((module) => !module.page)) {
+          throw new Error('Onda 2 exige exatamente sete módulos publicados, todos com conteúdo de detalhe.');
+        }
+        const detailPages = await Promise.all(publishedModules.map(async (module) => ({
+          slug: module.slug,
+          html: await readFile(path.join(out, 'modulos', module.slug, 'index.html'), 'utf8'),
+          summary: module.shortSummary,
+        })));
+        validateModulePages({ pages: detailPages });
         const hashes = new Set();
         for (const page of await htmlFiles(out)) {
           const html = await readFile(page, 'utf8');

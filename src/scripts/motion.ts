@@ -94,6 +94,12 @@ export function initMotion(): void {
       first.focus();
     }
   });
+  document.addEventListener('focusin', (event) => {
+    if (!drawerOpen || !drawer) return;
+    const target = event.target;
+    if (target instanceof Node && drawer.contains(target)) return;
+    drawerFocusables()[0]?.focus();
+  });
   const desktopQuery = window.matchMedia('(min-width: 1024px)');
   desktopQuery.addEventListener?.('change', () => {
     if (desktopQuery.matches && drawerOpen) setDrawer(false, false);

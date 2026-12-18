@@ -58,9 +58,15 @@ for (const view of [
     await page.locator('[data-menu-toggle]').click();
     await wait(250);
     const focusables = await page.locator('[data-mobile-drawer] a, [data-mobile-drawer] button').count();
-    await page.locator('[data-mobile-drawer] a, [data-mobile-drawer] button').last().focus();
-    await page.keyboard.press('Tab');
-    const wrapped = await page.evaluate(() => document.activeElement?.closest('[data-mobile-drawer]') !== null && document.activeElement === document.querySelector('[data-mobile-drawer] a'));
+    const lastDrawerControl = page.locator('[data-mobile-drawer] a, [data-mobile-drawer] button').last();
+    await lastDrawerControl.press('Tab');
+    const focusAfterTab = await page.evaluate(() => ({
+      tag: document.activeElement?.tagName,
+      text: document.activeElement?.textContent?.trim(),
+      withinDrawer: document.activeElement?.closest('[data-mobile-drawer]') !== null,
+      firstDrawerLink: document.activeElement === document.querySelector('[data-mobile-drawer] a'),
+    }));
+    const wrapped = focusAfterTab.withinDrawer && focusAfterTab.firstDrawerLink;
     await page.keyboard.press('Escape');
     await wait(300);
     menu = await page.evaluate(({ focusables: focusableCount, wrapped: focusWrapped }) => ({
@@ -70,6 +76,7 @@ for (const view of [
       hidden: document.querySelector('[data-mobile-drawer]')?.hasAttribute('hidden'),
       activeToggle: document.activeElement === document.querySelector('[data-menu-toggle]'),
       inert: document.querySelector('[data-page-content]')?.hasAttribute('inert'),
+      focusAfterTab,
     }), { focusables, wrapped });
   }
 

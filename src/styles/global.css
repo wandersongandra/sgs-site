@@ -306,8 +306,11 @@ h1, h2, h3, h4 {
   opacity: 0;
   pointer-events: none;
   transform: translateY(-8px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   transition: opacity 0.24s ease, transform 0.24s var(--ease-out);
 }
+.mobile-drawer[hidden] { display: none !important; }
 .mobile-drawer.is-open {
   opacity: 1;
   pointer-events: auto;
@@ -914,12 +917,12 @@ h1, h2, h3, h4 {
 /* ==========================================================================
    SUBTLE SCROLL REVEAL (NEVER STUCK INVISIBLE)
    ========================================================================== */
-.js:not(.reduce-motion) [data-reveal] {
+.js.motion-ready:not(.reduce-motion) [data-reveal] {
   opacity: 0;
   transform: translateY(16px);
   transition: opacity 0.55s var(--ease-out), transform 0.55s var(--ease-out);
 }
-.js:not(.reduce-motion) [data-reveal].is-revealed {
+.js.motion-ready:not(.reduce-motion) [data-reveal].is-revealed {
   opacity: 1;
   transform: translateY(0);
 }

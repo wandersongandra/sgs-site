@@ -48,7 +48,7 @@ const wa = whatsappUrl();
   </div>
 </header>
 
-<nav id="mobile-drawer" class="mobile-drawer" hidden data-mobile-drawer aria-label="Navegação móvel">
+<nav id="mobile-drawer" class="mobile-drawer" hidden aria-hidden="true" data-mobile-drawer aria-label="Navegação móvel">
   <div class="mobile-nav">
     {nav.map((item) => <a href={item.href} data-mobile-link>{item.label}</a>)}
   </div>

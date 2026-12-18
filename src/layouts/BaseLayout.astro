@@ -17,7 +17,9 @@ interface Props {
 }
 
 const { title = site.title, description = site.description, noindex = false, path = '/' } = Astro.props;
-const indexable = import.meta.env.PUBLIC_INDEXABLE === 'true' && !noindex;
+const isCloudflarePages = import.meta.env.CF_PAGES === '1' || import.meta.env.CF_PAGES === 'true';
+const pagesBranch = import.meta.env.CF_PAGES_BRANCH?.trim();
+const indexable = import.meta.env.PUBLIC_INDEXABLE === 'true' && !(isCloudflarePages && pagesBranch !== 'main') && !noindex;
 const canonical = new URL(path, site.url).href;
 const ogImage = new URL('/og-image.png', site.url).href;
 const featureList = moduleGroups.flatMap((g) => g.items.map((m) => m.full));
@@ -105,7 +107,7 @@ const jsonLd = {
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
-    {!noindex && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    {indexable && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     <script is:inline>
       (function(){var d=document.documentElement;d.classList.remove('no-js');d.classList.add('js');
       if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('reduce-motion');
@@ -113,8 +115,10 @@ const jsonLd = {
     </script>
   </head>
   <body>
-    <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
-    <slot />
+    <div data-page-content>
+      <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+      <slot />
+    </div>
     <script>
       import { initMotion } from '../scripts/motion';
       initMotion();

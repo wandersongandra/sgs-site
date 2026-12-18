@@ -16,8 +16,17 @@ A página 404 continua noindex. Não há `.env` neste projeto.
 npm ci
 npm run dev -- --host 127.0.0.1 --port 43117
 npm run build
+npm run test:static
 node scripts/serve-headers.mjs 4331
-QA_BASE=http://127.0.0.1:4331/ QA_OUT=shots node scripts/qa-redesign.mjs
+QA_BASE=http://127.0.0.1:4331/ QA_OUT=shots npm run test:e2e
+```
+
+Checks locais:
+
+```bash
+npm run lint:syntax
+npm run typecheck
+npm run test:static
 ```
 
 ## Motion
@@ -39,4 +48,4 @@ O build usa a raiz do repositório. No conector, deixe o diretório raiz vazio.
 
 A versão está em `.node-version`. O build image v3 do Pages não lê `engines` do `package.json`; o arquivo é o que o build usa. `package.json` continua com `engines.node` `>=22`. Se `NODE_VERSION` for definida no projeto, ela substitui o arquivo — use `22.23.4` ou deixe sem definir.
 
-Deixe `PUBLIC_INDEXABLE` sem definir. Assim o build permanece noindex (`X-Robots-Tag`, meta robots e `robots.txt` com `Disallow: /`). A página 404 continua noindex mesmo com a variável ligada. Não há `_redirects`. Um fallback `/* /index.html 200` faria a rota inexistente responder 200.
+Deixe `PUBLIC_INDEXABLE` sem definir em previews. Assim o build permanece noindex (`X-Robots-Tag`, meta robots e `robots.txt` com `Disallow: /`). Mesmo que a variável de produção seja herdada por um preview, o build verifica `CF_PAGES_BRANCH` e mantém a prévia noindex quando a branch não é `main`. Para o lançamento, configure `PUBLIC_INDEXABLE=true` somente no ambiente de produção da branch `main` e valide a saída com `npm run test:indexing:index`. A página 404 continua noindex mesmo com a variável ligada. Não há `_redirects`. Um fallback `/* /index.html 200` faria a rota inexistente responder 200.

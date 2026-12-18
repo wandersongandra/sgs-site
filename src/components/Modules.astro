@@ -67,7 +67,8 @@ const groupRows: Record<string, { main: string; sub: string; badge: string; tone
         class="mod-panel"
         role="tabpanel"
         aria-labelledby={'tab-' + group.id}
-        hidden={idx !== 0}
+        tabindex="0"
+        data-default-active={idx === 0 ? 'true' : 'false'}
         data-mod-panel={group.id}
       >
         <div class="mod-split">

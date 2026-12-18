@@ -6,8 +6,16 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const SITE = 'https://sgsseguranca.com.br';
-/** Único interruptor de indexação: PUBLIC_INDEXABLE=true libera robots meta, X-Robots-Tag e robots.txt. */
-const INDEXABLE = process.env.PUBLIC_INDEXABLE === 'true';
+/**
+ * A indexação é opt-in e falha fechada em previews do Cloudflare Pages.
+ * Assim, uma variável de produção herdada por um deploy de branch não libera
+ * acidentalmente a prévia para rastreamento.
+ */
+const PUBLIC_INDEXABLE = process.env.PUBLIC_INDEXABLE === 'true';
+const isCloudflarePages = process.env.CF_PAGES === '1' || process.env.CF_PAGES === 'true';
+const pagesBranch = process.env.CF_PAGES_BRANCH?.trim();
+const isCloudflarePreview = isCloudflarePages && pagesBranch !== 'main';
+const INDEXABLE = PUBLIC_INDEXABLE && !isCloudflarePreview;
 
 /** Gera _headers (CSP com hash dos scripts inline), robots.txt e sitemap.xml depois do build. */
 function prodFiles() {

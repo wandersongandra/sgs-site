@@ -1,0 +1,73 @@
+name: Validate site
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  static:
+    name: Static checks and build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Use project Node.js version
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Check JavaScript syntax
+        run: npm run lint:syntax
+      - name: Typecheck Astro
+        run: npm run typecheck
+      - name: Build preview-safe output
+        run: npm run build
+      - name: Verify preview is noindex
+        run: npm run test:indexing:noindex
+      - name: Verify inherited production flag stays noindex on preview branch
+        run: |
+          PUBLIC_INDEXABLE=true CF_PAGES=1 CF_PAGES_BRANCH=preview npm run build
+          npm run test:indexing:noindex
+      - name: Build production output
+        run: PUBLIC_INDEXABLE=true CF_PAGES=1 CF_PAGES_BRANCH=main npm run build
+      - name: Verify production is indexable
+        run: npm run test:indexing:index
+      - name: Run static regression checks
+        run: npm run test:static
+
+  browser:
+    name: Browser regression checks
+    needs: static
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Use project Node.js version
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Build preview-safe output
+        run: npm run build
+      - name: Start static preview with production headers
+        run: node scripts/serve-headers.mjs 4331 > /tmp/sgs-site-preview.log 2>&1 &
+      - name: Wait for preview
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4331/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/sgs-site-preview.log
+          exit 1
+      - name: Run browser regression checks
+        run: QA_BASE=http://127.0.0.1:4331/ npm run test:e2e

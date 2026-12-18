@@ -1,4 +1,5 @@
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 
 const failures = [];
 const expect = (condition, message) => { if (!condition) failures.push(message); };
@@ -10,6 +11,8 @@ const routes = [
   { path: '/termos/', file: 'dist/termos/index.html', expectedTypes: ['WebPage', 'BreadcrumbList'] },
 ];
 const routeByPath = new Map(routes.map((route) => [route.path, route]));
+const { allModules } = await import('../src/data/modules.ts');
+const { site } = await import('../src/data/site.ts');
 const sourceFiles = await Promise.all([
   'package.json', 'astro.config.mjs', 'src/layouts/BaseLayout.astro', 'src/components/Header.astro',
   'src/components/Footer.astro', 'src/components/Modules.astro', 'src/pages/404.astro',
@@ -83,13 +86,43 @@ const sitemap = await read('dist/sitemap.xml');
 const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
 expect(JSON.stringify(sitemapUrls) === JSON.stringify(routes.map((route) => `https://sgsseguranca.com.br${route.path}`)), 'Sitemap não corresponde exatamente às rotas públicas.');
 expect(!sitemap.includes('/404'), 'Sitemap inclui 404.');
+const sitemapLastmods = [...sitemap.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((match) => match[1]);
+expect(sitemapLastmods.length === routes.length && sitemapLastmods.every((date) => date === site.contentUpdatedAt), `lastmod do sitemap não corresponde à data de conteúdo ${site.contentUpdatedAt}.`);
 const robots = await read('dist/robots.txt');
-expect(robots.includes('Disallow: /') || robots.includes('Allow: /'), 'robots.txt sem regra principal.');
+const indexableOutput = /<meta name="robots" content="index, follow"/i.test(htmlByPath.get('/'));
+if (indexableOutput) {
+  expect(robots.includes('Allow: /'), 'robots.txt de produção precisa permitir rastreamento.');
+  expect(!robots.includes('Disallow: /'), 'robots.txt de produção não pode bloquear rastreamento.');
+  expect(robots.includes('Sitemap: https://sgsseguranca.com.br/sitemap.xml'), 'robots.txt de produção precisa apontar para o sitemap canônico.');
+} else {
+  expect(robots.includes('Disallow: /'), 'robots.txt de preview precisa bloquear rastreamento.');
+}
+
+const walkHtml = async (directory) => {
+  const entries = await readdir(directory, { withFileTypes: true });
+  const files = [];
+  for (const entry of entries) {
+    const entryPath = `${directory}/${entry.name}`;
+    if (entry.isDirectory()) files.push(...(await walkHtml(entryPath)));
+    else if (entry.isFile() && entry.name.endsWith('.html')) files.push(entryPath);
+  }
+  return files.sort();
+};
+const csp = headers.match(/^  Content-Security-Policy: (.+)$/m)?.[1] ?? '';
+for (const file of await walkHtml('dist')) {
+  const html = await read(file);
+  for (const match of html.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*application\/ld\+json)[^>]*>([\s\S]*?)<\/script>/g)) {
+    const hash = `'sha256-${createHash('sha256').update(match[1]).digest('base64')}'`;
+    expect(csp.includes(hash), `Hash CSP ausente para script inline em ${file}: ${hash}`);
+  }
+}
 
 for (const [routePath, html] of htmlByPath) {
-  for (const match of html.matchAll(/<a\b[^>]*\bhref="(\/[^"#?]*)([^"?]*)"/gi)) {
-    const hrefPath = match[1] === '' ? '/' : match[1];
+  for (const match of html.matchAll(/<a\b[^>]*\bhref="(\/[^\"]*)"/gi)) {
+    const href = match[1];
+    const hrefPath = href.split(/[?#]/, 1)[0] || '/';
     const normalized = hrefPath === '/' ? '/' : `${hrefPath.replace(/\/$/, '')}/`;
+    if (routeByPath.has(normalized) && normalized !== '/') expect(hrefPath.endsWith('/'), `Link de rota pública sem trailing slash em ${routePath}: ${href}`);
     expect(routeByPath.has(normalized) || normalized === '/', `Link interno sem rota conhecida em ${routePath}: ${hrefPath}`);
   }
   for (const match of html.matchAll(/href="(\/[^"?]*#[^"]+)"/gi)) {
@@ -102,9 +135,16 @@ for (const [routePath, html] of htmlByPath) {
 
 const moduleSource = source['src/data/modules.ts'];
 expect((moduleSource.match(/item\('/g) || []).length === 22, 'Catálogo tipado não contém exatamente 22 módulos.');
+const slugs = allModules.map((module) => module.slug);
+expect(allModules.length === 22, `Catálogo importado precisa conter 22 módulos (encontrados ${allModules.length}).`);
+expect(new Set(slugs).size === 22, 'Slugs dos módulos não são únicos.');
+expect(slugs.every((slug) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)), 'Slug de módulo fora do formato kebab-case ASCII.');
+expect(allModules.every((module) => module.publishPage === false), 'Todo módulo precisa manter publishPage=false.');
 expect((moduleSource.match(/slug:/g) || []).length >= 2, 'Slug não está tipado e centralizado no módulo.');
 expect((moduleSource.match(/publishPage: false/g) || []).length >= 2, 'Flag publishPage deve ser explícita e fail-closed.');
-expect((htmlByPath.get('/modulos/').match(/<article id="[^"]+" class="module-detail"/g) || []).length === 22, 'Hub não renderiza os 22 módulos.');
+const moduleIds = [...htmlByPath.get('/modulos/').matchAll(/<article id="([^"]+)" class="module-detail"/g)].map((match) => match[1]);
+expect(moduleIds.length === 22, 'Hub não renderiza os 22 módulos.');
+expect(new Set(moduleIds).size === 22, 'IDs dos artigos do hub não são únicos.');
 
 if (failures.length) {
   console.error(failures.map((failure) => `FAIL: ${failure}`).join('\n'));

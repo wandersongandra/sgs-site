@@ -13,6 +13,7 @@
     "test": "npm run test:static",
     "test:static": "node scripts/qa-static.mjs",
     "test:e2e": "node scripts/qa-site.mjs",
+    "test:parity": "node scripts/qa-parity.mjs",
     "test:indexing:noindex": "node scripts/qa-indexing.mjs noindex",
     "test:indexing:index": "node scripts/qa-indexing.mjs index",
     "check": "npm run lint:syntax && npm run typecheck && npm run build && npm run test:static"

@@ -68,7 +68,7 @@ for (const view of [
         rects: drawer?.getClientRects().length,
       };
     });
-    await lastDrawerControl.focus();
+    await lastDrawerControl.evaluate((element) => element.focus());
     const focusBeforeTab = await page.evaluate(() => ({
       tag: document.activeElement?.tagName,
       text: document.activeElement?.textContent?.trim(),

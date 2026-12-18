@@ -1,3 +1,5 @@
+> **Histórico.** Esta nota descreve a versão de nov/2026. O redesign "Misto" (dez/2026) está documentado em `docs/`.
+
 # Nota técnica — motion SGS Segurança
 
 Snapshot de partida: `sgs-marketing-current-sanitized-2026-11-07.zip`, SHA256 `25e612c522da1d0bf74dcbba6a06ab48760c69c00b9c4d59e478edc138dcec9e`. Conteúdo, seções, WhatsApp e `noindex` conferidos com a prévia https://sgs-seguranca-preview.pages.dev antes das mudanças. Esta entrega não publica deploy.

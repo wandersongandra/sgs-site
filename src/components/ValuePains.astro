@@ -1,0 +1,30 @@
+---
+import Icon from './Icon.astro';
+
+const pains = [
+  { pre: 'Registros de campo ', bold: 'espalhados em mensagens', post: ' e pastas sem vínculo com a unidade?' },
+  { pre: 'Horas perdidas ', bold: 'passando dados para planilhas', post: ' para montar relatórios na mão?' },
+  { pre: 'Documentos sem ', bold: 'versionamento ou assinatura', post: ' na hora da auditoria?' },
+  { pre: 'Falta de visão única de ', bold: 'pendências e vencimentos', post: ' entre empresas e unidades?' },
+] as const;
+---
+<section id="produto" class="section section--white">
+  <div class="container">
+    <header class="sec-head" data-reveal>
+      <span class="sec-kicker">O problema</span>
+      <h2 class="sec-title sec-title--md">Sua rotina de SST ainda depende de planilhas, fotos soltas e papel?</h2>
+      <p class="sec-lead">
+        Situações comuns em obras, plantas e consultorias que o SGS foi feito para resolver.
+      </p>
+    </header>
+
+    <div class="pains-grid">
+      {pains.map((p) => (
+        <article class="pain-card" data-reveal>
+          <div class="pain-icon"><Icon name="x-circle" size={24} /></div>
+          <p>{p.pre}<strong>{p.bold}</strong>{p.post}</p>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

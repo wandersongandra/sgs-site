@@ -1,6 +1,6 @@
 # SGS Segurança — site
 
-Site de uma página do SGS Segurança (Astro 5, GSAP, Lenis). O conteúdo e a base azul `#1D5B8D` seguem a identidade já aprovada. `npm run build` gera `dist/` para Cloudflare Pages, com `_headers`, `robots.txt` e `sitemap.xml`.
+Site de uma página do SGS Segurança (Astro 7, GSAP, Lenis). Redesign "Misto" de dez/2026: abertura escura + corpo claro. Documentação em `docs/` (DESIGN, MOTION, SEO-GEO, SECURITY, QA). O conteúdo e a base azul `#1D5B8D` seguem a identidade já aprovada. `npm run build` gera `dist/` para Cloudflare Pages, com `_headers`, `robots.txt` e `sitemap.xml`.
 
 Por padrão o build sai **noindex**. Para indexar no lançamento:
 
@@ -17,8 +17,7 @@ npm ci
 npm run dev -- --host 127.0.0.1 --port 43117
 npm run build
 node scripts/serve-headers.mjs 4331
-node scripts/qa-motion.mjs
-QA_BASE=http://127.0.0.1:4331/ node scripts/qa-prod.mjs
+QA_BASE=http://127.0.0.1:4331/ QA_OUT=shots node scripts/qa-redesign.mjs
 ```
 
 ## Motion

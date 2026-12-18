@@ -14,6 +14,7 @@ function prodFiles() {
   return {
     name: 'sgs-prod-files',
     hooks: {
+      /** @param {{ dir: URL }} params */
       'astro:build:done': async ({ dir }) => {
         const out = fileURLToPath(dir);
         const hashes = new Set();

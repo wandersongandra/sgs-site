@@ -3,7 +3,7 @@
 export const audiences = [
   {
     title: 'Gestores',
-    text: 'Acompanhe conformidade e pendências em um painel único, sem chasing de planilha.',
+    text: 'Acompanhe conformidade e pendências em um painel único, sem caçar informação em planilha.',
   },
   {
     title: 'Técnicos de segurança',
@@ -293,6 +293,18 @@ export const faqs = [
   {
     q: 'Como funciona a verificação de documentos?',
     a: 'Documentos do sistema podem ser conferidos em páginas públicas de verificação, para validar autenticidade sem abrir o restante da operação.',
+  },
+  {
+    q: 'Quais módulos o SGS tem?',
+    a: 'São 22 módulos em cinco frentes: campo e operação (APR, PT, ARR, DDS, DID e checklists), gestão e conformidade (não conformidades, auditorias, ações corretivas e CAT), saúde ocupacional (treinamentos, exames médicos, EPI e calendário), controle de documentos (acervo, assinaturas, verificação pública e importação) e relatórios e indicadores (central de relatórios, relatório fotográfico, RDO e indicadores).',
+  },
+  {
+    q: 'Para quem é o SGS?',
+    a: 'Para gestores, técnicos de segurança, administradores, auditores e equipes operacionais. Cada função acessa o que precisa, com permissões por perfil.',
+  },
+  {
+    q: 'Dá para atender várias empresas ou unidades?',
+    a: 'Sim. O SGS organiza empresas, unidades, usuários e permissões, e mantém os dados de cada cliente isolados dos demais.',
   },
   {
     q: 'Quais planos e preços existem?',

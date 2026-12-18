@@ -2,34 +2,30 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Hero from '../components/Hero.astro';
-import Value from '../components/Value.astro';
-import Audience from '../components/Audience.astro';
-import Marquee from '../components/Marquee.astro';
-import Modules from '../components/Modules.astro';
+import ValuePains from '../components/ValuePains.astro';
+import Roles from '../components/Roles.astro';
 import Journey from '../components/Journey.astro';
+import Modules from '../components/Modules.astro';
 import Offline from '../components/Offline.astro';
 import Sophie from '../components/Sophie.astro';
 import Security from '../components/Security.astro';
 import Faq from '../components/Faq.astro';
-import Cta from '../components/Cta.astro';
+import FinalCta from '../components/FinalCta.astro';
 import Footer from '../components/Footer.astro';
 ---
-
 <BaseLayout>
   <Header />
-  <main id="conteudo">
+  <main id="conteudo" tabindex="-1">
     <Hero />
-    <Value />
-    <Audience />
-    <Marquee />
-    <Modules />
-    <Marquee />
+    <ValuePains />
+    <Roles />
     <Journey />
+    <Modules />
     <Offline />
     <Sophie />
     <Security />
     <Faq />
-    <Cta />
+    <FinalCta />
   </main>
   <Footer />
 </BaseLayout>

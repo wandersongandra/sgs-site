@@ -1,37 +1,59 @@
 ---
+import LogoMark from './LogoMark.astro';
+import Icon from './Icon.astro';
 import { whatsappUrl } from '../config';
-import WaIcon from './WaIcon.astro';
----
 
-<header class="site-header header-over-hero" data-header>
-  <div class="container nav">
-    <a class="brand" href="#topo" aria-label="SGS Segurança — início">
-      <img src="/logo-sgs-mark.svg" alt="" width="38" height="38" />
-      <span>SGS Segurança</span>
+const nav = [
+  { href: '#produto', label: 'Produto' },
+  { href: '#perfis', label: 'Para quem é' },
+  { href: '#modulos', label: 'Módulos' },
+  { href: '#offline', label: 'Offline' },
+  { href: '#sophie', label: 'Sophie IA' },
+  { href: '#seguranca', label: 'Segurança' },
+  { href: '#perguntas', label: 'Perguntas' },
+];
+const wa = whatsappUrl();
+---
+<header class="site-header" data-header>
+  <div class="container header-inner">
+    <a class="brand" href="#topo">
+      <LogoMark class="brand-mark" />
+      <span class="brand-text"><strong>SGS</strong><span>Segurança</span></span>
     </a>
-    <button
-      class="nav-toggle"
-      type="button"
-      data-nav-toggle
-      aria-expanded="false"
-      aria-controls="menu-principal"
-      aria-label="Abrir menu"
-    >
-      <span></span>
-    </button>
-    <ul class="nav-links" id="menu-principal" data-nav-links>
-      <li><a href="#produto" data-nav-link>Produto</a></li>
-      <li><a href="#modulos" data-nav-link>Módulos</a></li>
-      <li><a href="#jornada" data-nav-link>Jornada</a></li>
-      <li><a href="#sophie" data-nav-link>Sophie IA</a></li>
-      <li><a href="#seguranca" data-nav-link>Segurança</a></li>
-      <li><a href="#faq" data-nav-link>FAQ</a></li>
-      <li>
-        <a class="btn btn-primary" data-magnetic href={whatsappUrl()} target="_blank" rel="noopener noreferrer">
-          <WaIcon />
-          <span style="color:#fff">WhatsApp</span>
-        </a>
-      </li>
-    </ul>
+
+    <nav class="nav-desktop" aria-label="Navegação principal">
+      {nav.map((item) => <a href={item.href}>{item.label}</a>)}
+    </nav>
+
+    <div style="display:flex;align-items:center;gap:10px;">
+      <a class="btn btn--wa btn--sm header-cta-desktop" href={wa} target="_blank" rel="noopener noreferrer" data-magnetic>
+        <Icon name="whatsapp" size={16} />
+        <span>Falar no WhatsApp</span>
+      </a>
+      <button
+        type="button"
+        class="menu-toggle"
+        aria-label="Abrir menu de navegação"
+        aria-expanded="false"
+        aria-controls="mobile-drawer"
+        data-menu-toggle
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <line x1="4" y1="7" x2="20" y2="7" />
+          <line x1="4" y1="12" x2="20" y2="12" />
+          <line x1="4" y1="17" x2="20" y2="17" />
+        </svg>
+      </button>
+    </div>
   </div>
 </header>
+
+<nav id="mobile-drawer" class="mobile-drawer" hidden data-mobile-drawer aria-label="Navegação móvel">
+  <div class="mobile-nav">
+    {nav.map((item) => <a href={item.href} data-mobile-link>{item.label}</a>)}
+  </div>
+  <a class="btn btn--wa btn--wa-lg" href={wa} target="_blank" rel="noopener noreferrer">
+    <Icon name="whatsapp" size={20} />
+    <span>Falar no WhatsApp</span>
+  </a>
+</nav>

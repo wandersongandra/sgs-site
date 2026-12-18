@@ -1,31 +1,70 @@
 ---
+import Icon from './Icon.astro';
 import { offlineCaps } from '../data/content';
 ---
-
-<section class="section" id="campo" aria-labelledby="offline-title">
+<section id="offline" class="section section--ocean">
   <div class="container split">
-    <div>
-      <p class="eyebrow">Uso em campo</p>
-      <h2 id="offline-title">Funciona no celular, mesmo sem internet.</h2>
-      <p class="lede">
-        Nos módulos preparados, o técnico continua registrando. Quando a rede volta, o SGS sincroniza.
-        Offline vale para APR, PT, checklists e não conformidades.
+    <div data-reveal>
+      <span class="sec-label">Modo campo no navegador</span>
+      <h2 class="sec-title">Sem internet na obra? O registro não para.</h2>
+      <p class="sec-lead" style="margin-inline:0;">
+        Nos módulos de campo preparados, o técnico continua preenchendo no celular mesmo sem sinal e o sistema sincroniza quando a conexão voltar.
       </p>
-    </div>
-    <ul class="checklist">
-      {
-        offlineCaps.map((c) => (
+
+      <ul class="clean-list">
+        {offlineCaps.map((cap) => (
           <li>
-            <span class="mark mark-draw" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="14" height="14"><path data-check-draw d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </span>
+            <Icon name="check-circle" size={19} />
             <div>
-              <strong style="color: var(--blue-deep);">{c.name}</strong>
-              <div style="color: var(--ink-muted); font-size: 0.92rem;">{c.status}</div>
+              <strong>{cap.name}</strong>
+              <span>{cap.status}</span>
             </div>
           </li>
-        ))
-      }
-    </ul>
+        ))}
+      </ul>
+
+      <button type="button" class="btn btn--outline-dark" aria-pressed="false" data-offline-toggle>
+        <Icon name="wifi-off" size={18} />
+        <span data-offline-btn-label>Simular sem internet</span>
+      </button>
+    </div>
+
+    <div class="clean-card" data-sync-card data-reveal>
+      <div class="sync-head">
+        <div>
+          <strong style="display:block;font-size:1.02rem;">Fila de campo · Celular</strong>
+          <span style="font-size:0.82rem;color:var(--ink-muted);" data-sync-sub>Conexão ativa com app.sgsseguranca.com.br</span>
+        </div>
+        <span class="sync-pill" data-sync-pill aria-live="polite">Online · Sincronizado</span>
+      </div>
+
+      <div class="sync-rows">
+        <div class="sync-row">
+          <div>
+            <strong>APR · Trabalho em altura</strong>
+            <span>Galpão 02 · Com fotos</span>
+          </div>
+          <span class="sync-state" data-sync-state>Enviado</span>
+        </div>
+        <div class="sync-row">
+          <div>
+            <strong>PT · Serviço a quente</strong>
+            <span>Caldeiraria · Assinaturas</span>
+          </div>
+          <span class="sync-state" data-sync-state>Enviado</span>
+        </div>
+        <div class="sync-row">
+          <div>
+            <strong>Checklist + Não conformidade</strong>
+            <span>Inspeção de campo · Ação aberta</span>
+          </div>
+          <span class="sync-state" data-sync-state>Enviado</span>
+        </div>
+      </div>
+
+      <p class="sync-note" data-sync-footer>
+        Todos os registros de campo estão sincronizados com o painel do escritório.
+      </p>
+    </div>
   </div>
 </section>

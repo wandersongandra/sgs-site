@@ -1,39 +1,6 @@
 ---
 import Icon from './Icon.astro';
-import { moduleGroups } from '../data/content';
-
-const groupRows: Record<string, { main: string; sub: string; badge: string; tone: 'ok' | 'info' | 'warn' }[]> = {
-  campo: [
-    { main: 'APR · Trabalho em altura', sub: 'Itens, fotos e aprovação antes da atividade', badge: 'Aprovada', tone: 'ok' },
-    { main: 'PT · Espaço confinado', sub: 'Altura, confinado, quente, elétrica e escavação', badge: 'Liberada', tone: 'info' },
-    { main: 'Checklist · Inspeção de frente', sub: 'Modelos com não conformidades e ações', badge: 'Em ação', tone: 'warn' },
-    { main: 'DDS e DID do turno', sub: 'Publicação e alinhamento antes da jornada', badge: 'Publicado', tone: 'ok' },
-  ],
-  gestao: [
-    { main: 'Não conformidades', sub: 'Vínculo direto com inspeções de campo', badge: 'Em tratativa', tone: 'warn' },
-    { main: 'Ações corretivas', sub: 'Responsável, prazo e status até o fechamento', badge: 'Concluída', tone: 'ok' },
-    { main: 'Auditorias internas', sub: 'Planejamento e execução com evidências', badge: 'Em curso', tone: 'info' },
-    { main: 'CAT', sub: 'Registro estruturado no fluxo de SST', badge: 'Centralizado', tone: 'info' },
-  ],
-  saude: [
-    { main: 'Treinamentos', sub: 'Obrigações, vencimentos e certificados', badge: 'Regular', tone: 'ok' },
-    { main: 'Exames médicos', sub: 'Controle de exames e prazos ocupacionais', badge: 'Atenção', tone: 'warn' },
-    { main: 'Gestão de EPI', sub: 'Catálogo, fichas e atribuições', badge: 'Assinada', tone: 'info' },
-    { main: 'Calendário de segurança', sub: 'Agenda de eventos e compromissos', badge: 'Atualizado', tone: 'ok' },
-  ],
-  docs: [
-    { main: 'Acervo documental', sub: 'Documentos com versionamento e rastreabilidade', badge: 'Versionado', tone: 'ok' },
-    { main: 'Fluxo de assinaturas', sub: 'Registro claro de quem validou e quando', badge: 'Assinado', tone: 'info' },
-    { main: 'Verificação pública', sub: 'Conferência de autenticidade sem abrir a operação', badge: 'Autêntico', tone: 'ok' },
-    { main: 'Importação assistida', sub: 'Entrada de documentos com apoio de IA', badge: 'Ativa', tone: 'info' },
-  ],
-  relatorios: [
-    { main: 'Relatório fotográfico', sub: 'Evidências visuais organizadas por contexto', badge: 'PDF pronto', tone: 'ok' },
-    { main: 'RDO', sub: 'Relatório Diário de Obra no fluxo de SST', badge: 'Consolidado', tone: 'info' },
-    { main: 'Indicadores', sub: 'Visão executiva de conformidade e pendências', badge: 'Tempo real', tone: 'ok' },
-    { main: 'Central de relatórios', sub: 'Saídas operacionais consolidadas', badge: 'Disponível', tone: 'info' },
-  ],
-};
+import { moduleGroups } from '../data/modules';
 ---
 <section id="modulos" class="section section--subtle">
   <div class="container">
@@ -42,6 +9,7 @@ const groupRows: Record<string, { main: string; sub: string; badge: string; tone
       <p class="sec-lead">
         Escolha uma das cinco frentes para ver os módulos e um resumo de como cada um é usado.
       </p>
+      <a class="text-link" href="/modulos/">Ver catálogo completo dos 22 módulos</a>
     </header>
 
     <div class="mod-tabs" role="tablist" aria-label="Frentes de módulos do SGS">
@@ -90,7 +58,7 @@ const groupRows: Record<string, { main: string; sub: string; badge: string; tone
             </div>
             <p class="mod-summary-lead">{group.lead}</p>
             <div class="mod-summary-list">
-              {groupRows[group.id].map((r) => (
+              {group.summaryRows.map((r) => (
                 <div class="mod-summary-row">
                   <div>
                     <strong>{r.main}</strong>

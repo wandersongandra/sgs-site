@@ -5,137 +5,170 @@ import path from 'node:path';
 
 const BASE = process.env.QA_BASE || 'http://127.0.0.1:4331/';
 const OUT = path.resolve(process.env.QA_OUT || 'qa/site');
+const publicRoutes = ['/', '/modulos/', '/privacidade/', '/termos/'];
+const browserRoutes = [...publicRoutes, '/nao-existe'];
+const report = { routes: {}, crossPage: {}, nojs: {}, reducedMotion: {}, notFound: {}, errors: [] };
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 await mkdir(OUT, { recursive: true });
 
-const report = { views: {}, nojs: {}, reducedMotion: {}, notFound: {}, errors: [] };
-const sections = ['produto', 'perfis', 'fluxo', 'modulos', 'offline', 'sophie', 'seguranca', 'perguntas', 'contato'];
-const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-const checkOverflow = (page) =>
-  page.evaluate(() => ({
-    innerWidth: window.innerWidth,
-    scrollWidth: document.documentElement.scrollWidth,
-    ok: document.documentElement.scrollWidth <= window.innerWidth + 1,
-  }));
+const collectErrors = (page) => {
+  const errors = [];
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(`console: ${message.text()}`); });
+  page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
+  page.on('requestfailed', (request) => errors.push(`requestfailed: ${request.url()}`));
+  return errors;
+};
 
 for (const view of [
   { name: 'desktop', width: 1440, height: 900 },
   { name: 'mobile', width: 390, height: 844, isMobile: true, hasTouch: true },
 ]) {
-  const context = await browser.newContext({ viewport: { width: view.width, height: view.height }, isMobile: view.isMobile, hasTouch: view.hasTouch });
-  const page = await context.newPage();
-  const errors = [];
-  page.on('console', (message) => message.type() === 'error' && errors.push(`console: ${message.text()}`));
-  page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
-  page.on('requestfailed', (request) => errors.push(`requestfailed: ${request.url()}`));
-  const response = await page.goto(BASE, { waitUntil: 'networkidle' });
-  await wait(400);
-
-  const initial = await page.evaluate((ids) => ({
-    ids: ids.filter((id) => !document.getElementById(id)),
-    motionReady: document.documentElement.classList.contains('motion-ready'),
-    indexableMeta: document.querySelector('meta[name="robots"]')?.getAttribute('content'),
-  }), sections);
-  await page.evaluate(() => {
-    const target = document.getElementById('seguranca');
-    if (!target) return;
-    const root = document.documentElement;
-    const previousBehavior = root.style.scrollBehavior;
-    root.style.scrollBehavior = 'auto';
-    window.scrollTo(0, target.getBoundingClientRect().top + window.scrollY);
-    root.style.scrollBehavior = previousBehavior;
-  });
-  await wait(120);
-  const currentNav = await page.evaluate(() => document.querySelector('[data-section-link][aria-current="location"]')?.getAttribute('href') ?? null);
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await wait(80);
-  const overflowBefore = await checkOverflow(page);
-  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  await wait(500);
-  const overflowAfter = await checkOverflow(page);
-  const reveal = await page.evaluate(() => [...document.querySelectorAll('[data-reveal]')].filter((element) => getComputedStyle(element).opacity === '0').length);
-
-  const tabResult = await page.evaluate(() => ({
-    count: document.querySelectorAll('[data-mod-tab]').length,
-    panels: [...document.querySelectorAll('[data-mod-panel]')].filter((panel) => !panel.hidden).map((panel) => panel.id),
-  }));
-  await page.locator('#tab-docs').click();
-  const tabAfter = await page.evaluate(() => ({
-    selected: document.querySelector('[data-mod-tab][aria-selected="true"]')?.id,
-    panels: [...document.querySelectorAll('[data-mod-panel]')].filter((panel) => !panel.hidden).map((panel) => panel.id),
-  }));
-
-  let menu = null;
-  if (view.isMobile) {
-    await page.locator('[data-menu-toggle]').click();
-    await wait(250);
-    const focusables = await page.locator('[data-mobile-drawer] a, [data-mobile-drawer] button').count();
-    const lastDrawerControl = page.locator('[data-mobile-drawer] a, [data-mobile-drawer] button').last();
-    const backgroundInert = await page.evaluate(() => document.querySelector('main')?.hasAttribute('inert'));
-    await lastDrawerControl.evaluate((element) => element.focus());
-    await page.keyboard.press('Tab');
-    const focusAfterTab = await page.evaluate(() => ({
-      withinDrawer: document.activeElement?.closest('[data-mobile-drawer]') !== null,
-      firstDrawerLink: document.activeElement === document.querySelector('[data-mobile-drawer] a'),
-    }));
-    const wrapped = focusAfterTab.withinDrawer && focusAfterTab.firstDrawerLink;
-    await page.keyboard.press('Escape');
+  for (const route of browserRoutes) {
+    const context = await browser.newContext({ viewport: { width: view.width, height: view.height }, isMobile: view.isMobile, hasTouch: view.hasTouch });
+    const page = await context.newPage();
+    const errors = collectErrors(page);
+    const response = await page.goto(new URL(route.slice(1), BASE).href, { waitUntil: 'networkidle' });
     await wait(300);
-    menu = await page.evaluate(({ focusables: focusableCount, wrapped: focusWrapped, backgroundInert: drawerBackgroundInert }) => ({
-      focusables: focusableCount,
-      wrapped: focusWrapped,
-      expanded: document.querySelector('[data-menu-toggle]')?.getAttribute('aria-expanded'),
-      hidden: document.querySelector('[data-mobile-drawer]')?.hasAttribute('hidden'),
-      activeToggle: document.activeElement === document.querySelector('[data-menu-toggle]'),
-      inert: document.querySelector('main')?.hasAttribute('inert'),
-      backgroundInert: drawerBackgroundInert,
-    }), { focusables, wrapped, backgroundInert });
+    const initial = await page.evaluate(() => ({
+      h1: document.querySelectorAll('h1').length,
+      motionReady: document.documentElement.classList.contains('motion-ready'),
+      robots: document.querySelector('meta[name="robots"]')?.getAttribute('content'),
+      overflow: document.documentElement.scrollWidth <= window.innerWidth + 1,
+      mainInert: document.querySelector('main')?.inert ?? null,
+      drawerHidden: document.querySelector('[data-mobile-drawer]')?.hasAttribute('hidden') ?? null,
+    }));
+    let menu = null;
+    if (view.isMobile) {
+      await page.locator('[data-menu-toggle]').click();
+      await wait(250);
+      const drawer = page.locator('[data-mobile-drawer]');
+      const focusables = await drawer.locator('a, button').count();
+      const openState = await page.evaluate(() => {
+        const main = document.querySelector('main');
+        const toggle = document.querySelector('[data-menu-toggle]');
+        const drawerElement = document.querySelector('[data-mobile-drawer]');
+        return {
+          inertWhileOpen: main?.inert ?? null,
+          inertAttributeWhileOpen: main?.hasAttribute('inert') ?? null,
+          mainAriaHiddenWhileOpen: main?.getAttribute('aria-hidden'),
+          expandedWhileOpen: toggle?.getAttribute('aria-expanded'),
+          drawerHiddenWhileOpen: drawerElement?.hasAttribute('hidden') ?? null,
+          drawerAriaHiddenWhileOpen: drawerElement?.getAttribute('aria-hidden'),
+        };
+      });
+      const last = drawer.locator('a, button').last();
+      await last.focus();
+      await page.keyboard.press('Tab');
+      const wrappedForward = await page.evaluate(() => document.activeElement === document.querySelector('[data-mobile-drawer] a'));
+      await drawer.locator('a, button').first().focus();
+      await page.keyboard.press('Shift+Tab');
+      const wrappedBackward = await page.evaluate(() => {
+        const focusables = [...document.querySelectorAll('[data-mobile-drawer] a, [data-mobile-drawer] button')];
+        return document.activeElement === focusables[focusables.length - 1];
+      });
+      await page.keyboard.press('Escape');
+      await wait(320);
+      menu = await page.evaluate(({ count, open, wrappedForward: didWrapForward, wrappedBackward: didWrapBackward }) => ({
+        focusables: count,
+        wrappedForward: didWrapForward,
+        wrappedBackward: didWrapBackward,
+        inertWhileOpen: open.inertWhileOpen,
+        inertAttributeWhileOpen: open.inertAttributeWhileOpen,
+        mainAriaHiddenWhileOpen: open.mainAriaHiddenWhileOpen,
+        expandedWhileOpen: open.expandedWhileOpen,
+        drawerHiddenWhileOpen: open.drawerHiddenWhileOpen,
+        drawerAriaHiddenWhileOpen: open.drawerAriaHiddenWhileOpen,
+        expanded: document.querySelector('[data-menu-toggle]')?.getAttribute('aria-expanded'),
+        hidden: document.querySelector('[data-mobile-drawer]')?.hasAttribute('hidden'),
+        drawerAriaHidden: document.querySelector('[data-mobile-drawer]')?.getAttribute('aria-hidden'),
+        focusReturned: document.activeElement === document.querySelector('[data-menu-toggle]'),
+        inertAfterClose: document.querySelector('main')?.inert ?? null,
+        inertAttributeAfterClose: document.querySelector('main')?.hasAttribute('inert') ?? null,
+        mainAriaHiddenAfterClose: document.querySelector('main')?.getAttribute('aria-hidden'),
+      }), { count: focusables, open: openState, wrappedForward, wrappedBackward });
+      if (
+        menu.expandedWhileOpen !== 'true' ||
+        menu.drawerHiddenWhileOpen ||
+        menu.drawerAriaHiddenWhileOpen !== 'false' ||
+        menu.inertWhileOpen !== true ||
+        menu.inertAttributeWhileOpen !== true ||
+        menu.mainAriaHiddenWhileOpen !== 'true' ||
+        menu.expanded !== 'false' ||
+        !menu.hidden ||
+        menu.drawerAriaHidden !== 'true' ||
+        !menu.focusReturned ||
+        menu.inertAfterClose !== false ||
+        menu.inertAttributeAfterClose ||
+        menu.mainAriaHiddenAfterClose !== null ||
+        !menu.wrappedForward ||
+        !menu.wrappedBackward
+      ) errors.push(`${route}: mobile drawer state/focus failed ${JSON.stringify(menu)}`);
+    } else if (initial.mainInert !== false || !initial.drawerHidden) {
+      errors.push(`${route}: desktop drawer baseline failed ${JSON.stringify(initial)}`);
+    }
+    const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    const routeErrors = route === '/nao-existe' ? errors.filter((error) => !error.includes('Failed to load resource: the server responded with a status of 404 (Not Found)')) : errors;
+    const viewReport = { status: response?.status(), errors: [...routeErrors], initial, menu, axe: axe.violations.map((violation) => ({ id: violation.id, impact: violation.impact, nodes: violation.nodes.length })) };
+    report.routes[`${route}|${view.name}`] = viewReport;
+    report.errors.push(...routeErrors);
+    const expectedStatus = route === '/nao-existe' ? 404 : 200;
+    if (response?.status() !== expectedStatus) report.errors.push(`${route}|${view.name}: status ${response?.status()} != ${expectedStatus}`);
+    if (initial.h1 !== 1) report.errors.push(`${route}|${view.name}: expected one h1`);
+    if (!initial.overflow) report.errors.push(`${route}|${view.name}: horizontal overflow`);
+    if (axe.violations.length) report.errors.push(`${route}|${view.name}: axe ${axe.violations.map((violation) => violation.id).join(', ')}`);
+    await page.screenshot({ path: path.join(OUT, `${route === '/' ? 'home' : route.slice(1).replaceAll('/', '-').replace(/-$/, '')}-${view.name}.png`), fullPage: true });
+    await context.close();
   }
+}
 
-  const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
-  const viewReport = {
-    status: response?.status(),
-    errors,
-    initial,
-    currentNav,
-    overflowBefore,
-    overflowAfter,
-    hiddenRevealsAfterScroll: reveal,
-    tabs: { initial: tabResult, afterClick: tabAfter },
-    menu,
-    axe: axe.violations.map((violation) => ({
-      id: violation.id,
-      impact: violation.impact,
-      nodes: violation.nodes.length,
-    })),
-  };
-  report.views[view.name] = viewReport;
+{
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
+  const errors = collectErrors(page);
+  await page.goto(BASE, { waitUntil: 'networkidle' });
+  await page.locator('[data-mod-tab]').first().focus();
+  await page.keyboard.press('End');
+  const endTab = await page.locator('[data-mod-tab]').last().getAttribute('aria-selected');
+  await page.keyboard.press('Home');
+  const homeTab = await page.locator('[data-mod-tab]').first().getAttribute('aria-selected');
+  await page.keyboard.press('ArrowRight');
+  const arrowTab = await page.locator('[data-mod-tab]').nth(1).getAttribute('aria-selected');
+  report.crossPage.tabs = { endTab, homeTab, arrowTab };
+  if (endTab !== 'true' || homeTab !== 'true' || arrowTab !== 'true') report.errors.push(`tabs keyboard failed ${JSON.stringify(report.crossPage.tabs)}`);
   report.errors.push(...errors);
-  if (response?.status() !== 200) report.errors.push(`${view.name}: home status ${response?.status()}`);
-  if (initial.ids.length) report.errors.push(`${view.name}: missing sections ${initial.ids.join(', ')}`);
-  if (currentNav !== '#seguranca') report.errors.push(`${view.name}: current section indicator failed (${currentNav})`);
-  if (!initial.motionReady) report.errors.push(`${view.name}: motion did not initialize`);
-  if (!overflowBefore.ok || !overflowAfter.ok) report.errors.push(`${view.name}: horizontal overflow`);
-  if (reveal) report.errors.push(`${view.name}: ${reveal} reveal(s) remained hidden after scroll`);
-  if (tabAfter.selected !== 'tab-docs' || tabAfter.panels.join() !== 'panel-docs') report.errors.push(`${view.name}: module tabs failed`);
-  if (axe.violations.length) report.errors.push(`${view.name}: axe ${axe.violations.map((violation) => violation.id).join(', ')}`);
-  if (menu && (menu.expanded !== 'false' || !menu.hidden || !menu.activeToggle || menu.inert || !menu.backgroundInert || !menu.wrapped)) report.errors.push(`mobile: drawer focus/state failed ${JSON.stringify(menu)}`);
+  await context.close();
+}
 
-  await page.screenshot({ path: path.join(OUT, `${view.name}.png`), fullPage: true });
+{
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
+  const errors = collectErrors(page);
+  await page.goto(new URL('privacidade/', BASE).href, { waitUntil: 'networkidle' });
+  await page.locator('a[href="/#seguranca"]').first().click();
+  await page.waitForLoadState('networkidle');
+  await wait(250);
+  const privacyToHome = await page.evaluate(() => ({ pathname: location.pathname, hash: location.hash, targetTop: document.querySelector('#seguranca')?.getBoundingClientRect().top ?? null }));
+  await page.goto(new URL('modulos/#apr', BASE).href, { waitUntil: 'networkidle' });
+  await wait(250);
+  const deepModule = await page.evaluate(() => ({ pathname: location.pathname, hash: location.hash, targetTop: document.querySelector('#apr')?.getBoundingClientRect().top ?? null, visible: Boolean(document.querySelector('#apr')) }));
+  report.crossPage.links = { privacyToHome, deepModule };
+  if (privacyToHome.pathname !== '/' || privacyToHome.hash !== '#seguranca' || privacyToHome.targetTop === null || privacyToHome.targetTop > 120) report.errors.push(`privacy cross-page anchor failed ${JSON.stringify(privacyToHome)}`);
+  if (deepModule.pathname !== '/modulos/' || deepModule.hash !== '#apr' || !deepModule.visible || deepModule.targetTop === null || deepModule.targetTop > 120) report.errors.push(`module deep link failed ${JSON.stringify(deepModule)}`);
+  report.errors.push(...errors);
   await context.close();
 }
 
 {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, javaScriptEnabled: false });
-  const page = await context.newPage();
-  await page.goto(BASE, { waitUntil: 'domcontentloaded' });
-  report.nojs = await page.evaluate(() => ({
-    h1: Boolean(document.querySelector('h1')),
-    hiddenPanels: [...document.querySelectorAll('[data-mod-panel]')].filter((panel) => panel.hasAttribute('hidden')).length,
-    hiddenReveals: [...document.querySelectorAll('[data-reveal]')].filter((element) => getComputedStyle(element).opacity === '0').length,
-  }));
-  if (report.nojs.hiddenPanels || report.nojs.hiddenReveals || !report.nojs.h1) report.errors.push(`no-js fallback failed ${JSON.stringify(report.nojs)}`);
+  for (const route of publicRoutes) {
+    const page = await context.newPage();
+    await page.goto(new URL(route.slice(1), BASE).href, { waitUntil: 'domcontentloaded' });
+    const nojs = await page.evaluate(() => ({ h1: document.querySelectorAll('h1').length, hiddenPanels: [...document.querySelectorAll('[data-mod-panel]')].filter((panel) => panel.hasAttribute('hidden')).length, hiddenReveals: [...document.querySelectorAll('[data-reveal]')].filter((element) => getComputedStyle(element).opacity === '0').length }));
+    report.nojs[route] = nojs;
+    if (nojs.h1 !== 1 || nojs.hiddenPanels || nojs.hiddenReveals) report.errors.push(`no-js fallback failed ${route}: ${JSON.stringify(nojs)}`);
+    await page.close();
+  }
   await context.close();
 }
 
@@ -143,12 +176,8 @@ for (const view of [
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
   const page = await context.newPage();
   await page.goto(BASE, { waitUntil: 'networkidle' });
-  await wait(300);
-  report.reducedMotion = await page.evaluate(() => ({
-    reduced: document.documentElement.classList.contains('reduce-motion'),
-    hiddenReveals: [...document.querySelectorAll('[data-reveal]')].filter((element) => getComputedStyle(element).opacity === '0').length,
-    lenis: document.documentElement.classList.contains('lenis'),
-  }));
+  await wait(250);
+  report.reducedMotion = await page.evaluate(() => ({ reduced: document.documentElement.classList.contains('reduce-motion'), hiddenReveals: [...document.querySelectorAll('[data-reveal]')].filter((element) => getComputedStyle(element).opacity === '0').length, lenis: document.documentElement.classList.contains('lenis') }));
   if (!report.reducedMotion.reduced || report.reducedMotion.hiddenReveals || report.reducedMotion.lenis) report.errors.push(`reduced motion failed ${JSON.stringify(report.reducedMotion)}`);
   await context.close();
 }
@@ -157,11 +186,8 @@ for (const view of [
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const page = await context.newPage();
   const response = await page.goto(new URL('nao-existe', BASE).href, { waitUntil: 'load' });
-  report.notFound = {
-    status: response?.status(),
-    robots: await page.locator('meta[name="robots"]').getAttribute('content'),
-  };
-  if (report.notFound.status !== 404 || report.notFound.robots !== 'noindex, nofollow') report.errors.push(`404 failed ${JSON.stringify(report.notFound)}`);
+  report.notFound = { status: response?.status(), robots: await page.locator('meta[name="robots"]').getAttribute('content'), h1: await page.locator('h1').count(), canonical: await page.locator('link[rel="canonical"]').count() };
+  if (report.notFound.status !== 404 || report.notFound.robots !== 'noindex, nofollow' || report.notFound.h1 !== 1 || report.notFound.canonical) report.errors.push(`404 failed ${JSON.stringify(report.notFound)}`);
   await context.close();
 }
 

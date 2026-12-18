@@ -1,11 +1,13 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, writeFile, readdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { site } from './src/data/site.ts';
 
-const SITE = 'https://sgsseguranca.com.br';
+const SITE = site.url;
+const PUBLIC_ROUTES = ['/', '/modulos/', '/privacidade/', '/termos/'];
 /**
  * A indexação é opt-in e falha fechada em previews do Cloudflare Pages.
  * Assim, uma variável de produção herdada por um deploy de branch não libera
@@ -17,6 +19,18 @@ const pagesBranch = process.env.CF_PAGES_BRANCH?.trim();
 const isCloudflarePreview = isCloudflarePages && pagesBranch !== 'main';
 const INDEXABLE = PUBLIC_INDEXABLE && !isCloudflarePreview;
 
+/** @param {string} directory @returns {Promise<string[]>} */
+async function htmlFiles(directory) {
+  const entries = await readdir(directory, { withFileTypes: true });
+  const files = [];
+  for (const entry of entries) {
+    const entryPath = path.join(directory, entry.name);
+    if (entry.isDirectory()) files.push(...(await htmlFiles(entryPath)));
+    else if (entry.isFile() && entry.name.endsWith('.html')) files.push(entryPath);
+  }
+  return files.sort();
+}
+
 /** Gera _headers (CSP com hash dos scripts inline), robots.txt e sitemap.xml depois do build. */
 function prodFiles() {
   return {
@@ -26,8 +40,8 @@ function prodFiles() {
       'astro:build:done': async ({ dir }) => {
         const out = fileURLToPath(dir);
         const hashes = new Set();
-        for (const page of ['index.html', '404.html']) {
-          const html = await readFile(path.join(out, page), 'utf8').catch(() => '');
+        for (const page of await htmlFiles(out)) {
+          const html = await readFile(page, 'utf8');
           for (const m of html.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*application\/ld\+json)[^>]*>([\s\S]*?)<\/script>/g)) {
             hashes.add(`'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`);
           }
@@ -45,6 +59,7 @@ function prodFiles() {
           "form-action 'none'",
           "frame-ancestors 'none'",
         ].join('; ');
+        const sitemapUrls = PUBLIC_ROUTES.map((route) => `  <url><loc>${SITE}${route}</loc><lastmod>${site.contentUpdatedAt}</lastmod></url>`).join('\n');
         const headers = `/*
   Content-Security-Policy: ${csp}
   Strict-Transport-Security: max-age=31536000; includeSubDomains
@@ -64,6 +79,14 @@ ${INDEXABLE ? '' : '  X-Robots-Tag: noindex, nofollow\n'}
 
 /*.svg
   Cache-Control: public, max-age=86400
+
+https://:project.pages.dev/*
+  ! X-Robots-Tag
+  X-Robots-Tag: noindex, nofollow
+
+https://:version.:project.pages.dev/*
+  ! X-Robots-Tag
+  X-Robots-Tag: noindex, nofollow
 `;
         await writeFile(path.join(out, '_headers'), headers);
         await writeFile(
@@ -72,7 +95,7 @@ ${INDEXABLE ? '' : '  X-Robots-Tag: noindex, nofollow\n'}
         );
         await writeFile(
           path.join(out, 'sitemap.xml'),
-          `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${SITE}/</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod></url>\n</urlset>\n`,
+          `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls}\n</urlset>\n`,
         );
       },
     },

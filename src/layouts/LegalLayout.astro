@@ -1,0 +1,30 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import type { BreadcrumbItem, JsonLd } from '../data/site';
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath: string;
+  breadcrumbs: readonly BreadcrumbItem[];
+  jsonLd?: JsonLd | readonly JsonLd[];
+  noindex?: boolean;
+}
+
+const { title, description, canonicalPath, breadcrumbs, jsonLd, noindex = false } = Astro.props;
+---
+<BaseLayout title={title} description={description} canonicalPath={canonicalPath} jsonLd={jsonLd} noindex={noindex}>
+  <Header />
+  <main id="conteudo" tabindex="-1" class="legal-page">
+    <div class="container legal-shell">
+      <Breadcrumbs items={breadcrumbs} />
+      <article class="legal-content">
+        <slot />
+      </article>
+    </div>
+  </main>
+  <Footer />
+</BaseLayout>

@@ -1,28 +1,26 @@
 ---
 import LogoMark from './LogoMark.astro';
 import Icon from './Icon.astro';
-import { whatsappUrl } from '../config';
+import { homeNavigation, homeSectionHref, pagePathIsActive, whatsappUrl } from '../data/site';
 
-const nav = [
-  { href: '#produto', label: 'Produto' },
-  { href: '#perfis', label: 'Para quem é' },
-  { href: '#modulos', label: 'Módulos' },
-  { href: '#offline', label: 'Offline' },
-  { href: '#sophie', label: 'Sophie IA' },
-  { href: '#seguranca', label: 'Segurança' },
-  { href: '#perguntas', label: 'Perguntas' },
-];
+const pathname = Astro.url.pathname;
+const isInnerPage = pathname !== '/';
+const nav = homeNavigation.map((item) => ({
+  ...item,
+  href: item.id === 'modulos' && pagePathIsActive(pathname, '/modulos/') ? '/modulos/' : homeSectionHref(pathname, item.id),
+  current: item.id === 'modulos' && pagePathIsActive(pathname, '/modulos/'),
+}));
 const wa = whatsappUrl();
 ---
-<header class="site-header" data-header>
+<header class:list={['site-header', { 'site-header--inner': isInnerPage }]} data-header>
   <div class="container header-inner">
-    <a class="brand" href="#topo">
+    <a class="brand" href={homeSectionHref(pathname, 'topo')}>
       <LogoMark class="brand-mark" />
       <span class="brand-text"><strong>SGS</strong><span>Segurança</span></span>
     </a>
 
     <nav class="nav-desktop" aria-label="Navegação principal">
-      {nav.map((item) => <a href={item.href} data-section-link>{item.label}</a>)}
+      {nav.map((item) => <a href={item.href} data-section-link aria-current={item.current ? 'page' : undefined}>{item.label}</a>)}
     </nav>
 
     <div class="header-actions">
@@ -50,7 +48,7 @@ const wa = whatsappUrl();
 
 <nav id="mobile-drawer" class="mobile-drawer" hidden aria-hidden="true" data-mobile-drawer aria-label="Navegação móvel">
   <div class="mobile-nav">
-    {nav.map((item) => <a href={item.href} data-section-link data-mobile-link>{item.label}</a>)}
+    {nav.map((item) => <a href={item.href} data-section-link data-mobile-link aria-current={item.current ? 'page' : undefined}>{item.label}</a>)}
   </div>
   <a class="btn btn--wa btn--wa-lg" href={wa} target="_blank" rel="noopener noreferrer">
     <Icon name="whatsapp" size={20} />

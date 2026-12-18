@@ -1,0 +1,41 @@
+---
+import LegalLayout from '../layouts/LegalLayout.astro';
+import { breadcrumbJsonLd, site } from '../data/site';
+
+const breadcrumbs = [
+  { label: 'Início', href: '/' },
+  { label: 'Privacidade', href: '/privacidade/' },
+] as const;
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'WebPage', '@id': `${site.canonicalUrl}/privacidade/#page`, name: 'Política de privacidade | SGS Segurança', url: `${site.canonicalUrl}/privacidade/`, isPartOf: { '@id': `${site.canonicalUrl}/#site` } },
+  { '@context': 'https://schema.org', ...breadcrumbJsonLd(breadcrumbs) },
+];
+---
+<LegalLayout title="Política de privacidade | SGS Segurança" description="Informações sobre privacidade, dados técnicos e canais de atendimento do site SGS Segurança." canonicalPath="/privacidade/" breadcrumbs={breadcrumbs} jsonLd={jsonLd}>
+  <span class="sec-label">Transparência</span>
+  <h1 class="sec-title">Política de privacidade</h1>
+  <p class="legal-meta">Atualizada em {site.contentUpdatedLabel}</p>
+
+  <div class="legal-callout"><strong>Em resumo:</strong> este site é institucional e não oferece cadastro, checkout ou formulário próprio. O contato é voluntário por canais externos.</div>
+
+  <h2>1. Quem apresenta este site</h2>
+  <p>A controladora apresentada neste site é <strong>{site.controllerName}</strong>. Para dúvidas ou solicitações relacionadas a este site, use <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a>.</p>
+
+  <h2>2. Escopo e dados tratados</h2>
+  <p>O site SGS Segurança é uma presença institucional estática. Ele não possui formulário próprio de contato, criação de conta, área autenticada, publicidade comportamental, analytics ou rastreamento de marketing no código publicado.</p>
+  <p>O provedor de hospedagem/CDN pode processar dados técnicos de requisição — como endereço IP, data, user-agent e registros de segurança — para entregar, proteger e diagnosticar o serviço. Não é informado aqui um prazo de retenção próprio; consulte as políticas do provedor aplicável.</p>
+
+  <h2>3. Cookies e armazenamento local</h2>
+  <p>O site não define intencionalmente cookies de marketing ou publicidade. Serviços de hospedagem, CDN, segurança e navegadores podem usar mecanismos estritamente necessários à entrega ou proteção, sujeitos às políticas desses fornecedores. Não afirmamos que toda visita seja livre de cookies externos.</p>
+
+  <h2>4. Contatos e serviços externos</h2>
+  <p>Ao escolher o WhatsApp, o e-mail, ou o aplicativo em <a href={site.appUrl} target="_blank" rel="noopener noreferrer">app.sgsseguranca.com.br</a>, você sai do escopo técnico desta página. WhatsApp/Meta, seu provedor de e-mail, a hospedagem/CDN e o aplicativo possuem políticas, contratos e controles próprios.</p>
+  <p>Provedores de hospedagem/CDN, WhatsApp/Meta e serviços de e-mail podem processar dados fora do Brasil, conforme suas próprias políticas. O contato é opcional e pode envolver esse processamento internacional.</p>
+
+  <h2>5. Direitos do titular</h2>
+  <p>Nos limites da <strong>Lei nº 13.709/2018 (LGPD)</strong> e da legislação aplicável, você pode solicitar confirmação de tratamento, acesso, correção, anonimização, bloqueio, eliminação quando cabível, portabilidade, informação sobre compartilhamentos e revisão de decisões automatizadas, além de revogar consentimentos quando essa for a base legal.</p>
+  <p>Para dúvidas ou solicitações relacionadas a este site, use <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a>. A solicitação poderá exigir informações mínimas para confirmar o contexto e evitar atendimento indevido.</p>
+
+  <h2>6. Atualizações</h2>
+  <p>Esta página pode ser atualizada quando o site, os canais ou as práticas descritas mudarem. A data no início identifica a revisão publicada. Ela não constitui declaração de certificação ou de conformidade total sem avaliação do contexto concreto.</p>
+</LegalLayout>

@@ -5,13 +5,18 @@ on:
     branches: [main]
   pull_request:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
 jobs:
-  static:
-    name: Static checks and build
+  quality:
+    name: Quality gates
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -28,6 +33,22 @@ jobs:
         run: npm run lint:syntax
       - name: Typecheck Astro
         run: npm run typecheck
+
+  build-and-static:
+    name: Build and static regression
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Use project Node.js version
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
       - name: Build preview-safe output
         run: npm run build
       - name: Verify preview is noindex
@@ -42,11 +63,22 @@ jobs:
         run: npm run test:indexing:index
       - name: Run static regression checks
         run: npm run test:static
+      - name: Upload diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sgs-static-diagnostics
+          path: |
+            qa
+            dist
+            /tmp/sgs-site-preview.log
+          if-no-files-found: ignore
 
   browser:
     name: Browser regression checks
-    needs: static
+    needs: build-and-static
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -57,11 +89,16 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Restore Playwright browser cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('package-lock.json') }}
       - name: Install Chromium for Playwright
         run: npx playwright install --with-deps chromium
       - name: Build preview-safe output
         run: npm run build
-      - name: Start static preview with production headers
+      - name: Start static preview with generated headers
         run: node scripts/serve-headers.mjs 4331 > /tmp/sgs-site-preview.log 2>&1 &
       - name: Wait for preview
         run: |
@@ -73,3 +110,12 @@ jobs:
           exit 1
       - name: Run browser regression checks
         run: QA_BASE=http://127.0.0.1:4331/ npm run test:e2e
+      - name: Upload browser diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sgs-browser-diagnostics
+          path: |
+            qa
+            /tmp/sgs-site-preview.log
+          if-no-files-found: ignore

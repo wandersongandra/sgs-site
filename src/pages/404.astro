@@ -1,15 +1,22 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
 import LogoMark from '../components/LogoMark.astro';
+import Footer from '../components/Footer.astro';
 ---
-<BaseLayout title="Página não encontrada | SGS Segurança" noindex path="/404">
+<BaseLayout title="Página não encontrada | SGS Segurança" noindex canonicalPath="/404">
+  <Header />
   <main id="conteudo" tabindex="-1" class="section section--ocean not-found">
     <div class="container not-found-inner">
       <LogoMark class="brand-mark" />
       <span class="sec-label not-found-kicker">Erro 404</span>
       <h1 class="sec-title">Esta página não existe.</h1>
       <p class="sec-lead not-found-lead">O endereço pode ter mudado. A página inicial tem todas as informações sobre o SGS Segurança.</p>
-      <a class="btn btn--wa" href="/">Ir para a página inicial</a>
+      <div class="not-found-actions">
+        <a class="btn btn--wa" href="/">Ir para a página inicial</a>
+        <a class="text-link text-link--light" href="/modulos/">Ver catálogo de módulos</a>
+      </div>
     </div>
   </main>
+  <Footer />
 </BaseLayout>

@@ -1,0 +1,41 @@
+---
+import LegalLayout from '../layouts/LegalLayout.astro';
+import { breadcrumbJsonLd, site } from '../data/site';
+
+const breadcrumbs = [
+  { label: 'Início', href: '/' },
+  { label: 'Termos de uso', href: '/termos/' },
+] as const;
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'WebPage', '@id': `${site.canonicalUrl}/termos/#page`, name: 'Termos de uso | SGS Segurança', url: `${site.canonicalUrl}/termos/`, isPartOf: { '@id': `${site.canonicalUrl}/#site` } },
+  { '@context': 'https://schema.org', ...breadcrumbJsonLd(breadcrumbs) },
+];
+---
+<LegalLayout title="Termos de uso | SGS Segurança" description="Termos de uso do site institucional SGS Segurança." canonicalPath="/termos/" breadcrumbs={breadcrumbs} jsonLd={jsonLd}>
+  <span class="sec-label">Uso do site</span>
+  <h1 class="sec-title">Termos de uso</h1>
+  <p class="legal-meta">Atualizados em {site.contentUpdatedLabel}</p>
+
+  <div class="legal-callout"><strong>Escopo:</strong> estes termos regulam o uso do site institucional. Eles não substituem um contrato de assinatura ou de prestação do aplicativo SGS.</div>
+
+  <h2>1. Finalidade</h2>
+  <p>O site apresenta o SGS Segurança, seus módulos, posicionamento e canais de contato. As informações são institucionais e não constituem, por si só, proposta vinculante, orçamento ou garantia de disponibilidade de qualquer configuração.</p>
+
+  <h2>2. Conteúdo e propriedade intelectual</h2>
+  <p>Textos, marca, identidade visual, código e demais elementos do site pertencem aos respectivos titulares ou são usados com autorização. É vedada a reprodução, extração, alteração ou exploração comercial sem autorização, ressalvados os usos permitidos em lei.</p>
+
+  <h2>3. Simulações e demonstrações</h2>
+  <p>Interações visuais, simulações de fluxo, modo offline e exemplos da Sophie IA têm finalidade demonstrativa. Eles não representam registros de uma operação real nem prometem que cada recurso estará disponível em todo plano, ambiente ou integração.</p>
+
+  <h2>4. Serviços de terceiros</h2>
+  <p>Links para WhatsApp, e-mail, aplicativo, hospedagem ou outros serviços levam a ambientes administrados por terceiros. O uso desses ambientes depende dos termos, políticas e disponibilidade dos respectivos fornecedores.</p>
+
+  <h2>5. Uso responsável e disponibilidade</h2>
+  <p>Não utilize o site para enviar conteúdo ilícito, tentar contornar controles, interferir na disponibilidade, realizar engenharia reversa ou praticar abuso contra a infraestrutura. Empregamos medidas razoáveis para manter o site disponível, mas não garantimos operação ininterrupta ou ausência de falhas.</p>
+
+  <h2>6. Responsabilidade e lei aplicável</h2>
+  <p>O conteúdo é fornecido no estado em que se encontra, dentro do escopo institucional descrito. Questões específicas de contratação, suporte, níveis de serviço e tratamento de dados do aplicativo devem ser formalizadas nos instrumentos próprios. Aplica-se a legislação brasileira, sem prejuízo das regras imperativas de proteção do consumidor quando cabíveis.</p>
+
+  <h2>7. Atualizações</h2>
+  <p>Podemos atualizar estes termos para refletir mudanças no site ou nos canais. A data de revisão publicada no início desta página indica a versão atualmente disponível.</p>
+</LegalLayout>

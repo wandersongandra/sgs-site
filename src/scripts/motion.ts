@@ -66,6 +66,7 @@ export function initMotion(): void {
 
   const setBackgroundInert = (inert: boolean) => {
     pageBackground.forEach((element) => {
+      element.inert = inert;
       if (inert) {
         element.setAttribute('inert', '');
         element.setAttribute('aria-hidden', 'true');

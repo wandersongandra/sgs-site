@@ -23,3 +23,38 @@
 - O sitemap e os gates de indexação derivam as onze rotas públicas diretamente do catálogo.
 - **Execução local nesta revisão:** bloqueada porque o Chromium do Playwright não estava disponível no ambiente; a instalação CDN retornou HTTP 403. O job `browser` do CI instala Chromium, usa cache e publica artefatos em caso de falha.
 - **Cabeçalhos e SEO:** `X-Robots-Tag`, CSP estrita com hash, canonical por rota, sitemap com 11 URLs e JSON-LD condicional ao build indexável.
+
+## Verificação read-only do deploy
+
+O script `scripts/verify-deploy.mjs` mede o edge com apenas `GET`, seguindo redirects manualmente e sem credenciais. As rotas esperadas são derivadas de `src/data/modules.ts`; o script cobre status direto, 404 customizada, headers de segurança, cache, indexação, canonical, JSON-LD, `robots.txt`, sitemap, links do hub e as variantes de host.
+
+### Antes do merge — preview
+
+Depois que o Pages disponibilizar o preview da branch, execute com a URL real (não substitua por um nome presumido):
+
+```bash
+npm run verify:deploy -- \
+  --base https://<preview-real>.pages.dev \
+  --mode preview \
+  --preview https://<preview-real>.pages.dev \
+  --strict
+```
+
+O preview deve responder `noindex, nofollow`, `Disallow: /`, sem canonical e sem JSON-LD. Se o nome do projeto ou a URL não forem conhecidos, a checagem pages.dev fica explicitamente `NÃO EXECUTADO` e requer confirmação humana.
+
+### Depois do merge — produção
+
+Confirme no Cloudflare Pages que `PUBLIC_INDEXABLE=true` está definido no ambiente de produção e rode:
+
+```bash
+npm run verify:deploy -- \
+  --base https://sgsseguranca.com.br \
+  --mode production \
+  --pages-dev https://<projeto-real>.pages.dev \
+  --preview https://<preview-real>.pages.dev \
+  --strict
+```
+
+Para gerar um artefato de CI, acrescente `--json`. O workflow manual `.github/workflows/verify-deploy.yml` executa a mesma verificação com `--json --strict`, publica o relatório como artifact e não é acionado por `pull_request`.
+
+Exit codes: `0` sem FAIL, `1` com FAIL (ou WARN promovido por `--strict`) e `2` para erro de uso/configuração. O script não altera o site, não desativa TLS e não repete respostas 4xx esperadas.

@@ -1,0 +1,20 @@
+---
+import ModuleLayout from '../../layouts/ModuleLayout.astro';
+import { publishedModules } from '../../data/modules';
+
+export function getStaticPaths() {
+  return publishedModules
+    .filter((module) => module.publishPage)
+    .map((module) => {
+      if (!module.page) throw new Error(`Publication invariant failed while generating /modulos/${module.slug}/.`);
+      return {
+        params: { slug: module.slug },
+        props: { module, page: module.page },
+      };
+    });
+}
+
+const { module, page } = Astro.props;
+---
+
+<ModuleLayout module={module} page={page} />

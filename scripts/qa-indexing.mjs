@@ -1,9 +1,12 @@
 import { readFile } from 'node:fs/promises';
 
 const mode = process.argv[2] === 'index' ? 'index' : 'noindex';
+const { allModules } = await import('../src/data/modules.ts');
+const publishedModules = allModules.filter((module) => module.publishPage);
 const routes = [
   { path: '/', file: 'dist/index.html' },
   { path: '/modulos/', file: 'dist/modulos/index.html' },
+  ...publishedModules.map((module) => ({ path: `/modulos/${module.slug}/`, file: `dist/modulos/${module.slug}/index.html` })),
   { path: '/privacidade/', file: 'dist/privacidade/index.html' },
   { path: '/termos/', file: 'dist/termos/index.html' },
 ];

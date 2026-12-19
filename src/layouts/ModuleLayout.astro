@@ -1,0 +1,124 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Icon from '../components/Icon.astro';
+import { breadcrumbJsonLd, site, whatsappUrl } from '../data/site';
+import type { ModuleItem, ModulePageContent } from '../data/modules';
+
+interface Props {
+  module: ModuleItem;
+  page: ModulePageContent;
+}
+
+const { module, page } = Astro.props;
+const canonicalPath = `/modulos/${module.slug}/`;
+const pageUrl = `${site.canonicalUrl}${canonicalPath}`;
+const breadcrumbs = [
+  { label: 'Início', href: '/' },
+  { label: 'Catálogo de módulos', href: '/modulos/' },
+  { label: module.full, href: canonicalPath },
+] as const;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    '@id': `${pageUrl}#page`,
+    name: `${module.full} | SGS Segurança`,
+    description: page.metaDescription,
+    url: pageUrl,
+    inLanguage: 'pt-BR',
+    isPartOf: { '@id': `${site.canonicalUrl}/#site` },
+    about: { '@id': `${site.canonicalUrl}/#app` },
+  },
+  { '@context': 'https://schema.org', ...breadcrumbJsonLd(breadcrumbs) },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    '@id': `${pageUrl}#faq`,
+    isPartOf: { '@id': `${site.canonicalUrl}/#site` },
+    mainEntity: page.faq.map((faq) => ({
+      '@type': 'Question',
+      name: faq.q,
+      acceptedAnswer: { '@type': 'Answer', text: faq.a },
+    })),
+  },
+];
+const wa = whatsappUrl(`Olá! Quero conhecer o módulo ${module.full} do SGS Segurança.`);
+---
+
+<BaseLayout title={`${module.full} | SGS Segurança`} description={page.metaDescription} canonicalPath={canonicalPath} jsonLd={jsonLd}>
+  <Header />
+  <main id="conteudo" tabindex="-1" class="module-page">
+    <div class="container module-shell">
+      <Breadcrumbs items={breadcrumbs} />
+      <article class="module-article" data-module-detail data-module-slug={module.slug}>
+        <header class="module-detail-hero" data-module-section="overview">
+          <div class="module-detail-hero-copy">
+            <span class="sec-label">{page.eyebrow}</span>
+            <div class="module-detail-title-row">
+              <span class="mod-icon-sq" aria-hidden="true"><Icon name={module.icon} size={24} /></span>
+              <span class={`module-status module-status--${module.statusTone}`} aria-label={`Status do módulo: ${module.status}`}>{module.status}</span>
+            </div>
+            <h1>{module.full}</h1>
+            {module.name !== module.full && <p class="module-detail-short">{module.name}</p>}
+            <p class="module-hero-summary">{module.desc}</p>
+          </div>
+        </header>
+
+        <div class="module-body" data-thin-body>
+          <section data-module-section="overview" aria-labelledby="module-overview-title">
+            <h2 id="module-overview-title">Visão geral</h2>
+            {page.intro.map((paragraph) => <p>{paragraph}</p>)}
+          </section>
+
+          <section data-module-section="audience" aria-labelledby="module-audience-title">
+            <h2 id="module-audience-title">Para quem é</h2>
+            <ul class="module-bullet-list">
+              {page.audience.map((item) => <li>{item}</li>)}
+            </ul>
+          </section>
+
+          <section data-module-section="deliverables" aria-labelledby="module-deliverables-title">
+            <h2 id="module-deliverables-title">O que entra no fluxo</h2>
+            <ul class="module-bullet-list">
+              {page.deliverables.map((item) => <li>{item}</li>)}
+            </ul>
+          </section>
+
+          <section data-module-section="workflow" aria-labelledby="module-workflow-title">
+            <h2 id="module-workflow-title">Como funciona no SGS</h2>
+            <ol class="module-workflow">
+              {page.workflow.map((step) => (
+                <li>
+                  <h3>{step.title}</h3>
+                  <p>{step.text}</p>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          <section data-module-section="faq" aria-labelledby="module-faq-title">
+            <h2 id="module-faq-title">Perguntas frequentes</h2>
+            <div class="module-faq-list">
+              {page.faq.map((faq) => (
+                <details data-faq-item>
+                  <summary>{faq.q}</summary>
+                  <p>{faq.a}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+        </div>
+
+        <section class="module-cta" data-module-section="cta" aria-labelledby="module-cta-title">
+          <h2 id="module-cta-title">Leve esse fluxo para sua operação</h2>
+          <p>{page.cta}</p>
+          <a class="btn btn--wa" href={wa} target="_blank" rel="noopener noreferrer">Falar sobre o módulo</a>
+        </section>
+      </article>
+    </div>
+  </main>
+  <Footer />
+</BaseLayout>

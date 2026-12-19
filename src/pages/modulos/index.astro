@@ -54,7 +54,9 @@ const wa = whatsappUrl('Olá! Quero conhecer os módulos do SGS Segurança.');
                     <span class="mod-icon-sq"><Icon name={module.icon} size={22} /></span>
                     <span class={`module-status module-status--${module.statusTone}`}>{module.status}</span>
                   </div>
-                  <h3>{module.full}</h3>
+                  {module.publishPage
+                    ? <h3><a class="module-detail-link" href={`/modulos/${module.slug}/`}>{module.full}</a></h3>
+                    : <h3>{module.full}</h3>}
                   {module.name !== module.full && <p class="module-detail-short">{module.name}</p>}
                   <p>{module.shortSummary}</p>
                 </article>

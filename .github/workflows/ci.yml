@@ -65,6 +65,8 @@ jobs:
         run: npm run test:indexing:index
       - name: Run static regression checks
         run: npm run test:static
+      - name: Demonstrate publication invariant negative gate
+        run: npm run test:publication-negative
       - name: Verify Home parity against main
         run: npm run test:parity
       - name: Upload diagnostics on failure

@@ -5,9 +5,9 @@ import { validateModulePages } from './module-quality.mjs';
 const failures = [];
 const expect = (condition, message) => { if (!condition) failures.push(message); };
 const read = (file) => readFile(file, 'utf8');
-const { allModules } = await import('../src/data/modules.ts');
+const { allModules, assertPublicationInvariant, publishedModules } = await import('../src/data/modules.ts');
 const { site } = await import('../src/data/site.ts');
-const publishedModules = allModules.filter((module) => module.publishPage);
+assertPublicationInvariant(allModules);
 const routes = [
   { path: '/', file: 'dist/index.html', expectedTypes: ['Organization', 'WebSite', 'SoftwareApplication', 'FAQPage'] },
   { path: '/modulos/', file: 'dist/modulos/index.html', expectedTypes: ['CollectionPage', 'BreadcrumbList'] },
@@ -97,6 +97,19 @@ expect(notFound.includes('noindex, nofollow'), '404 precisa de noindex.');
 const sitemap = await read('dist/sitemap.xml');
 const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
 expect(JSON.stringify(sitemapUrls) === JSON.stringify(routes.map((route) => `https://sgsseguranca.com.br${route.path}`)), 'Sitemap não corresponde exatamente às rotas públicas.');
+const detailRoutes = routes.filter((route) => route.module);
+const generatedDetailPages = (await Promise.all(detailRoutes.map(async (route) => {
+  try {
+    await read(route.file);
+    return true;
+  } catch {
+    return false;
+  }
+}))).filter(Boolean).length;
+const sitemapDetailUrls = sitemapUrls.filter((url) => publishedModules.some((module) => url === `https://sgsseguranca.com.br/modulos/${module.slug}/`));
+expect(detailRoutes.length === publishedModules.length, `Rotas de detalhe esperadas (${publishedModules.length}) não correspondem ao catálogo (${detailRoutes.length}).`);
+expect(generatedDetailPages === publishedModules.length, `Páginas de detalhe geradas em dist (${generatedDetailPages}) não correspondem aos módulos publicados (${publishedModules.length}).`);
+expect(sitemapDetailUrls.length === publishedModules.length, `Rotas de detalhe no sitemap (${sitemapDetailUrls.length}) não correspondem aos módulos publicados (${publishedModules.length}).`);
 expect(!sitemap.includes('/404'), 'Sitemap inclui 404.');
 const sitemapLastmods = [...sitemap.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((match) => match[1]);
 expect(sitemapLastmods.length === routes.length && sitemapLastmods.every((date) => date === site.contentUpdatedAt), `lastmod do sitemap não corresponde à data de conteúdo ${site.contentUpdatedAt}.`);

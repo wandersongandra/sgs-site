@@ -13,6 +13,7 @@
     "test": "npm run test:static",
     "test:static": "node scripts/qa-static.mjs",
     "test:antithin-negative": "node scripts/qa-antithin-negative.mjs",
+    "test:publication-negative": "node scripts/qa-publication-negative.mjs",
     "test:e2e": "node scripts/qa-site.mjs",
     "test:parity": "node scripts/qa-parity.mjs",
     "test:indexing:noindex": "node scripts/qa-indexing.mjs noindex",

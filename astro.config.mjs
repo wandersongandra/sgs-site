@@ -5,11 +5,11 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { site } from './src/data/site.ts';
-import { allModules } from './src/data/modules.ts';
+import { allModules, assertPublicationInvariant, publishedModules } from './src/data/modules.ts';
 import { validateModulePages } from './scripts/module-quality.mjs';
 
 const SITE = site.url;
-const publishedModules = allModules.filter((module) => module.publishPage);
+assertPublicationInvariant(allModules);
 const PUBLIC_ROUTES = [
   '/',
   '/modulos/',

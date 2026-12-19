@@ -72,13 +72,16 @@ const item = (
   status: ModuleStatus,
   statusTone: ModuleStatusTone,
   publishPage = false,
-): ModuleItem => ({
-  name, full, desc, shortSummary: desc, icon, status, statusTone,
-  slug: name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
-  category,
-  publishPage,
-  ...(publishPage ? { page: modulePages[name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')] } : {}),
-});
+): ModuleItem => {
+  const slug = name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  return {
+    name, full, desc, shortSummary: desc, icon, status, statusTone,
+    slug: slug,
+    category,
+    publishPage,
+    ...(publishPage ? { page: modulePages[slug] } : {}),
+  };
+};
 
 export const moduleGroups = [
   {
@@ -167,3 +170,18 @@ export const moduleGroups = [
 
 export const allModules = moduleGroups.flatMap((group) => group.items);
 export const moduleCount = allModules.length;
+
+export function assertPublicationInvariant(
+  modules: readonly Pick<ModuleItem, 'slug' | 'publishPage' | 'page'>[],
+): void {
+  const offenders = modules
+    .filter((module) => module.publishPage && (!module.page || Object.keys(module.page).length === 0))
+    .map((module) => module.slug);
+
+  if (offenders.length) {
+    throw new Error(`Publication invariant failed: publishPage=true sem conteúdo de detalhe para: ${offenders.join(', ')}`);
+  }
+}
+
+export const publishedModules = allModules.filter((module) => module.publishPage);
+assertPublicationInvariant(allModules);

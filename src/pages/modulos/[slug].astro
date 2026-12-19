@@ -1,14 +1,17 @@
 ---
 import ModuleLayout from '../../layouts/ModuleLayout.astro';
-import { allModules } from '../../data/modules';
+import { publishedModules } from '../../data/modules';
 
 export function getStaticPaths() {
-  return allModules
-    .filter((module) => module.publishPage && module.page)
-    .map((module) => ({
-      params: { slug: module.slug },
-      props: { module, page: module.page! },
-    }));
+  return publishedModules
+    .filter((module) => module.publishPage)
+    .map((module) => {
+      if (!module.page) throw new Error(`Publication invariant failed while generating /modulos/${module.slug}/.`);
+      return {
+        params: { slug: module.slug },
+        props: { module, page: module.page },
+      };
+    });
 }
 
 const { module, page } = Astro.props;

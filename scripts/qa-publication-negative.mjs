@@ -5,10 +5,12 @@ let rejected = false;
 try {
   assertPublicationInvariant([
     { slug: 'negative-publication-fixture', publishPage: true },
+    { slug: 'empty-publication-fixture', publishPage: true, page: {} },
   ]);
 } catch (error) {
   rejected = error instanceof Error
     && error.message.includes('negative-publication-fixture')
+    && error.message.includes('empty-publication-fixture')
     && error.message.includes('Publication invariant failed');
   if (rejected) console.log(error.message);
 }

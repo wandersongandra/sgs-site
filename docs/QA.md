@@ -55,6 +55,6 @@ npm run verify:deploy -- \
   --strict
 ```
 
-Para gerar um artefato de CI, acrescente `--json`. O workflow manual `.github/workflows/verify-deploy.yml` executa a mesma verificação com `--json --strict`, publica o relatório como artifact e não é acionado por `pull_request`.
+Para gerar um JSON puro localmente, use `npm --silent run verify:deploy -- ... --json` (ou `node scripts/verify-deploy.mjs ... --json`). O workflow manual `.github/workflows/verify-deploy.yml` executa a mesma verificação diretamente com `--json --strict`, publica o relatório como artifact e não é acionado por `pull_request`.
 
 Exit codes: `0` sem FAIL, `1` com FAIL (ou WARN promovido por `--strict`) e `2` para erro de uso/configuração. O script não altera o site, não desativa TLS e não repete respostas 4xx esperadas.

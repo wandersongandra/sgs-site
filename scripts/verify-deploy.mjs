@@ -1,5 +1,6 @@
-import { site } from '../src/data/site.ts';
+import { edgePolicy, site } from '../src/data/site.ts';
 import { allModules, publishedModules } from '../src/data/modules.ts';
+import { applyResultPolicies, classifyProbeError, describeProbeError } from './verify-deploy-core.mjs';
 
 const DEFAULT_TIMEOUT = 10_000;
 const DEFAULT_RETRIES = 2;
@@ -15,7 +16,7 @@ const UNPUBLISHED_ROUTES = allModules
   .map((module) => `/modulos/${module.slug}/`);
 const DETAIL_ROUTE = `/modulos/${publishedModules[0]?.slug ?? ''}/`;
 const EXPECTED_HEADERS = {
-  'strict-transport-security': 'max-age=31536000; includeSubDomains',
+  'strict-transport-security': edgePolicy.hsts.value,
   'x-frame-options': 'DENY',
   'x-content-type-options': 'nosniff',
   'referrer-policy': 'strict-origin-when-cross-origin',
@@ -28,7 +29,7 @@ const HELP = `Uso:
   node scripts/verify-deploy.mjs --base https://sgsseguranca.com.br --mode production
     [--pages-dev https://<projeto>.pages.dev]
     [--preview https://<branch-ou-hash>.<projeto>.pages.dev]
-    [--timeout 10000] [--retries 2] [--json] [--strict]
+    [--timeout 10000] [--retries 2] [--json] [--strict] [--require-complete]
 
 Opções:
   --base URL       Alvo principal a verificar (obrigatório; HTTPS).
@@ -39,22 +40,24 @@ Opções:
   --retries N      Tentativas extras somente para rede/5xx; padrão 2.
   --json           Emite somente o relatório JSON.
   --strict         Promove WARN a FAIL.
+  --require-complete Falha se alguma checagem ficar INCONCLUSIVO.
   --help           Mostra esta ajuda.
 
 Códigos de saída:
-  0  Nenhuma checagem FAIL.
-  1  Uma ou mais checagens FAIL (WARN também falha com --strict).
+  0  Nenhuma checagem FAIL (INCONCLUSIVO é permitido sem --require-complete).
+  1  Uma ou mais checagens FAIL, ou INCONCLUSIVO com --require-complete.
   2  Erro de uso/configuração.`;
 
 class UsageError extends Error {}
 
 function parseArgs(argv) {
-  const options = { timeout: DEFAULT_TIMEOUT, retries: DEFAULT_RETRIES, json: false, strict: false };
+  const options = { timeout: DEFAULT_TIMEOUT, retries: DEFAULT_RETRIES, json: false, strict: false, requireComplete: false };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === '--help') return { help: true };
     if (arg === '--json') { options.json = true; continue; }
     if (arg === '--strict') { options.strict = true; continue; }
+    if (arg === '--require-complete') { options.requireComplete = true; continue; }
     if (!['--base', '--mode', '--pages-dev', '--preview', '--timeout', '--retries'].includes(arg)) {
       throw new UsageError(`Opção desconhecida: ${arg}`);
     }
@@ -89,7 +92,7 @@ const routeUrl = (origin, route) => new URL(route, `${origin}/`).href;
 const responseLocation = (entry) => entry?.response?.headers.get('location') ?? null;
 const responseMeasured = (entry) => {
   if (!entry) return 'não medido';
-  if (!entry.response) return `erro de rede: ${entry.error?.message ?? 'desconhecido'}`;
+  if (!entry.response) return describeProbeError(entry.error, entry.probeClass);
   const location = responseLocation(entry);
   return `${entry.response.status}${location ? ` Location: ${location}` : ''}`;
 };
@@ -115,13 +118,14 @@ async function request(url, { timeout, retries }) {
       await sleep(REQUEST_DELAY);
       return { response, body, attempts: attempt + 1 };
     } catch (error) {
-      if (attempt < retries) {
+      const probeClass = classifyProbeError(error);
+      if (probeClass === 'INCONCLUSIVO' && attempt < retries) {
         await sleep(250 * (2 ** attempt));
         attempt += 1;
         continue;
       }
       await sleep(REQUEST_DELAY);
-      return { response: null, body: '', error, attempts: attempt + 1 };
+      return { response: null, body: '', error, probeClass, attempts: attempt + 1 };
     }
   }
 }
@@ -172,11 +176,14 @@ function targetSpecs(options) {
   return targets;
 }
 
-function addResult(results, target, check, expected, measured, status) {
-  results.push({ target, check, expected, measured, status });
+function addResult(results, target, check, expected, measured, status, entry = null) {
+  const finalStatus = entry && !entry.response
+    ? (entry.probeClass ?? classifyProbeError(entry.error))
+    : status;
+  results.push({ target, check, expected, measured, status: finalStatus });
 }
 
-async function verifyTarget(target, options, results, cache) {
+async function verifyTarget(target, options, results, cache, notices) {
   const get = async (url) => {
     if (!cache.has(url)) cache.set(url, request(url, options));
     return cache.get(url);
@@ -191,7 +198,7 @@ async function verifyTarget(target, options, results, cache) {
   for (const route of PUBLIC_ROUTES) {
     const entry = await pageFor(route);
     const direct = entry.response?.status === 200 && !responseLocation(entry);
-    addResult(results, targetLabel, `status direto ${route}`, '200 sem redirect', responseMeasured(entry), direct ? 'PASS' : 'FAIL');
+    addResult(results, targetLabel, `status direto ${route}`, '200 sem redirect', responseMeasured(entry), direct ? 'PASS' : 'FAIL', entry);
   }
 
   for (const route of PUBLIC_ROUTES.filter((value) => value !== '/')) {
@@ -202,7 +209,7 @@ async function verifyTarget(target, options, results, cache) {
     if (location) {
       try { measured += ` -> ${new URL(location, routeUrl(target.origin, slashless)).href}`; } catch { /* keep measured status */ }
     }
-    addResult(results, targetLabel, `variante sem slash ${slashless}`, `308 para ${route}`, measured, 'INFO');
+    addResult(results, targetLabel, `variante sem slash ${slashless}`, `308 para ${route}`, measured, 'INFO', entry);
   }
 
   let first404 = null;
@@ -210,7 +217,7 @@ async function verifyTarget(target, options, results, cache) {
     const entry = await pageFor(route);
     if (!first404) first404 = entry;
     const valid = entry.response?.status === 404 && custom404Marker(entry.body);
-    addResult(results, targetLabel, `módulo não publicado ${route}`, '404 com página customizada', responseMeasured(entry), valid ? 'PASS' : 'FAIL');
+    addResult(results, targetLabel, `módulo não publicado ${route}`, '404 com página customizada', responseMeasured(entry), valid ? 'PASS' : 'FAIL', entry);
   }
 
   const root = await pageFor('/');
@@ -219,48 +226,48 @@ async function verifyTarget(target, options, results, cache) {
     const csp = entry.response?.headers.get('content-security-policy') ?? null;
     const requiredDirectives = ["default-src 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'none'", "frame-ancestors 'none'"];
     const cspOk = Boolean(csp) && !csp.includes(',') && requiredDirectives.every((directive) => csp.includes(directive));
-    addResult(results, targetLabel, `CSP ${route}`, 'uma política contendo as cinco diretivas obrigatórias', csp ?? 'ausente', cspOk ? 'PASS' : 'FAIL');
+    addResult(results, targetLabel, `CSP ${route}`, 'uma política contendo as cinco diretivas obrigatórias', csp ?? 'ausente', cspOk ? 'PASS' : 'FAIL', entry);
     for (const [header, expected] of Object.entries(EXPECTED_HEADERS)) {
       const measured = entry.response?.headers.get(header) ?? null;
       const ok = normalizeHeader(measured) === normalizeHeader(expected);
-      addResult(results, targetLabel, `${header} ${route}`, expected, measured ?? 'ausente', ok ? 'PASS' : 'FAIL');
+      addResult(results, targetLabel, `${header} ${route}`, expected, measured ?? 'ausente', ok ? 'PASS' : 'FAIL', entry);
     }
     const expectedXRobots = target.kind === 'production' ? null : 'noindex, nofollow';
     const measuredXRobots = entry.response?.headers.get('x-robots-tag') ?? null;
     const xRobotsOk = expectedXRobots === null ? measuredXRobots === null : normalizeHeader(measuredXRobots) === expectedXRobots;
-    addResult(results, targetLabel, `X-Robots-Tag ${route}`, expectedXRobots ?? 'ausente', measuredXRobots ?? 'ausente', xRobotsOk ? 'PASS' : 'FAIL');
+    addResult(results, targetLabel, `X-Robots-Tag ${route}`, expectedXRobots ?? 'ausente', measuredXRobots ?? 'ausente', xRobotsOk ? 'PASS' : 'FAIL', entry);
     const cache = entry.response?.headers.get('cache-control') ?? null;
     const cacheOk = cache === null || (/(^|[,; ])max-age=0(?:[,; ]|$)/i.test(cache) && /(^|[,; ])must-revalidate(?:[,; ]|$)/i.test(cache));
-    addResult(results, targetLabel, `cache HTML ${route}`, 'max-age=0 + must-revalidate ou ausência de regra própria', cache ?? 'ausente (default Pages)', cacheOk ? 'PASS' : 'FAIL');
+    addResult(results, targetLabel, `cache HTML ${route}`, 'max-age=0 + must-revalidate ou ausência de regra própria', cache ?? 'ausente (default Pages)', cacheOk ? 'PASS' : 'FAIL', entry);
   }
 
   const expectedRobotsMeta = target.indexable ? 'index, follow' : 'noindex, nofollow';
   for (const [route, entry] of [['/', root], [DETAIL_ROUTE, detail]]) {
     const measured = extractMeta(entry.body, 'robots') ?? 'ausente';
-    addResult(results, targetLabel, `meta robots ${route}`, expectedRobotsMeta, measured, measured === expectedRobotsMeta ? 'PASS' : 'FAIL');
+    addResult(results, targetLabel, `meta robots ${route}`, expectedRobotsMeta, measured, measured === expectedRobotsMeta ? 'PASS' : 'FAIL', entry);
     const canonical = extractCanonical(entry.body);
     const expected = expectedCanonical(route, target);
-    addResult(results, targetLabel, `canonical ${route}`, expected ?? 'ausente', canonical ?? 'ausente', canonical === expected ? 'PASS' : 'FAIL');
+    addResult(results, targetLabel, `canonical ${route}`, expected ?? 'ausente', canonical ?? 'ausente', canonical === expected ? 'PASS' : 'FAIL', entry);
     const scripts = extractJsonLd(entry.body);
     let parseable = scripts.length > 0;
     for (const script of scripts) {
       try { JSON.parse(script); } catch { parseable = false; }
     }
     const jsonLdOk = target.indexable ? parseable : scripts.length === 0;
-    addResult(results, targetLabel, `JSON-LD ${route}`, target.indexable ? 'presente e parseável' : 'ausente', `${scripts.length} bloco(s)${parseable ? '' : ' inválido(s)'}`, jsonLdOk ? 'PASS' : 'FAIL');
+    addResult(results, targetLabel, `JSON-LD ${route}`, target.indexable ? 'presente e parseável' : 'ausente', `${scripts.length} bloco(s)${parseable ? '' : ' inválido(s)'}`, jsonLdOk ? 'PASS' : 'FAIL', entry);
   }
 
   if (first404) {
     const measuredRobots = extractMeta(first404.body, 'robots') ?? 'ausente';
-    addResult(results, targetLabel, 'meta robots 404', 'noindex, nofollow', measuredRobots, measuredRobots === 'noindex, nofollow' ? 'PASS' : 'FAIL');
+    addResult(results, targetLabel, 'meta robots 404', 'noindex, nofollow', measuredRobots, measuredRobots === 'noindex, nofollow' ? 'PASS' : 'FAIL', first404);
     const canonical404 = extractCanonical(first404.body);
-    addResult(results, targetLabel, 'canonical 404', 'ausente', canonical404 ?? 'ausente', canonical404 === null ? 'PASS' : 'FAIL');
+    addResult(results, targetLabel, 'canonical 404', 'ausente', canonical404 ?? 'ausente', canonical404 === null ? 'PASS' : 'FAIL', first404);
     const json404 = extractJsonLd(first404.body);
-    addResult(results, targetLabel, 'JSON-LD 404', 'ausente', `${json404.length} bloco(s)`, json404.length === 0 ? 'PASS' : 'FAIL');
+    addResult(results, targetLabel, 'JSON-LD 404', 'ausente', `${json404.length} bloco(s)`, json404.length === 0 ? 'PASS' : 'FAIL', first404);
     const expected404XRobots = target.kind === 'production' ? null : 'noindex, nofollow';
     const measured404XRobots = first404.response?.headers.get('x-robots-tag') ?? null;
     const x404Ok = expected404XRobots === null ? measured404XRobots === null : normalizeHeader(measured404XRobots) === expected404XRobots;
-    addResult(results, targetLabel, 'X-Robots-Tag 404', expected404XRobots ?? 'ausente', measured404XRobots ?? 'ausente', x404Ok ? 'PASS' : 'FAIL');
+    addResult(results, targetLabel, 'X-Robots-Tag 404', expected404XRobots ?? 'ausente', measured404XRobots ?? 'ausente', x404Ok ? 'PASS' : 'FAIL', first404);
   }
 
   const robots = await get(routeUrl(target.origin, '/robots.txt'));
@@ -269,7 +276,7 @@ async function verifyTarget(target, options, results, cache) {
     && (target.indexable
       ? robotsBody.includes('User-agent: *') && robotsBody.includes('Allow: /') && robotsBody.includes(`Sitemap: ${site.url}/sitemap.xml`) && !robotsBody.includes('Disallow: /')
       : robotsBody.includes('User-agent: *') && robotsBody.includes('Disallow: /'));
-  addResult(results, targetLabel, 'robots.txt', target.indexable ? 'Allow: / + Sitemap canônico' : 'Disallow: /', `${responseMeasured(robots)} ${robotsBody.trim() || '(vazio)'}`, robotsOk ? 'PASS' : 'FAIL');
+  addResult(results, targetLabel, 'robots.txt', target.indexable ? 'Allow: / + Sitemap canônico' : 'Disallow: /', `${responseMeasured(robots)} ${robotsBody.trim() || '(vazio)'}`, robotsOk ? 'PASS' : 'FAIL', robots);
 
   const sitemap = await get(routeUrl(target.origin, '/sitemap.xml'));
   const sitemapUrls = [...sitemap.body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
@@ -280,7 +287,15 @@ async function verifyTarget(target, options, results, cache) {
     && sitemapDates.length === expectedSitemap.length
     && sitemapDates.every((date) => date === site.contentUpdatedAt)
     && !sitemapUrls.some((url) => url.includes('/404') || UNPUBLISHED_ROUTES.some((route) => url === `${site.url}${route}`));
-  addResult(results, targetLabel, 'sitemap.xml', `exatamente ${expectedSitemap.length} URLs públicas; lastmod ${site.contentUpdatedAt}; sem 404/não publicados`, `${responseMeasured(sitemap)} ${sitemapUrls.length} URL(s); lastmod ${[...new Set(sitemapDates)].join(', ') || 'ausente'}`, sitemapOk ? 'PASS' : 'FAIL');
+  addResult(results, targetLabel, 'sitemap.xml', `exatamente ${expectedSitemap.length} URLs públicas; lastmod ${site.contentUpdatedAt}; sem 404/não publicados`, `${responseMeasured(sitemap)} ${sitemapUrls.length} URL(s); lastmod ${[...new Set(sitemapDates)].join(', ') || 'ausente'}`, sitemapOk ? 'PASS' : 'FAIL', sitemap);
+  const missingCatalogRoutes = expectedSitemap.filter((url) => !sitemapUrls.includes(url));
+  if (sitemap.response?.status === 200 && missingCatalogRoutes.length > 0) {
+    notices.push({
+      target: targetLabel,
+      type: 'STALE_DEPLOY',
+      message: `Deploy target appears older than current catalog; run preview or await deploy. Rotas ausentes: ${missingCatalogRoutes.length}.`,
+    });
+  }
 
   const astroHref = extractAsset(root.body, /^\/_astro\//);
   if (!astroHref) {
@@ -289,7 +304,7 @@ async function verifyTarget(target, options, results, cache) {
     const asset = await get(new URL(astroHref, target.origin).href);
     const cache = asset.response?.headers.get('cache-control') ?? '';
     const ok = asset.response?.status === 200 && /max-age=31536000/i.test(cache) && /immutable/i.test(cache);
-    addResult(results, targetLabel, 'cache asset /_astro', `GET ${astroHref}: max-age=31536000 + immutable`, `${responseMeasured(asset)} ${cache || 'Cache-Control ausente'}`, ok ? 'PASS' : 'FAIL');
+    addResult(results, targetLabel, 'cache asset /_astro', `GET ${astroHref}: max-age=31536000 + immutable`, `${responseMeasured(asset)} ${cache || 'Cache-Control ausente'}`, ok ? 'PASS' : 'FAIL', asset);
   }
   const publicAssetHref = extractAsset(root.body, /^\/(?!_astro\/)[^?]+\.(?:png|svg)(?:\?.*)?$/i);
   if (!publicAssetHref) {
@@ -298,7 +313,7 @@ async function verifyTarget(target, options, results, cache) {
     const asset = await get(new URL(publicAssetHref, target.origin).href);
     const cache = asset.response?.headers.get('cache-control') ?? '';
     const ok = asset.response?.status === 200 && /max-age=86400/i.test(cache) && !/immutable/i.test(cache);
-    addResult(results, targetLabel, 'cache asset public', `GET ${publicAssetHref}: max-age=86400 sem immutable`, `${responseMeasured(asset)} ${cache || 'Cache-Control ausente'}`, ok ? 'PASS' : 'FAIL');
+    addResult(results, targetLabel, 'cache asset public', `GET ${publicAssetHref}: max-age=86400 sem immutable`, `${responseMeasured(asset)} ${cache || 'Cache-Control ausente'}`, ok ? 'PASS' : 'FAIL', asset);
   }
 
   const hub = await pageFor('/modulos/');
@@ -309,11 +324,11 @@ async function verifyTarget(target, options, results, cache) {
   const unknownLinks = uniqueLinks.filter((link) => !expectedLinks.has(link));
   const missingLinks = [...expectedLinks].filter((link) => !uniqueLinks.includes(link));
   const hubShapeOk = hub.response?.status === 200 && unknownLinks.length === 0 && missingLinks.length === 0;
-  addResult(results, targetLabel, 'links de detalhe no hub', `${expectedLinks.size} links publicados, nenhum não publicado`, `${uniqueLinks.length} link(s); desconhecidos=${unknownLinks.length}; ausentes=${missingLinks.length}`, hubShapeOk ? 'PASS' : 'FAIL');
+  addResult(results, targetLabel, 'links de detalhe no hub', `${expectedLinks.size} links publicados, nenhum não publicado`, `${uniqueLinks.length} link(s); desconhecidos=${unknownLinks.length}; ausentes=${missingLinks.length}`, hubShapeOk ? 'PASS' : 'FAIL', hub);
   for (const link of uniqueLinks) {
     const entry = await get(routeUrl(target.origin, link));
     const ok = expectedLinks.has(link) && entry.response?.status === 200 && !responseLocation(entry);
-    addResult(results, targetLabel, `hub link ${link}`, '200 direto', responseMeasured(entry), ok ? 'PASS' : 'FAIL');
+    addResult(results, targetLabel, `hub link ${link}`, '200 direto', responseMeasured(entry), ok ? 'PASS' : 'FAIL', entry);
   }
 }
 
@@ -333,7 +348,7 @@ async function verifyZoneRedirects(options, results, cache) {
     let resolved = null;
     try { if (location) resolved = new URL(location, source).href; } catch { /* measured below */ }
     const ok = Boolean(entry.response && entry.response.status >= 300 && entry.response.status < 400 && resolved === expected);
-    addResult(results, 'zona', label, `3xx para ${expected}`, responseMeasured(entry), ok ? 'PASS' : 'WARN');
+    addResult(results, 'zona', label, `3xx para ${expected}`, responseMeasured(entry), ok ? 'PASS' : 'WARN', entry);
   }
 }
 
@@ -343,13 +358,14 @@ function printReport(report) {
     return;
   }
   console.log(`SGS deploy verification — mode=${report.options.mode} — base=${report.options.base}`);
+  for (const notice of report.notices) console.log(`AVISO DE PREFLIGHT [${notice.target}]: ${notice.message}`);
   console.log('target | checagem | esperado | medido | status');
   for (const result of report.results) {
     const fields = [result.target, result.check, result.expected, result.measured, result.status]
       .map((field) => String(field).replaceAll('|', '\\|').replaceAll('\n', ' '));
     console.log(fields.join(' | '));
   }
-  console.log(`Resumo: ${report.summary.pass} PASS, ${report.summary.fail} FAIL, ${report.summary.warn} WARN, ${report.summary.info} INFO, ${report.summary.notExecuted} NÃO EXECUTADO.`);
+  console.log(`Resumo: ${report.summary.pass} PASS, ${report.summary.fail} FAIL, ${report.summary.warn} WARN, ${report.summary.info} INFO, ${report.summary.inconclusive} INCONCLUSIVO, ${report.summary.notExecuted} NÃO EXECUTADO.`);
 }
 
 async function main() {
@@ -367,26 +383,21 @@ async function main() {
   }
 
   const results = [];
+  const notices = [];
   const cache = new Map();
-  for (const target of targetSpecs(options)) await verifyTarget(target, options, results, cache);
+  for (const target of targetSpecs(options)) await verifyTarget(target, options, results, cache, notices);
   await verifyZoneRedirects(options, results, cache);
   if (!options.pages_dev) addResult(results, 'pages.dev apex', 'X-Robots-Tag em / e detalhe', 'noindex, nofollow', 'NÃO EXECUTADO — --pages-dev ausente', 'NÃO EXECUTADO');
   if (!options.preview) addResult(results, 'pages.dev preview', 'X-Robots-Tag em / e detalhe', 'noindex, nofollow', 'NÃO EXECUTADO — --preview ausente', 'NÃO EXECUTADO');
 
-  for (const result of results) if (options.strict && result.status === 'WARN') result.status = 'FAIL';
-  const summary = {
-    pass: results.filter((result) => result.status === 'PASS').length,
-    fail: results.filter((result) => result.status === 'FAIL').length,
-    warn: results.filter((result) => result.status === 'WARN').length,
-    info: results.filter((result) => result.status === 'INFO').length,
-    notExecuted: results.filter((result) => result.status === 'NÃO EXECUTADO').length,
-  };
+  const evaluated = applyResultPolicies(results, { strict: options.strict, requireComplete: options.requireComplete });
   const report = {
     generatedAt: new Date().toISOString(),
     options,
     catalog: { total: allModules.length, published: publishedModules.length, unpublished: UNPUBLISHED_ROUTES.length },
-    results,
-    summary: { ...summary, exitCode: summary.fail ? 1 : 0 },
+    notices,
+    results: evaluated.results,
+    summary: evaluated.summary,
   };
   printReport(report);
   process.exitCode = report.summary.exitCode;

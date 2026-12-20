@@ -29,6 +29,11 @@ on:
         required: true
         type: boolean
         default: true
+      require_complete:
+        description: Falhar também quando houver checagem INCONCLUSIVO
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -56,9 +61,11 @@ jobs:
           PAGES_DEV: ${{ inputs.pages_dev }}
           PREVIEW: ${{ inputs.preview }}
           STRICT: ${{ inputs.strict }}
+          REQUIRE_COMPLETE: ${{ inputs.require_complete }}
         run: |
           args=(--base "$BASE" --mode "$MODE" --timeout 10000 --retries 2 --json)
           if [[ "$STRICT" == "true" ]]; then args+=(--strict); fi
+          if [[ "$REQUIRE_COMPLETE" == "true" ]]; then args+=(--require-complete); fi
           if [[ -n "$PAGES_DEV" ]]; then args+=(--pages-dev "$PAGES_DEV"); fi
           if [[ -n "$PREVIEW" ]]; then args+=(--preview "$PREVIEW"); fi
           set +e

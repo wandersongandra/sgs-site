@@ -67,6 +67,8 @@ jobs:
         run: npm run test:static
       - name: Demonstrate publication invariant negative gate
         run: npm run test:publication-negative
+      - name: Verify deploy probe classification negative gate
+        run: npm run qa:verifier-classify
       - name: Verify Home parity against main
         run: npm run test:parity
       - name: Upload diagnostics on failure

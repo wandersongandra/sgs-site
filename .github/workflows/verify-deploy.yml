@@ -1,0 +1,82 @@
+name: Verify deploy edge
+
+on:
+  workflow_dispatch:
+    inputs:
+      base:
+        description: URL principal a verificar
+        required: true
+        type: string
+        default: https://sgsseguranca.com.br
+      mode:
+        description: Build servido pelo alvo principal
+        required: true
+        type: choice
+        options:
+          - production
+          - preview
+        default: production
+      pages_dev:
+        description: Apex pages.dev do projeto (opcional)
+        required: false
+        type: string
+      preview:
+        description: URL pages.dev do preview (opcional)
+        required: false
+        type: string
+      strict:
+        description: Promover WARN a FAIL
+        required: true
+        type: boolean
+        default: true
+      require_complete:
+        description: Falhar também quando houver checagem INCONCLUSIVO
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify edge deployment
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Use project Node.js version
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run read-only deploy verifier
+        id: verify
+        env:
+          BASE: ${{ inputs.base }}
+          MODE: ${{ inputs.mode }}
+          PAGES_DEV: ${{ inputs.pages_dev }}
+          PREVIEW: ${{ inputs.preview }}
+          STRICT: ${{ inputs.strict }}
+          REQUIRE_COMPLETE: ${{ inputs.require_complete }}
+        run: |
+          args=(--base "$BASE" --mode "$MODE" --timeout 10000 --retries 2 --json)
+          if [[ "$STRICT" == "true" ]]; then args+=(--strict); fi
+          if [[ "$REQUIRE_COMPLETE" == "true" ]]; then args+=(--require-complete); fi
+          if [[ -n "$PAGES_DEV" ]]; then args+=(--pages-dev "$PAGES_DEV"); fi
+          if [[ -n "$PREVIEW" ]]; then args+=(--preview "$PREVIEW"); fi
+          set +e
+          node scripts/verify-deploy.mjs "${args[@]}" > verify-deploy.json
+          status=$?
+          if [[ -f verify-deploy.json ]]; then cat verify-deploy.json >> "$GITHUB_STEP_SUMMARY"; fi
+          exit "$status"
+      - name: Upload verification report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sgs-deploy-verification
+          path: verify-deploy.json
+          if-no-files-found: error

@@ -4,10 +4,19 @@ import { readFile, writeFile, readdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { site } from './src/data/site.ts';
+import { edgePolicy, site } from './src/data/site.ts';
+import { allModules, assertPublicationInvariant, publishedModules } from './src/data/modules.ts';
+import { validateModulePages } from './scripts/module-quality.mjs';
 
 const SITE = site.url;
-const PUBLIC_ROUTES = ['/', '/modulos/', '/privacidade/', '/termos/'];
+assertPublicationInvariant(allModules);
+const PUBLIC_ROUTES = [
+  '/',
+  '/modulos/',
+  ...publishedModules.map((module) => `/modulos/${module.slug}/`),
+  '/privacidade/',
+  '/termos/',
+];
 /**
  * A indexação é opt-in e falha fechada em previews do Cloudflare Pages.
  * Assim, uma variável de produção herdada por um deploy de branch não libera
@@ -39,6 +48,15 @@ function prodFiles() {
       /** @param {{ dir: URL }} params */
       'astro:build:done': async ({ dir }) => {
         const out = fileURLToPath(dir);
+        if (publishedModules.length !== 7 || publishedModules.some((module) => !module.page)) {
+          throw new Error('Onda 2 exige exatamente sete módulos publicados, todos com conteúdo de detalhe.');
+        }
+        const detailPages = await Promise.all(publishedModules.map(async (module) => ({
+          slug: module.slug,
+          html: await readFile(path.join(out, 'modulos', module.slug, 'index.html'), 'utf8'),
+          summary: module.shortSummary,
+        })));
+        validateModulePages({ pages: detailPages });
         const hashes = new Set();
         for (const page of await htmlFiles(out)) {
           const html = await readFile(page, 'utf8');
@@ -62,7 +80,7 @@ function prodFiles() {
         const sitemapUrls = PUBLIC_ROUTES.map((route) => `  <url><loc>${SITE}${route}</loc><lastmod>${site.contentUpdatedAt}</lastmod></url>`).join('\n');
         const headers = `/*
   Content-Security-Policy: ${csp}
-  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Strict-Transport-Security: ${edgePolicy.hsts.value}
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin

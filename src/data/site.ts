@@ -20,6 +20,20 @@ export const site = {
   contentUpdatedLabel: '18 de dezembro de 2026',
 } as const;
 
+/**
+ * Origin fallback for edge security headers. Onda 2.3 measured the effective
+ * zone policy at the apex, www, 404 and app hosts: max-age=31536000 with
+ * includeSubDomains, without preload. The zone policy takes precedence over
+ * this fallback; keep preload disabled until the complete subdomain inventory
+ * is verified.
+ */
+export const edgePolicy = {
+  hsts: {
+    value: 'max-age=31536000; includeSubDomains',
+    preload: false,
+  },
+} as const;
+
 export const homeNavigation = [
   { id: 'produto', label: 'Produto' },
   { id: 'perfis', label: 'Para quem é' },

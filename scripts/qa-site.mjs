@@ -2,10 +2,17 @@ import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+const { allModules } = await import('../src/data/modules.ts');
 
 const BASE = process.env.QA_BASE || 'http://127.0.0.1:4331/';
 const OUT = path.resolve(process.env.QA_OUT || 'qa/site');
-const publicRoutes = ['/', '/modulos/', '/privacidade/', '/termos/'];
+const publicRoutes = [
+  '/',
+  '/modulos/',
+  ...allModules.filter((module) => module.publishPage).map((module) => `/modulos/${module.slug}/`),
+  '/privacidade/',
+  '/termos/',
+];
 const browserRoutes = [...publicRoutes, '/nao-existe'];
 const report = { routes: {}, crossPage: {}, nojs: {}, reducedMotion: {}, notFound: {}, errors: [] };
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

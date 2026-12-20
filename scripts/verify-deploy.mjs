@@ -282,8 +282,10 @@ async function verifyTarget(target, options, results, cache, notices) {
   const sitemapUrls = [...sitemap.body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
   const sitemapDates = [...sitemap.body.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((match) => match[1]);
   const expectedSitemap = PUBLIC_ROUTES.map((route) => `${site.url}${route}`);
+  const sitemapUrlsSorted = [...sitemapUrls].sort();
+  const expectedSitemapSorted = [...expectedSitemap].sort();
   const sitemapOk = sitemap.response?.status === 200
-    && JSON.stringify(sitemapUrls) === JSON.stringify(expectedSitemap)
+    && JSON.stringify(sitemapUrlsSorted) === JSON.stringify(expectedSitemapSorted)
     && sitemapDates.length === expectedSitemap.length
     && sitemapDates.every((date) => date === site.contentUpdatedAt)
     && !sitemapUrls.some((url) => url.includes('/404') || UNPUBLISHED_ROUTES.some((route) => url === `${site.url}${route}`));

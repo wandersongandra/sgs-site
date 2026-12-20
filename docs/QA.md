@@ -40,7 +40,7 @@ npm run verify:deploy -- \
   --strict
 ```
 
-O preview deve responder `noindex, nofollow`, `Disallow: /`, sem canonical e sem JSON-LD. Se o nome do projeto ou a URL não forem conhecidos, a checagem pages.dev fica explicitamente `NÃO EXECUTADO` e requer confirmação humana.
+O preview deve responder `noindex, nofollow`, `Disallow: /`, sem canonical e sem JSON-LD. O apex do projeto documentado é `sgs-site-preview.pages.dev`; o alias da branch precisa ser descoberto após cada push e não deve ser presumido.
 
 ### Depois do merge — produção
 
@@ -59,7 +59,35 @@ Para gerar um JSON puro localmente, use `npm --silent run verify:deploy -- ... -
 
 Exit codes: `0` sem FAIL (`INCONCLUSIVO` permitido por padrão), `1` com FAIL (ou WARN promovido por `--strict`) e `2` para erro de uso/configuração. Com `--require-complete`, qualquer `INCONCLUSIVO` também retorna `1`. O script não altera o site, não desativa TLS e não repete respostas 4xx esperadas.
 
-## Onda 2.2 — reconciliação do edge e classificação de probes
+## Onda 2.3 — coerência de indexação, sitemap e edge
+
+O layout agora usa uma única decisão efetiva (`isIndexable`) para `meta robots`, canonical e JSON-LD. Em um build de preview, todas as rotas públicas ficam com `noindex, nofollow`, sem canonical e sem JSON-LD; em um build indexável, cada rota mantém canonical absoluto, JSON-LD parseável e `index, follow`. A 404 continua sem canonical e sem JSON-LD em qualquer modo.
+
+O `qa-static` deixou de depender de uma string-fonte para validar a supressão do canonical: ele lê o HTML gerado e verifica os sinais em conjunto. `qa-indexing` cobre os mesmos sinais em todas as onze rotas e faz `JSON.parse` de cada bloco JSON-LD no modo indexável. O sitemap continua usando somente URLs canônicas de produção; a ordem não é contrato e os gates comparam conjuntos ordenados.
+
+O verificador de deploy também compara o conjunto de URLs do sitemap sem depender da ordem. Assim, um preview pode servir o sitemap canônico de produção sem ser tratado como divergente por ordenação; a expectativa de indexação do HTML continua sendo a do alvo (preview sem canonical/JSON-LD, produção com ambos).
+
+O classificador de probes cobre erros reais de `fetch` com `TypeError: fetch failed`: códigos TLS (`CERT_HAS_EXPIRED`, `DEPTH_ZERO_SELF_SIGNED_CERT`, `ERR_TLS_CERT_ALTNAME_INVALID`) são `FAIL`; DNS e timeout (`ENOTFOUND`, `UND_ERR_CONNECT_TIMEOUT`) são `INCONCLUSIVO`, inclusive quando aninhados em `cause`. Resposta HTTP incorreta nunca é rebaixada.
+
+`--strict` promove somente `WARN` a `FAIL`. `--require-complete` é opt-in e também retorna exit `1` quando houver `INCONCLUSIVO`; sem ele, `INCONCLUSIVO` não transforma uma execução sem FAIL em falha. O exit `2` continua reservado a uso/configuração inválidos. O teste `npm run qa:verifier-classify` cobre certificado, DNS, timeout, conexão recusada, header errado, aninhamento e essas duas políticas.
+
+Quando o `sitemap.xml` medido não contém rotas esperadas do catálogo atual, o JSON e a saída humana exibem um aviso `STALE_DEPLOY`: `Deploy target appears older than current catalog; run preview or await deploy.` O aviso não remove nem reclassifica o FAIL do sitemap, das rotas ou dos headers.
+
+### Baseline read-only do edge (Onda 2.3)
+
+| Host/URL | Medição registrada | Classificação | Fonte/limite |
+| --- | --- | --- | --- |
+| `https://sgsseguranca.com.br/` | `200`; HSTS `max-age=31536000; includeSubDomains` | fato medido | `curl -sSIL --max-time 20`, TLS validado |
+| `https://www.sgsseguranca.com.br/` | `301 → https://sgsseguranca.com.br/`, final `200`; HSTS `max-age=31536000; includeSubDomains` | fato medido | `curl -sSIL --max-time 20`, TLS validado |
+| `https://sgsseguranca.com.br/onda-23-404-probe/` | `404`; HSTS `max-age=31536000; includeSubDomains` | fato medido | `curl -sSIL --max-time 20`, TLS validado |
+| `https://app.sgsseguranca.com.br/` | `307 → /login`, final `200`; HSTS `max-age=31536000; includeSubDomains` | fato medido | `curl -sSIL --max-time 20`, TLS validado; app fora do escopo do site institucional |
+| `*.sgsseguranca.com.br` não referenciado no repo/docs | não inventariado | pendente | exige inventário DNS/Cloudflare humano |
+
+Nenhuma resposta medida continha `preload`. A política de zona observada é a **A** (`max-age=31536000; includeSubDomains`); o fallback do repositório permanece igual e não houve alteração de HSTS nesta onda. A política da zona tem precedência e o rollback deve ser feito no painel, lembrando que reduzir max-age não remove imediatamente uma política já memorizada.
+
+O nome do projeto pages.dev foi descoberto na documentação do repositório como `sgs-site-preview.pages.dev`. O alias da branch do PR precisa ser obtido depois do push; não reutilizar um alias antigo nem inventar hostname.
+
+## Histórico da Onda 2.2 — classificação de probes
 
 O verificador agora diferencia três situações:
 
@@ -71,30 +99,6 @@ O verificador agora diferencia três situações:
 
 Quando o `sitemap.xml` medido não contém rotas esperadas do catálogo atual, o JSON e a saída humana exibem um aviso `STALE_DEPLOY`: `Deploy target appears older than current catalog; run preview or await deploy.` O aviso não remove nem reclassifica o FAIL do sitemap, das rotas ou dos headers.
 
-### Baseline read-only do edge (antes de qualquer mudança de zona)
-
-| Host/URL | Medição registrada | Classificação | Fonte/limite |
-| --- | --- | --- | --- |
-| `https://sgsseguranca.com.br/` | `200`; HSTS `max-age=15552000`, sem `includeSubDomains` | fato medido | GET HTTPS com validação TLS |
-| `https://www.sgsseguranca.com.br/` | `200`; não redirecionou para o apex; HSTS igual ao apex | fato medido | GET HTTPS com validação TLS |
-| `https://app.sgsseguranca.com.br/` | `307 → /login`; HSTS `max-age=31536000; includeSubDomains` | fato medido | GET HTTPS; não é alteração do site institucional |
-| `http://sgsseguranca.com.br/` | `301 → https://sgsseguranca.com.br/` | fato externo fornecido para a onda; não repetido no sandbox | checagem local HTTP bloqueada por egress |
-| `*.sgsseguranca.com.br` restante | não inventariado | pendente | exige inventário DNS/Cloudflare humano |
-
-O verificador não consulta `pages.dev` sem nome real do projeto e não faz requests para hostname presumido. `--pages-dev` e `--preview` permanecem `NÃO EXECUTADO` enquanto esses valores não forem fornecidos.
-
-### Runbook humano — HSTS
-
-Não executar automaticamente e não fornecer token ao repositório. Antes de escolher uma política:
-
-1. No Cloudflare, abra **SSL/TLS → Edge Certificates → HTTP Strict Transport Security (HSTS)** e registre o max-age, `includeSubDomains` e `Preload` atuais. A opção de subdomínios exige HTTPS válido em cada subdomínio que será coberto.
-2. Faça o inventário de todos os subdomínios DNS/proxied e valide HTTPS individualmente (incluindo `app` e `www`). Não habilite `includeSubDomains` enquanto houver hostname desconhecido ou sem certificado válido.
-3. Escolha explicitamente uma opção: **A**, alinhar a zona a `max-age=31536000; includeSubDomains` e manter o fallback do repo; ou **B**, alinhar o fallback do repo ao valor da zona (`max-age=15552000`, sem `includeSubDomains`). Nenhuma opção foi escolhida nesta onda.
-4. Mantenha **Preload desligado**. Preload é uma decisão separada e pode tornar hosts sem HTTPS inacessíveis.
-5. Após a mudança aprovada, rode `npm run verify:deploy -- --base https://sgsseguranca.com.br --mode production --strict --json` e repita a medição no apex, `www`, uma página de detalhe e `404`.
-
-Rollback seguro: registrar o valor anterior antes de salvar; voltar ao max-age/configuração anterior no mesmo painel; manter `Preload` desligado; aguardar propagação e repetir os GETs. Reduzir max-age não remove imediatamente uma política já memorizada pelo navegador, portanto a reversão deve ser comunicada como mitigação gradual.
-
 ### Runbook humano — `www` → apex e HTTP → HTTPS
 
 1. Em **Rules → Redirect Rules** (Single Redirects), confirme primeiro se já existe regra terminante para `www`; regras de redirect são avaliadas em ordem e a primeira correspondente vence.
@@ -102,7 +106,7 @@ Rollback seguro: registrar o valor anterior antes de salvar; voltar ao max-age/c
 3. Confirme também **SSL/TLS → Edge Certificates → Always Use HTTPS** para o salto HTTP→HTTPS e verifique que não há loop com a regra de host.
 4. Teste `https://www.sgsseguranca.com.br/modulos/apr/`, `http://sgsseguranca.com.br/` e o apex com `curl -I` ou pelo verificador; registre status, `Location` absoluta, preservação de path/query e tempo de propagação.
 
-Rollback: desabilitar a Redirect Rule criada (sem apagar o registro), restaurar a configuração anterior de Always Use HTTPS se ela tiver sido alterada e repetir os testes. Nenhuma regra de zona foi criada ou alterada pela Onda 2.2; `_redirects` no repositório não é substituto para uma regra por host.
+Rollback: desabilitar a Redirect Rule criada (sem apagar o registro), restaurar a configuração anterior de Always Use HTTPS se ela tiver sido alterada e repetir os testes. Nenhuma regra de redirect de zona foi criada ou alterada pela Onda 2.3; `_redirects` no repositório não é substituto para uma regra por host.
 
 ### Comandos desta onda
 

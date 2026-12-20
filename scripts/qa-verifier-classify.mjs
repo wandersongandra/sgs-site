@@ -7,6 +7,14 @@ assert.equal(classifyProbeError({ code: 'ENOTFOUND', message: 'getaddrinfo ENOTF
 assert.equal(classifyProbeError({ code: 'ECONNREFUSED', message: 'connect refused' }), 'INCONCLUSIVO');
 assert.equal(classifyProbeError({ name: 'TimeoutError', message: 'The operation timed out' }), 'INCONCLUSIVO');
 
+assert.equal(classifyProbeError({ name: 'TypeError', message: 'fetch failed', cause: { code: 'CERT_HAS_EXPIRED' } }), 'FAIL');
+assert.equal(classifyProbeError({ name: 'TypeError', message: 'fetch failed', cause: { code: 'DEPTH_ZERO_SELF_SIGNED_CERT' } }), 'FAIL');
+assert.equal(classifyProbeError({ name: 'TypeError', message: 'fetch failed', cause: { code: 'ERR_TLS_CERT_ALTNAME_INVALID' } }), 'FAIL');
+assert.equal(classifyProbeError({ name: 'TypeError', message: 'fetch failed', cause: { code: 'ENOTFOUND' } }), 'INCONCLUSIVO');
+assert.equal(classifyProbeError({ name: 'TypeError', message: 'fetch failed', cause: { code: 'UND_ERR_CONNECT_TIMEOUT' } }), 'INCONCLUSIVO');
+assert.equal(classifyProbeError({ name: 'TypeError', message: 'fetch failed', cause: { name: 'Error', cause: { code: 'CERT_HAS_EXPIRED' } } }), 'FAIL');
+assert.equal(classifyProbeError({ name: 'UnexpectedProbeError', message: 'opaque probe failure' }), 'FAIL');
+
 const wrongHeader = applyResultPolicies([
   { target: 'fixture', check: 'HSTS', status: 'FAIL' },
 ]);

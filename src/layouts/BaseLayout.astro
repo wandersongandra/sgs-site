@@ -33,9 +33,10 @@ const {
 } = Astro.props;
 const isCloudflarePages = import.meta.env.CF_PAGES === '1' || import.meta.env.CF_PAGES === 'true';
 const pagesBranch = import.meta.env.CF_PAGES_BRANCH?.trim();
-const indexable = import.meta.env.PUBLIC_INDEXABLE === 'true' && !(isCloudflarePages && pagesBranch !== 'main') && !noindex;
+const indexable = import.meta.env.PUBLIC_INDEXABLE === 'true' && !(isCloudflarePages && pagesBranch !== 'main');
+const isIndexable = indexable && !noindex;
 const resolvedCanonicalPath = canonicalPath ?? path ?? Astro.url.pathname;
-const canonical = !noindex ? new URL(resolvedCanonicalPath, site.url).href : undefined;
+const canonical = isIndexable ? new URL(resolvedCanonicalPath, site.url).href : undefined;
 const ogImage = new URL('/og-image.png', site.url).href;
 const featureList = allModules.map((m) => m.full);
 const homeJsonLd: JsonLd = {
@@ -100,7 +101,7 @@ const structuredDataHtml = JSON.stringify(structuredData).replace(/</g, '\\u003c
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="robots" content={indexable ? 'index, follow' : 'noindex, nofollow'} />
+    <meta name="robots" content={isIndexable ? 'index, follow' : 'noindex, nofollow'} />
     {canonical && <link rel="canonical" href={canonical} />}
     <meta name="theme-color" content="#07223B" />
     <meta name="color-scheme" content="light" />
@@ -124,7 +125,7 @@ const structuredDataHtml = JSON.stringify(structuredData).replace(/</g, '\\u003c
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
-    {indexable && <script type="application/ld+json" set:html={structuredDataHtml} />}
+    {isIndexable && <script type="application/ld+json" set:html={structuredDataHtml} />}
     <script is:inline>
       (function(){var d=document.documentElement;d.classList.remove('no-js');d.classList.add('js');
       if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('reduce-motion');

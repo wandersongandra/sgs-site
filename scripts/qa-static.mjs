@@ -31,8 +31,7 @@ expect(source['astro.config.mjs'].includes('https://:project.pages.dev/*'), 'Reg
 expect(source['astro.config.mjs'].includes('! X-Robots-Tag'), 'Detach de X-Robots-Tag ausente nas regras pages.dev.');
 expect(source['astro.config.mjs'].includes('Cross-Origin-Resource-Policy: same-origin'), 'CORP ausente.');
 expect(source['astro.config.mjs'].includes('X-Permitted-Cross-Domain-Policies: none'), 'X-Permitted-Cross-Domain-Policies ausente.');
-expect(source['src/layouts/BaseLayout.astro'].includes('{indexable && <script type="application/ld+json"'), 'JSON-LD não está condicionado a indexabilidade.');
-expect(source['src/layouts/BaseLayout.astro'].includes("!noindex ? new URL"), 'Canonical de páginas noindex não está suprimido.');
+expect(source['src/layouts/BaseLayout.astro'].includes('{isIndexable && <script type="application/ld+json"'), 'JSON-LD não está condicionado à mesma decisão efetiva de indexabilidade.');
 expect(source['src/components/Header.astro'].includes('data-section-link'), 'Navegação sem marcador de seção.');
 expect(source['src/components/Header.astro'].includes('homeSectionHref'), 'Navegação cross-page não usa helper de seção.');
 expect(source['src/components/Footer.astro'].includes('/privacidade/'), 'Footer sem links legais.');
@@ -70,13 +69,13 @@ for (const route of routes) {
   titles.add(title);
   expect(h1Count === 1, `${route.path} precisa de exatamente um h1 (encontrados ${h1Count}).`);
   const canonical = html.match(/<link rel="canonical" href="([^"]+)"/i)?.[1];
-  expect(canonical === `https://sgsseguranca.com.br${route.path}`, `Canonical inválido em ${route.path}: ${canonical}`);
   const headings = [...html.matchAll(/<h([1-6])\b/gi)].map((match) => Number(match[1]));
   for (let index = 1; index < headings.length; index += 1) expect(headings[index] <= headings[index - 1] + 1, `Salto de heading em ${route.path}: h${headings[index - 1]} para h${headings[index]}`);
   const scripts = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/gi)].map((match) => JSON.parse(match[1]));
   const jsonText = JSON.stringify(scripts);
   const robotsMeta = html.match(/<meta name="robots" content="([^"]+)"/i)?.[1];
   if (robotsMeta === 'index, follow') {
+    expect(canonical === `https://sgsseguranca.com.br${route.path}`, `Canonical inválido em ${route.path}: ${canonical}`);
     for (const type of route.expectedTypes) expect(jsonText.includes(`"${type}"`), `JSON-LD ${type} ausente em ${route.path}`);
     if (route.module) {
       expect(html.includes(`data-module-slug="${route.module.slug}"`), `Página de detalhe sem slug renderizado: ${route.path}`);
@@ -84,6 +83,8 @@ for (const route of routes) {
       expect(jsonText.includes(`"${site.canonicalUrl}/#app"`), `Página de detalhe sem referência ao SoftwareApplication: ${route.path}`);
     }
   } else {
+    expect(robotsMeta === 'noindex, nofollow', `Robots meta inválido em ${route.path}: ${robotsMeta}`);
+    expect(!canonical, `Canonical vazou em build noindex: ${route.path}`);
     expect(scripts.length === 0, `JSON-LD vazou em build noindex: ${route.path}`);
   }
   expect(!/\b(?:TODO|FIXME)\b|Lorem ipsum|example\.com|\[PREENCHER\]/.test(html), `Placeholder na saída ${route.path}`);
@@ -96,7 +97,8 @@ expect(notFound.includes('noindex, nofollow'), '404 precisa de noindex.');
 
 const sitemap = await read('dist/sitemap.xml');
 const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-expect(JSON.stringify(sitemapUrls) === JSON.stringify(routes.map((route) => `https://sgsseguranca.com.br${route.path}`)), 'Sitemap não corresponde exatamente às rotas públicas.');
+const expectedSitemapUrls = routes.map((route) => `https://sgsseguranca.com.br${route.path}`);
+expect(JSON.stringify([...sitemapUrls].sort()) === JSON.stringify([...expectedSitemapUrls].sort()), 'Sitemap não corresponde exatamente às rotas públicas.');
 const detailRoutes = routes.filter((route) => route.module);
 const generatedDetailPages = (await Promise.all(detailRoutes.map(async (route) => {
   try {

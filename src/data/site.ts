@@ -21,9 +21,11 @@ export const site = {
 } as const;
 
 /**
- * Origin fallback for edge security headers. The effective zone policy must
- * be measured and aligned in Cloudflare before enabling includeSubDomains or
- * preload; this declaration intentionally keeps the existing repo value.
+ * Origin fallback for edge security headers. Onda 2.3 measured the effective
+ * zone policy at the apex, www, 404 and app hosts: max-age=31536000 with
+ * includeSubDomains, without preload. The zone policy takes precedence over
+ * this fallback; keep preload disabled until the complete subdomain inventory
+ * is verified.
  */
 export const edgePolicy = {
   hsts: {

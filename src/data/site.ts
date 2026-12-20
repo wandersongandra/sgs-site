@@ -20,6 +20,18 @@ export const site = {
   contentUpdatedLabel: '18 de dezembro de 2026',
 } as const;
 
+/**
+ * Origin fallback for edge security headers. The effective zone policy must
+ * be measured and aligned in Cloudflare before enabling includeSubDomains or
+ * preload; this declaration intentionally keeps the existing repo value.
+ */
+export const edgePolicy = {
+  hsts: {
+    value: 'max-age=31536000; includeSubDomains',
+    preload: false,
+  },
+} as const;
+
 export const homeNavigation = [
   { id: 'produto', label: 'Produto' },
   { id: 'perfis', label: 'Para quem é' },

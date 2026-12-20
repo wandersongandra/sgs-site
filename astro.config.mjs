@@ -4,7 +4,7 @@ import { readFile, writeFile, readdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { site } from './src/data/site.ts';
+import { edgePolicy, site } from './src/data/site.ts';
 import { allModules, assertPublicationInvariant, publishedModules } from './src/data/modules.ts';
 import { validateModulePages } from './scripts/module-quality.mjs';
 
@@ -80,7 +80,7 @@ function prodFiles() {
         const sitemapUrls = PUBLIC_ROUTES.map((route) => `  <url><loc>${SITE}${route}</loc><lastmod>${site.contentUpdatedAt}</lastmod></url>`).join('\n');
         const headers = `/*
   Content-Security-Policy: ${csp}
-  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Strict-Transport-Security: ${edgePolicy.hsts.value}
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin

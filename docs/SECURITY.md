@@ -20,11 +20,18 @@ Além da regra ampla de preview, o `_headers` contém regras específicas para `
 
 ### HSTS e precedência do edge
 
-`src/data/site.ts` é a única declaração do valor de HSTS usado pelo fallback `_headers` e pelo verificador de deploy. Isso não prova o valor efetivo no edge: uma política HSTS configurada na zona Cloudflare pode substituir ou acrescentar o cabeçalho servido pelo Pages. A documentação da Cloudflare configura HSTS em **SSL/TLS → Edge Certificates** e deixa explícitos o max-age, `includeSubDomains` e `Preload`; `Preload` permanece desligado neste projeto.
+`src/data/site.ts` declara o fallback usado pelo `_headers` e pelo verificador. A política efetiva pode ser acrescentada ou sobrescrita pela zona Cloudflare; por isso o valor do arquivo não substitui a medição no edge. A política **A** foi aplicada na zona: `max-age=31536000; includeSubDomains`, com `Preload` desligado.
 
-Medição read-only registrada na Onda 2.2 (19/12/2026): o apex `https://sgsseguranca.com.br/` e `https://www.sgsseguranca.com.br/` responderam `200` com `Strict-Transport-Security: max-age=15552000`, sem `includeSubDomains`; `https://app.sgsseguranca.com.br/` respondeu com `max-age=31536000; includeSubDomains`. O valor de `15552000` pode ser uma configuração HSTS da zona, mas essa causa é uma inferência até ser confirmada no dashboard. O inventário completo de subdomínios ainda é pendência humana.
+Medição read-only da Onda 2.3 (20/12/2026), feita com `curl -sSIL --max-time 20` e validação TLS padrão:
 
-Não selecionar automaticamente entre: (A) alinhar a zona ao fallback de `31536000; includeSubDomains`, depois de comprovar HTTPS em todos os subdomínios; ou (B) alterar o fallback do repositório para o valor medido de `15552000` sem `includeSubDomains`. A decisão é humana e não foi aplicada nesta onda. Também não habilitar HSTS preload sem aprovação explícita.
+| Alvo | Resultado medido | HSTS medido |
+| --- | --- | --- |
+| `https://sgsseguranca.com.br/` | `200` | `max-age=31536000; includeSubDomains` |
+| `https://www.sgsseguranca.com.br/` | `301 → https://sgsseguranca.com.br/`, final `200` | `max-age=31536000; includeSubDomains` |
+| `https://sgsseguranca.com.br/onda-23-404-probe/` | `404` | `max-age=31536000; includeSubDomains` |
+| `https://app.sgsseguranca.com.br/` | `307 → /login`, final `200` | `max-age=31536000; includeSubDomains` |
+
+Nenhuma das quatro respostas continha o token `preload`. O inventário de hosts foi limitado aos subdomínios referenciados no repositório/documentação (`www`, `app`); qualquer outro hostname DNS continua pendente de confirmação humana. A política da zona tem precedência sobre o fallback do repositório, e a reversão deve ser feita no painel Cloudflare; reduzir max-age não apaga imediatamente uma política já memorizada pelos navegadores.
 
 ## Dependências
 - Astro atualizado de 5.18 para **7.5.2** (o 5.x tinha alerta crítico no `npm audit`).

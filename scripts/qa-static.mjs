@@ -89,6 +89,19 @@ for (const route of routes) {
   }
   expect(!/\b(?:TODO|FIXME)\b|Lorem ipsum|example\.com|\[PREENCHER\]/.test(html), `Placeholder na saída ${route.path}`);
 }
+const heavyMotionPattern = /\b(?:gsap|ScrollTrigger|Lenis|lenis)\b/i;
+const loadedScriptText = async (routePath) => {
+  const html = htmlByPath.get(routePath) ?? '';
+  const refs = [...html.matchAll(/<script[^>]+src="([^"]+)"/gi)].map((match) => match[1]);
+  const chunks = await Promise.all(refs.map((href) => read(`dist${href}`)));
+  return chunks.join('\n');
+};
+const homeMotionBundle = await loadedScriptText('/');
+const internalMotionBundle = await loadedScriptText('/modulos/apr/');
+const legalMotionBundle = await loadedScriptText('/privacidade/');
+expect(heavyMotionPattern.test(homeMotionBundle), 'Home não carregou o bundle full de motion esperado.');
+expect(!heavyMotionPattern.test(internalMotionBundle), 'GSAP/Lenis vazou para uma página interna.');
+expect(!heavyMotionPattern.test(legalMotionBundle), 'GSAP/Lenis vazou para uma página legal.');
 const notFound = await read('dist/404.html');
 expect((notFound.match(/<h1\b/gi) || []).length === 1, '404 precisa de exatamente um h1.');
 expect(!/<link rel="canonical"/i.test(notFound), '404 não pode emitir canonical.');

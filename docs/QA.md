@@ -9,9 +9,11 @@
 - **Indexação:** `npm run test:indexing:noindex` e `npm run test:indexing:index` — passaram
 
 ## QA de navegador
-- **Acessibilidade (@axe-core/playwright):** gate configurado para WCAG 2A/2AA em desktop, mobile e menu aberto; resultado definitivo depende da execução do job `browser`.
-- **Rede, Console e Layout:** gate configurado para erros de console/pageerror, requisições falhas e overflow horizontal nas onze rotas; resultado definitivo depende do job `browser`.
-- **Interações cobertas no CI:** 11 rotas públicas em desktop/mobile, menu mobile com foco/Escape, abas por teclado, âncoras cross-page, deep link de módulo, no-JS, reduced motion, overflow, console/rede e axe.
+- **Acessibilidade (@axe-core/playwright):** gate configurado para WCAG 2A/2AA em desktop `1440x900`, tablet `768x900` e mobile `390x844`. O axe roda no estado inicial e nos estados interativos aplicáveis: drawer aberto, aba alterada por teclado, simulador offline ativo e FAQ aberto.
+- **Rede, Console e Layout:** gate configurado para erros de console/pageerror, requisições falhas, overflow horizontal explícito (`scrollWidth <= innerWidth`) e contenção dos CTAs visíveis dentro da viewport nas onze rotas públicas e 404.
+- **Interações cobertas no CI:** 11 rotas públicas + 404 em desktop/tablet/mobile, menu mobile com foco/Escape, abas por teclado, simulador offline, FAQ aberto, âncoras cross-page, deep link de módulo, no-JS, reduced motion, overflow, limites dos CTAs, console/rede e axe.
+- **Capturas:** `scripts/qa-shots.mjs` registra Home, hub `/modulos/` e detalhe `/modulos/apr/` nos três viewports, incluindo topo, rolagem intermediária, página completa e drawer mobile aberto.
+- **Vídeos:** `scripts/rec-prod.mjs` registra Home, hub e detalhe APR em desktop, tablet e mobile. O script exige Chromium funcional no ambiente de execução.
 
 ## Onda 2 — páginas de detalhe
 

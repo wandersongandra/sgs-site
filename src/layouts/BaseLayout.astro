@@ -19,7 +19,7 @@ interface Props {
   canonicalPath?: string;
   path?: string;
   jsonLd?: JsonLd | readonly JsonLd[];
-  loadMotion?: boolean;
+  motionMode?: 'full' | 'lite' | 'none';
 }
 
 const {
@@ -29,7 +29,7 @@ const {
   canonicalPath,
   path,
   jsonLd,
-  loadMotion = true,
+  motionMode = 'none',
 } = Astro.props;
 const isCloudflarePages = import.meta.env.CF_PAGES === '1' || import.meta.env.CF_PAGES === 'true';
 const pagesBranch = import.meta.env.CF_PAGES_BRANCH?.trim();
@@ -137,9 +137,17 @@ const structuredDataHtml = JSON.stringify(structuredData).replace(/</g, '\\u003c
       <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
       <slot />
     </div>
-    {loadMotion && <script>
-      import { initMotion } from '../scripts/motion';
-      initMotion();
+    <script>
+      import { initSiteInteractions } from '../scripts/site-interactions';
+      initSiteInteractions();
+    </script>
+    {motionMode === 'full' && <script>
+      import { initFullMotion } from '../scripts/motion';
+      initFullMotion();
+    </script>}
+    {motionMode === 'lite' && <script>
+      import { initLiteMotion } from '../scripts/motion-lite';
+      initLiteMotion();
     </script>}
   </body>
 </html>

@@ -118,6 +118,17 @@ jobs:
           exit 1
       - name: Run browser regression checks
         run: QA_BASE=http://127.0.0.1:4331/ npm run test:e2e
+      - name: Capture visual regression screenshots
+        if: always()
+        run: QA_BASE=http://127.0.0.1:4331/ node scripts/qa-shots.mjs
+      - name: Upload visual regression screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sgs-visual-regression
+          path: qa/shots
+          retention-days: 7
+          if-no-files-found: ignore
       - name: Upload browser diagnostics on failure
         if: failure()
         uses: actions/upload-artifact@v4

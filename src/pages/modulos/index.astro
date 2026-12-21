@@ -26,7 +26,7 @@ const jsonLd = [
 ];
 const wa = whatsappUrl('Olá! Quero conhecer os módulos do SGS Segurança.');
 ---
-<BaseLayout title="Módulos | SGS Segurança" description={`Conheça os ${moduleCount} módulos do SGS Segurança para gestão de SST.`} canonicalPath="/modulos/" jsonLd={jsonLd}>
+<BaseLayout title="Módulos | SGS Segurança" description={`Conheça os ${moduleCount} módulos do SGS Segurança para gestão de SST.`} canonicalPath="/modulos/" jsonLd={jsonLd} motionMode="lite">
   <Header />
   <main id="conteudo" tabindex="-1" class="module-hub">
     <div class="container">
@@ -39,7 +39,7 @@ const wa = whatsappUrl('Olá! Quero conhecer os módulos do SGS Segurança.');
 
       <div class="module-catalog">
         {moduleGroups.map((group) => (
-          <section class="module-group" aria-labelledby={`group-${group.id}`}>
+          <section class="module-group" aria-labelledby={`group-${group.id}`} data-reveal>
             <div class="module-group-head">
               <div>
                 <span class="sec-label">{group.mockLabel}</span>
@@ -66,7 +66,7 @@ const wa = whatsappUrl('Olá! Quero conhecer os módulos do SGS Segurança.');
         ))}
       </div>
 
-      <div class="hub-cta">
+      <div class="hub-cta" data-reveal>
         <h2>Quer entender o fluxo para sua operação?</h2>
         <p>Fale com a equipe para conhecer o produto e os planos sob consulta.</p>
         <a class="btn btn--wa" href={wa} target="_blank" rel="noopener noreferrer">Falar sobre o SGS</a>

@@ -81,7 +81,9 @@ function classifyHunks(diff) {
   ];
   return hunks.map((hunk) => {
     const context = hunk.lines.join('\n');
-    const assetHashDelta = hunk.changed.every((line) => /\/_astro\/[^"']+\.(?:css|js)/.test(line));
+    const assetHashDelta = hunk.changed.every(
+      (line) => /\/_astro\/[^"']+\.(?:css|js)/.test(line) || line === '</script>',
+    );
     const footerDelta = /site-footer|Navegação|#produto|#perfis|#modulos|#offline|#sophie|#seguranca|#perguntas/.test(context);
     const unexpected = hunk.changed.filter((line) => !allowed.some((pattern) => pattern.test(line)) && !assetHashDelta && !footerDelta);
     const reason = assetHashDelta ? 'hash de asset gerado por CSS/JS permitido' : footerDelta ? 'helper de navegação e links legais do Footer' : unexpected.length ? 'fora da allowlist' : 'allowlist da Onda 1';

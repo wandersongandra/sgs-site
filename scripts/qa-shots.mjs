@@ -1,70 +1,53 @@
-import { chromium, devices } from 'playwright';
+import { chromium } from 'playwright';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 
 const BASE = process.env.QA_BASE || 'http://127.0.0.1:4330';
-const OUT = '/workspace/sgs-site/qa';
+const OUT = path.resolve(process.env.QA_OUT || 'qa/shots');
+const ROUTES = [
+  { name: 'home', path: '/' },
+  { name: 'modulos', path: '/modulos/' },
+  { name: 'modulo-apr', path: '/modulos/apr/' },
+];
 
 await mkdir(OUT, { recursive: true });
 
-async function shot(page, name) {
-  await page.screenshot({ path: path.join(OUT, `${name}.png`), fullPage: false });
+async function shot(page, name, fullPage = false) {
+  await page.screenshot({ path: path.join(OUT, `${name}.png`), fullPage });
 }
 
-async function midAnimationFrames(page, prefix) {
-  // Capture early paint + after scroll triggers motion
-  await page.waitForTimeout(200);
-  await shot(page, `${prefix}-t0`);
-  await page.evaluate(() => window.scrollTo(0, 420));
+async function captureRoute(page, route, prefix) {
+  await page.goto(new URL(route.path.slice(1), BASE).href, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(300);
+  await shot(page, `${prefix}-${route.name}-top`);
+  await page.evaluate(() => window.scrollTo(0, Math.min(420, document.documentElement.scrollHeight)));
   await page.waitForTimeout(450);
-  await shot(page, `${prefix}-mid-scroll`);
-  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight * 0.45));
+  await shot(page, `${prefix}-${route.name}-mid-scroll`);
+  await page.evaluate(() => window.scrollTo(0, Math.round(document.documentElement.scrollHeight * 0.45)));
   await page.waitForTimeout(500);
-  await shot(page, `${prefix}-mid-page`);
+  await shot(page, `${prefix}-${route.name}-mid-page`);
+  await shot(page, `${prefix}-${route.name}-full`, true);
 }
 
 const browser = await chromium.launch({ headless: true });
 
-// Desktop
-{
-  const context = await browser.newContext({
-    viewport: { width: 1440, height: 900 },
-    deviceScaleFactor: 1,
-  });
+for (const view of [
+  { name: 'desktop', viewport: { width: 1440, height: 900 }, context: {} },
+  { name: 'tablet', viewport: { width: 768, height: 900 }, context: {} },
+  { name: 'mobile', viewport: { width: 390, height: 844 }, context: { isMobile: true, hasTouch: true } },
+]) {
+  const context = await browser.newContext({ ...view.context, viewport: view.viewport, deviceScaleFactor: 1 });
   const page = await context.newPage();
-  await page.goto(BASE, { waitUntil: 'networkidle' });
-  await midAnimationFrames(page, 'desktop');
-  await page.screenshot({ path: path.join(OUT, 'desktop-full.png'), fullPage: true });
-  // sections
-  for (const id of ['topo', 'produto', 'modulos', 'sophie', 'seguranca', 'faq', 'contato']) {
-    const el = page.locator(`#${id}`);
-    if (await el.count()) {
-      await el.scrollIntoViewIfNeeded();
-      await page.waitForTimeout(250);
-      await shot(page, `desktop-${id}`);
-    }
-  }
-  await context.close();
-}
+  for (const route of ROUTES) await captureRoute(page, route, view.name);
 
-// Mobile
-{
-  const iPhone = devices['iPhone 13'];
-  const context = await browser.newContext({ ...iPhone });
-  const page = await context.newPage();
-  await page.goto(BASE, { waitUntil: 'networkidle' });
-  await midAnimationFrames(page, 'mobile');
-  await page.screenshot({ path: path.join(OUT, 'mobile-full.png'), fullPage: true });
-  for (const id of ['topo', 'modulos', 'contato']) {
-    const el = page.locator(`#${id}`);
-    if (await el.count()) {
-      await el.scrollIntoViewIfNeeded();
-      await page.waitForTimeout(250);
-      await shot(page, `mobile-${id}`);
-    }
+  if (view.name === 'mobile') {
+    await page.goto(new URL('', BASE).href, { waitUntil: 'networkidle' });
+    await page.locator('[data-menu-toggle]').click();
+    await page.waitForTimeout(250);
+    await shot(page, 'mobile-home-drawer-open');
   }
   await context.close();
 }
 
 await browser.close();
-console.log('QA shots written to', OUT);
+console.log(`QA shots written to ${OUT}`);

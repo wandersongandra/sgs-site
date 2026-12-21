@@ -43,7 +43,7 @@ export const modulePages: Readonly<Record<string, ModulePageContent>> = {
   pt: {
     eyebrow: 'Campo e operação',
     metaDescription: 'Conheça a PT do SGS Segurança para organizar permissões de trabalho em altura, confinado, quente, elétrica e escavação.',
-    rule: 'A PT não é aprovada enquanto alguém da equipe tem treinamento vencido; o bloqueio identifica a pessoa e o treinamento.',
+    rule: 'A PT não é aprovada enquanto um executante tem treinamento vencido; o bloqueio identifica a pessoa e o treinamento.',
     ruleSource: 'pts.service.ts:3027',
     document: { src: '/module-documents/pt-template-final-pagina-1.png', filename: 'pt-template-final.pdf', width: 910, height: 1287, alt: 'Primeira página de uma Permissão de Trabalho, com dados fictícios.' },
     intro: [

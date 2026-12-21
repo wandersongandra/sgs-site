@@ -15,7 +15,7 @@ export const site = {
   whatsappIsPlaceholder: false,
   whatsappDefaultMessage: 'Olá! Quero conhecer o SGS Segurança.',
   availabilityNotice: 'O SGS está em testes e ainda não está à venda.',
-  contentUpdatedAt: '2026-12-18',
+  contentUpdatedAt: '2026-12-21',
   contentUpdatedLabel: '18 de dezembro de 2026',
 } as const;
 

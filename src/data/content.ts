@@ -3,7 +3,7 @@
 export const audiences = [
   {
     title: 'Administradores da empresa',
-    text: 'Organize empresas, unidades, usuários e permissões para a operação que precisa entregar documentos antes do serviço.',
+    text: 'Organize unidades, usuários e o acesso de cada um aos módulos para a operação que precisa entregar documentos antes do serviço.',
   },
   {
     title: 'Técnicos de Segurança do Trabalho (TST)',
@@ -142,11 +142,11 @@ export const faqs = [
   },
   {
     q: 'Para quem é o SGS?',
-    a: 'Para Administradores da Empresa, Técnicos de Segurança do Trabalho (TST), Supervisores / Encarregados, Operadores / Colaboradores e Trabalhadores. O Administrador Geral também pode administrar a plataforma. Cada função acessa o que precisa, com permissões por perfil.',
+    a: 'Para Administradores da Empresa, Técnicos de Segurança do Trabalho (TST), Supervisores / Encarregados, Operadores / Colaboradores e Trabalhadores. Cada função acessa o que precisa, com permissões por perfil.',
   },
   {
     q: 'Dá para atender várias empresas ou unidades?',
-    a: 'Sim. O SGS organiza empresas, unidades, usuários e permissões, e mantém os dados de cada cliente isolados dos demais.',
+    a: 'Várias unidades, sim. Cada empresa tem um ambiente separado, e cada login enxerga só a própria empresa.',
   },
   {
     q: 'O SGS já está à venda?',

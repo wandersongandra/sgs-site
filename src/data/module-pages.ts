@@ -141,12 +141,12 @@ export const modulePages: Readonly<Record<string, ModulePageContent>> = {
     metaDescription: 'Conheça o módulo de treinamentos do SGS Segurança para acompanhar obrigações, vencimentos e certificados.',
     intro: [
       'Treinamentos é o módulo do SGS para manter obrigações, vencimentos e certificados sob controle. Na frente de Saúde ocupacional, ao lado de Exames médicos, EPI e Calendário de segurança, ele organiza a informação necessária para acompanhar as obrigações de pessoas da operação, com os vencimentos visíveis para quem precisa decidir.',
-      'A proposta é organização e acompanhamento contínuo. O Administrador da Empresa vê conformidade e pendências em um painel único; administradores organizam empresas, unidades, usuários e permissões; Técnicos de Segurança do Trabalho (TST) consultam histórico e documentos versionados. O módulo reúne a obrigação de treinamento, o vencimento e o certificado, e o acompanhamento dos vencimentos ajuda a antecipar o que precisa ser renovado, mantendo a informação acessível conforme o perfil de cada usuário, sem depender de planilhas separadas.',
+      'A proposta é organização e acompanhamento contínuo. O Administrador da Empresa vê conformidade e pendências em um painel único; administradores organizam unidades, usuários e o acesso de cada um aos módulos; Técnicos de Segurança do Trabalho (TST) consultam histórico e documentos versionados. O módulo reúne a obrigação de treinamento, o vencimento e o certificado, e o acompanhamento dos vencimentos ajuda a antecipar o que precisa ser renovado, mantendo a informação acessível conforme o perfil de cada usuário, sem depender de planilhas separadas.',
       'Treinamentos é usado conectado ao servidor. O uso offline está disponível nos formulários de APR e PT e nas execuções de checklist, com os limites próprios de cada módulo; não conformidades exigem conexão para qualquer ação além da leitura do que já foi carregado.',
     ],
     audience: [
       'Administradores da Empresa que acompanham conformidade e pendências relacionadas a obrigações de pessoas.',
-      'Administradores que organizam empresas, unidades, usuários e permissões.',
+      'Administradores que organizam unidades, usuários e o acesso de cada um aos módulos.',
       'Técnicos de Segurança do Trabalho (TST) que consultam histórico e documentos relacionados ao acompanhamento.',
     ],
     deliverables: [
@@ -158,7 +158,7 @@ export const modulePages: Readonly<Record<string, ModulePageContent>> = {
     workflow: [
       { title: '01 · Organize a obrigação', text: 'Reúna a obrigação de treinamento e a informação de vencimento que formam o núcleo do módulo.' },
       { title: '02 · Mantenha o certificado', text: 'Vincule o certificado à obrigação, conforme o cadastro efetivamente realizado na operação.' },
-      { title: '03 · Consulte a situação', text: 'O Administrador da Empresa acompanha pendências e conformidade em uma visão única; administradores organizam empresas, unidades, usuários e permissões, definindo quem acessa cada informação.' },
+      { title: '03 · Consulte a situação', text: 'O Administrador da Empresa acompanha pendências e conformidade em uma visão única; administradores organizam unidades, usuários e o acesso de cada um aos módulos.' },
       { title: '04 · Revise o histórico', text: 'Técnicos de Segurança do Trabalho (TST) consultam histórico e documentos versionados, de acordo com os perfis do SGS, mantendo a rastreabilidade da informação de treinamento ao longo do tempo.' },
     ],
     faq: [

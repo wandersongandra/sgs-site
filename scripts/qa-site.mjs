@@ -16,6 +16,18 @@ const publicRoutes = [
 const browserRoutes = [...publicRoutes, '/nao-existe'];
 const report = { routes: {}, crossPage: {}, nojs: {}, reducedMotion: {}, notFound: {}, errors: [] };
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const VISUAL_SETTLE_MS = 400;
+const waitForVisualStability = async (page) => {
+  await page.evaluate(async () => {
+    const animations = document.getAnimations().filter((animation) => animation.playState === 'running' || animation.playState === 'pending');
+    if (!animations.length) return;
+    await Promise.race([
+      Promise.allSettled(animations.map((animation) => animation.finished)),
+      new Promise((resolve) => setTimeout(resolve, 1000)),
+    ]);
+  });
+  await page.waitForTimeout(VISUAL_SETTLE_MS);
+};
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 await mkdir(OUT, { recursive: true });
 
@@ -29,6 +41,7 @@ const collectErrors = (page) => {
 
 for (const view of [
   { name: 'desktop', width: 1440, height: 900 },
+  { name: 'tablet', width: 768, height: 900 },
   { name: 'mobile', width: 390, height: 844, isMobile: true, hasTouch: true },
 ]) {
   for (const route of browserRoutes) {
@@ -37,14 +50,56 @@ for (const view of [
     const errors = collectErrors(page);
     const response = await page.goto(new URL(route.slice(1), BASE).href, { waitUntil: 'networkidle' });
     await wait(300);
-    const initial = await page.evaluate(() => ({
-      h1: document.querySelectorAll('h1').length,
-      motionReady: document.documentElement.classList.contains('motion-ready'),
-      robots: document.querySelector('meta[name="robots"]')?.getAttribute('content'),
-      overflow: document.documentElement.scrollWidth <= window.innerWidth + 1,
-      mainInert: document.querySelector('main')?.inert ?? null,
-      drawerHidden: document.querySelector('[data-mobile-drawer]')?.hasAttribute('hidden') ?? null,
-    }));
+    const initial = await page.evaluate(() => {
+      const visible = (element) => {
+        const styles = getComputedStyle(element);
+        return !element.hidden && styles.display !== 'none' && styles.visibility !== 'hidden' && element.getClientRects().length > 0;
+      };
+      const ctaRects = [...document.querySelectorAll('.btn')]
+        .map((element) => {
+          const styles = getComputedStyle(element);
+          const rect = element.getBoundingClientRect();
+          return {
+            visible: visible(element) && !element.closest('[hidden]'),
+            width: rect.width,
+            height: rect.height,
+            text: element.textContent?.trim().replace(/\s+/g, ' ').slice(0, 80),
+            left: rect.left,
+            right: rect.right,
+            top: rect.top,
+            bottom: rect.bottom,
+            display: styles.display,
+          };
+        })
+        .filter((rect) => rect.visible && rect.width > 0 && rect.height > 0)
+        .map(({ visible: _visible, width: _width, height: _height, display: _display, ...rect }) => rect);
+      return {
+        h1: document.querySelectorAll('h1').length,
+        motionReady: document.documentElement.classList.contains('motion-ready'),
+        robots: document.querySelector('meta[name="robots"]')?.getAttribute('content'),
+        overflow: document.documentElement.scrollWidth <= window.innerWidth,
+        ctaRects,
+        ctaOverflow: ctaRects.filter((rect) => rect.left < 0 || rect.right > window.innerWidth),
+        mainInert: document.querySelector('main')?.inert ?? null,
+        drawerHidden: document.querySelector('[data-mobile-drawer]')?.hasAttribute('hidden') ?? null,
+      };
+    });
+    const axeStates = {};
+    const runAxe = async (state) => {
+      const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+      axeStates[state] = result.violations.map((violation) => ({ id: violation.id, impact: violation.impact, nodes: violation.nodes.length }));
+      return result;
+    };
+    await waitForVisualStability(page);
+    await runAxe('initial');
+    const firstFaq = page.locator('details').first();
+    if (await firstFaq.count()) {
+      const faqWasOpen = (await firstFaq.getAttribute('open')) !== null;
+      if (!faqWasOpen) await firstFaq.locator('summary').click();
+      await waitForVisualStability(page);
+      await runAxe('faqOpen');
+      if (!faqWasOpen) await firstFaq.locator('summary').click();
+    }
     let menu = null;
     if (view.isMobile) {
       await page.locator('[data-menu-toggle]').click();
@@ -64,6 +119,8 @@ for (const view of [
           drawerAriaHiddenWhileOpen: drawerElement?.getAttribute('aria-hidden'),
         };
       });
+      await waitForVisualStability(page);
+      await runAxe('drawerOpen');
       const last = drawer.locator('a, button').last();
       await last.focus();
       await page.keyboard.press('Tab');
@@ -114,16 +171,17 @@ for (const view of [
     } else if (initial.mainInert !== false || !initial.drawerHidden) {
       errors.push(`${route}: desktop drawer baseline failed ${JSON.stringify(initial)}`);
     }
-    const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
     const routeErrors = route === '/nao-existe' ? errors.filter((error) => !error.includes('Failed to load resource: the server responded with a status of 404 (Not Found)')) : errors;
-    const viewReport = { status: response?.status(), errors: [...routeErrors], initial, menu, axe: axe.violations.map((violation) => ({ id: violation.id, impact: violation.impact, nodes: violation.nodes.length })) };
+    const axeViolations = Object.entries(axeStates).flatMap(([state, violations]) => violations.map((violation) => ({ state, ...violation })));
+    const viewReport = { status: response?.status(), errors: [...routeErrors], initial, menu, axe: axeStates.initial ?? [], axeStates };
     report.routes[`${route}|${view.name}`] = viewReport;
     report.errors.push(...routeErrors);
     const expectedStatus = route === '/nao-existe' ? 404 : 200;
     if (response?.status() !== expectedStatus) report.errors.push(`${route}|${view.name}: status ${response?.status()} != ${expectedStatus}`);
     if (initial.h1 !== 1) report.errors.push(`${route}|${view.name}: expected one h1`);
     if (!initial.overflow) report.errors.push(`${route}|${view.name}: horizontal overflow`);
-    if (axe.violations.length) report.errors.push(`${route}|${view.name}: axe ${axe.violations.map((violation) => violation.id).join(', ')}`);
+    if (initial.ctaOverflow.length) report.errors.push(`${route}|${view.name}: CTA fora da viewport ${JSON.stringify(initial.ctaOverflow)}`);
+    if (axeViolations.length) report.errors.push(`${route}|${view.name}: axe ${axeViolations.map((violation) => `${violation.state}:${violation.id}`).join(', ')}`);
     await page.screenshot({ path: path.join(OUT, `${route === '/' ? 'home' : route.slice(1).replaceAll('/', '-').replace(/-$/, '')}-${view.name}.png`), fullPage: true });
     await context.close();
   }
@@ -141,8 +199,23 @@ for (const view of [
   const homeTab = await page.locator('[data-mod-tab]').first().getAttribute('aria-selected');
   await page.keyboard.press('ArrowRight');
   const arrowTab = await page.locator('[data-mod-tab]').nth(1).getAttribute('aria-selected');
+  await waitForVisualStability(page);
+  const axeTabChanged = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  const offlineToggle = page.locator('[data-offline-toggle]');
+  let axeOffline = null;
+  if (await offlineToggle.count()) {
+    await offlineToggle.click();
+    await waitForVisualStability(page);
+    axeOffline = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  }
   report.crossPage.tabs = { endTab, homeTab, arrowTab };
+  report.crossPage.axeStates = {
+    tabChanged: axeTabChanged.violations.map((violation) => ({ id: violation.id, impact: violation.impact, nodes: violation.nodes.length })),
+    offlineActive: axeOffline?.violations.map((violation) => ({ id: violation.id, impact: violation.impact, nodes: violation.nodes.length })) ?? [],
+  };
   if (endTab !== 'true' || homeTab !== 'true' || arrowTab !== 'true') report.errors.push(`tabs keyboard failed ${JSON.stringify(report.crossPage.tabs)}`);
+  if (axeTabChanged.violations.length) report.errors.push(`tabs active: axe ${axeTabChanged.violations.map((violation) => violation.id).join(', ')}`);
+  if (axeOffline?.violations.length) report.errors.push(`offline active: axe ${axeOffline.violations.map((violation) => violation.id).join(', ')}`);
   report.errors.push(...errors);
   await context.close();
 }

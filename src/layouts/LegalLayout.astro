@@ -16,7 +16,7 @@ interface Props {
 
 const { title, description, canonicalPath, breadcrumbs, jsonLd, noindex = false } = Astro.props;
 ---
-<BaseLayout title={title} description={description} canonicalPath={canonicalPath} jsonLd={jsonLd} noindex={noindex}>
+<BaseLayout title={title} description={description} canonicalPath={canonicalPath} jsonLd={jsonLd} noindex={noindex} motionMode="none">
   <Header />
   <main id="conteudo" tabindex="-1" class="legal-page">
     <div class="container legal-shell">

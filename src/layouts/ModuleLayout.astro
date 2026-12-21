@@ -48,7 +48,7 @@ const jsonLd = [
 const wa = whatsappUrl(`Olá! Quero conhecer o módulo ${module.full} do SGS Segurança.`);
 ---
 
-<BaseLayout title={`${module.full} | SGS Segurança`} description={page.metaDescription} canonicalPath={canonicalPath} jsonLd={jsonLd}>
+<BaseLayout title={`${module.full} | SGS Segurança`} description={page.metaDescription} canonicalPath={canonicalPath} jsonLd={jsonLd} motionMode="lite">
   <Header />
   <main id="conteudo" tabindex="-1" class="module-page">
     <div class="container module-shell">
@@ -68,26 +68,26 @@ const wa = whatsappUrl(`Olá! Quero conhecer o módulo ${module.full} do SGS Seg
         </header>
 
         <div class="module-body" data-thin-body>
-          <section data-module-section="overview" aria-labelledby="module-overview-title">
+          <section data-module-section="overview" aria-labelledby="module-overview-title" data-reveal>
             <h2 id="module-overview-title">Visão geral</h2>
             {page.intro.map((paragraph) => <p>{paragraph}</p>)}
           </section>
 
-          <section data-module-section="audience" aria-labelledby="module-audience-title">
+          <section data-module-section="audience" aria-labelledby="module-audience-title" data-reveal>
             <h2 id="module-audience-title">Para quem é</h2>
             <ul class="module-bullet-list">
               {page.audience.map((item) => <li>{item}</li>)}
             </ul>
           </section>
 
-          <section data-module-section="deliverables" aria-labelledby="module-deliverables-title">
+          <section data-module-section="deliverables" aria-labelledby="module-deliverables-title" data-reveal>
             <h2 id="module-deliverables-title">O que entra no fluxo</h2>
             <ul class="module-bullet-list">
               {page.deliverables.map((item) => <li>{item}</li>)}
             </ul>
           </section>
 
-          <section data-module-section="workflow" aria-labelledby="module-workflow-title">
+          <section data-module-section="workflow" aria-labelledby="module-workflow-title" data-reveal>
             <h2 id="module-workflow-title">Como funciona no SGS</h2>
             <ol class="module-workflow">
               {page.workflow.map((step) => (
@@ -99,7 +99,7 @@ const wa = whatsappUrl(`Olá! Quero conhecer o módulo ${module.full} do SGS Seg
             </ol>
           </section>
 
-          <section data-module-section="faq" aria-labelledby="module-faq-title">
+          <section data-module-section="faq" aria-labelledby="module-faq-title" data-reveal>
             <h2 id="module-faq-title">Perguntas frequentes</h2>
             <div class="module-faq-list">
               {page.faq.map((faq) => (
@@ -112,7 +112,7 @@ const wa = whatsappUrl(`Olá! Quero conhecer o módulo ${module.full} do SGS Seg
           </section>
         </div>
 
-        <section class="module-cta" data-module-section="cta" aria-labelledby="module-cta-title">
+        <section class="module-cta" data-module-section="cta" aria-labelledby="module-cta-title" data-reveal>
           <h2 id="module-cta-title">Leve esse fluxo para sua operação</h2>
           <p>{page.cta}</p>
           <a class="btn btn--wa" href={wa} target="_blank" rel="noopener noreferrer">Falar sobre o módulo</a>

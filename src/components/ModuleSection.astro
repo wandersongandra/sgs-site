@@ -1,0 +1,48 @@
+---
+import type { ModulePageContent } from '../data/modules';
+
+type ModuleSectionKind = 'overview' | 'audience' | 'deliverables' | 'workflow';
+
+interface Props {
+  kind: ModuleSectionKind;
+  page: ModulePageContent;
+  heading: string;
+}
+
+const { kind, page, heading } = Astro.props;
+---
+{kind === 'overview' && (
+  <section class="module-section module-section--overview" data-module-section="overview" aria-labelledby="module-overview-title">
+    <h2 id="module-overview-title">{heading}</h2>
+    {page.intro.map((paragraph) => <p>{paragraph}</p>)}
+  </section>
+)}
+{kind === 'audience' && (
+  <section class="module-section module-section--audience" data-module-section="audience" aria-labelledby="module-audience-title">
+    <h2 id="module-audience-title">{heading}</h2>
+    <ul class="module-bullet-list">
+      {page.audience.map((item) => <li>{item}</li>)}
+    </ul>
+  </section>
+)}
+{kind === 'deliverables' && (
+  <section class="module-section module-section--deliverables" data-module-section="deliverables" aria-labelledby="module-deliverables-title">
+    <h2 id="module-deliverables-title">{heading}</h2>
+    <ul class="module-bullet-list">
+      {page.deliverables.map((item) => <li>{item}</li>)}
+    </ul>
+  </section>
+)}
+{kind === 'workflow' && (
+  <section class="module-section module-section--workflow" data-module-section="workflow" aria-labelledby="module-workflow-title">
+    <h2 id="module-workflow-title">{heading}</h2>
+    <ol class="module-workflow">
+      {page.workflow.map((step) => (
+        <li>
+          <h3>{step.title.replace(/^\d+\s*·\s*/, '')}</h3>
+          <p>{step.text}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+)}

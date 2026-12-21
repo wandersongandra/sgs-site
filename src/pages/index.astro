@@ -2,30 +2,20 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Hero from '../components/Hero.astro';
-import ValuePains from '../components/ValuePains.astro';
-import Roles from '../components/Roles.astro';
-import Journey from '../components/Journey.astro';
+import AprPtFlow from '../components/AprPtFlow.astro';
 import Modules from '../components/Modules.astro';
 import Offline from '../components/Offline.astro';
-import Sophie from '../components/Sophie.astro';
-import Security from '../components/Security.astro';
-import Faq from '../components/Faq.astro';
-import FinalCta from '../components/FinalCta.astro';
+import AboutContact from '../components/AboutContact.astro';
 import Footer from '../components/Footer.astro';
 ---
-<BaseLayout motionMode="full">
+<BaseLayout>
   <Header />
   <main id="conteudo" tabindex="-1">
     <Hero />
-    <ValuePains />
-    <Roles />
-    <Journey />
-    <Modules />
+    <AprPtFlow />
     <Offline />
-    <Sophie />
-    <Security />
-    <Faq />
-    <FinalCta />
+    <Modules />
+    <AboutContact />
   </main>
   <Footer />
 </BaseLayout>

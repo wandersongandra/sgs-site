@@ -1,0 +1,27 @@
+---
+import type { ModuleDocument } from '../data/modules';
+
+interface Props {
+  document: ModuleDocument;
+  rule: string;
+}
+
+const { document, rule } = Astro.props;
+---
+<aside class="module-proof" aria-label="Regra do módulo e documento de exemplo">
+  <div class="module-proof-rule">
+    <span class="module-proof-label">A regra que abre este módulo</span>
+    <p>{rule}</p>
+  </div>
+  <figure class="module-document">
+    <img
+      src={document.src}
+      width={document.width}
+      height={document.height}
+      alt={document.alt}
+      loading="eager"
+      decoding="async"
+    />
+    <figcaption>Documento com dados fictícios · {document.filename}</figcaption>
+  </figure>
+</aside>

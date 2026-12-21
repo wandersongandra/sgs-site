@@ -1,34 +1,47 @@
 ---
 import Icon from './Icon.astro';
-import { whatsappUrl } from '../config';
+import { site, whatsappUrl } from '../config';
 
 const wa = whatsappUrl('Olá! Quero conhecer o SGS Segurança e entender como funciona na prática.');
 ---
 <section id="topo" class="hero">
-  <div class="container hero-inner" data-hero-enter>
-    <h1 class="hero-title">
-      Segurança do Trabalho organizada, do campo ao escritório
-    </h1>
-    <p class="hero-sub">
-      APR, PT, checklists, documentos assinados e indicadores em um único sistema web — inclusive sem internet na frente de trabalho.
-    </p>
-
-    <a class="btn btn--wa btn--wa-lg" href={wa} target="_blank" rel="noopener noreferrer" data-magnetic>
-      <Icon name="whatsapp" size={20} />
-      <span>Falar no WhatsApp</span>
-      <Icon name="arrow-right" size={18} />
-    </a>
-
-    <div class="hero-inline-features">
-      <span class="hero-feat"><Icon name="layers" size={18} /> 22 módulos integrados</span>
-      <span class="hero-feat"><Icon name="wifi-off" size={18} /> Modo offline em campo</span>
-      <span class="hero-feat"><Icon name="spark" size={18} /> Sophie IA integrada</span>
-      <span class="hero-feat"><Icon name="building" size={18} /> Multi-empresa isolado</span>
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <span class="sec-label">Permissão de trabalho no SGS</span>
+      <h1 class="hero-title">PT com treinamento vencido não é aprovada.</h1>
+      <p class="hero-sub">
+        No SGS, APR, PT e checklist são preenchidos no celular, passam pela aprovação da empresa e saem em PDF assinado, com QR Code para o cliente conferir.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn--wa btn--wa-lg" href={wa} target="_blank" rel="noopener noreferrer">
+          <Icon name="whatsapp" size={20} />
+          <span>Falar comigo no WhatsApp</span>
+        </a>
+        <span class="hero-stage-note">{site.availabilityNotice}</span>
+      </div>
+      <p class="hero-audience">Para quem precisa entregar APR, PT e registros de treinamento antes de entrar na planta ou na obra.</p>
     </div>
 
-    <div class="hero-trust-pill">
-      <Icon name="shield" size={17} />
-      <span>Sistema web · Campo e escritório no mesmo fluxo</span>
+    <div class="document-proof" aria-label="Documento com dados fictícios">
+      <div class="document-proof-head">
+        <span>Documento com dados fictícios</span>
+        <span>PT · primeira página</span>
+      </div>
+      <div class="document-proof-stage">
+        <figure class="document-page">
+          <img src="/pt-template-final-pagina-1.png" width="910" height="1287" alt="Primeira página de uma Permissão de Trabalho do SGS, com dados fictícios" loading="eager" fetchpriority="high" />
+          <figcaption>PT-2026-014 · Empresa Fictícia de Teste</figcaption>
+        </figure>
+        <div class="document-notes" aria-label="Detalhes do documento">
+          <span class="document-note">Faixa azul do cabeçalho e título da permissão.</span>
+          <span class="document-note">Status “Encerrada” e validade da atividade.</span>
+          <span class="document-note">Assinaturas: 1/1 na primeira página.</span>
+          <figure class="document-inset">
+            <img src="/pt-document-signatures-verification.png" width="760" height="300" alt="Trecho da PT com assinatura e QR Code de verificação, com dados fictícios" loading="lazy" />
+            <figcaption>Fechamento do mesmo documento: assinatura e QR Code.</figcaption>
+          </figure>
+        </div>
+      </div>
     </div>
   </div>
 </section>

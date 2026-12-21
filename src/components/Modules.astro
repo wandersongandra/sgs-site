@@ -1,76 +1,54 @@
 ---
-import Icon from './Icon.astro';
 import { moduleGroups } from '../data/modules';
+import { sophieChat, sophieTasks } from '../data/content';
 ---
-<section id="modulos" class="section section--subtle">
+<section id="modulos" class="section section--paper">
   <div class="container">
-    <header class="sec-head" data-reveal>
-      <h2 class="sec-title">22 módulos para cobrir a operação de SST de ponta a ponta</h2>
-      <p class="sec-lead">
-        Escolha uma das cinco frentes para ver os módulos e um resumo de como cada um é usado.
-      </p>
-      <a class="text-link" href="/modulos/">Ver catálogo completo dos 22 módulos</a>
+    <header class="section-heading section-heading--row">
+      <div>
+        <span class="sec-label">Catálogo do produto</span>
+        <h2 class="sec-title">Os 22 módulos que existem no SGS.</h2>
+      </div>
+      <p class="sec-lead sec-lead--flush">Todos fazem parte do produto. Os links levam às páginas explicativas já publicadas; os demais continuam listados aqui.</p>
     </header>
 
-    <div class="mod-tabs" role="tablist" aria-label="Frentes de módulos do SGS">
-      {moduleGroups.map((group, idx) => (
-        <button
-          type="button"
-          class="mod-tab"
-          role="tab"
-          id={'tab-' + group.id}
-          aria-selected={idx === 0 ? 'true' : 'false'}
-          aria-controls={'panel-' + group.id}
-          tabindex={idx === 0 ? 0 : -1}
-          data-mod-tab={group.id}
-        >
-          {group.title}
-        </button>
+    <div class="module-plain-list">
+      {moduleGroups.map((group) => (
+        <section class="module-plain-group" aria-labelledby={`home-group-${group.id}`}>
+          <div class="module-plain-group-head">
+            <h3 id={`home-group-${group.id}`}>{group.title}</h3>
+            <p>{group.lead}</p>
+          </div>
+          <ul>
+            {group.items.map((module) => (
+              <li>
+                {module.publishPage
+                  ? <a href={`/modulos/${module.slug}/`}>{module.full}</a>
+                  : <span>{module.full}</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
       ))}
     </div>
 
-    {moduleGroups.map((group, idx) => (
-      <div
-        id={'panel-' + group.id}
-        class="mod-panel"
-        role="tabpanel"
-        aria-labelledby={'tab-' + group.id}
-        tabindex="0"
-        data-default-active={idx === 0 ? 'true' : 'false'}
-        data-mod-panel={group.id}
-      >
-        <div class="mod-split">
-          <div class="mod-cards">
-            {group.items.map((item) => (
-              <article class="mod-card">
-                <div class="mod-icon-sq"><Icon name={item.icon} size={22} /></div>
-                <h3>{item.name}</h3>
-                {item.full !== item.name && <span class="mod-card-full">{item.full}</span>}
-                <p>{item.desc}</p>
-              </article>
-            ))}
-          </div>
-
-          <aside class="mod-summary" aria-label={'Resumo da frente ' + group.title}>
-            <div class="mod-summary-head">
-              <h3>{group.title}</h3>
-              <span class="pill-status pill-status--info">{group.items.length} módulos</span>
-            </div>
-            <p class="mod-summary-lead">{group.lead}</p>
-            <div class="mod-summary-list">
-              {group.summaryRows.map((r) => (
-                <div class="mod-summary-row">
-                  <div>
-                    <strong>{r.main}</strong>
-                    <span>{r.sub}</span>
-                  </div>
-                  <span class={'pill-status pill-status--' + r.tone}>{r.badge}</span>
-                </div>
-              ))}
-            </div>
-          </aside>
-        </div>
+    <aside class="sophie-brief" aria-labelledby="sophie-brief-title">
+      <div>
+        <span class="sec-label">Sophie</span>
+        <h3 id="sophie-brief-title">Uma assistência para consultar o que já está no sistema.</h3>
+        <ul class="plain-list">
+          {sophieTasks.map((task) => <li>{task}</li>)}
+        </ul>
       </div>
-    ))}
+      <div class="sophie-example" aria-label="Exemplo ilustrativo de conversa com a Sophie IA">
+        <p class="sophie-example-label">Exemplo ilustrativo</p>
+        {sophieChat.slice(0, 2).map((msg) => (
+          <p class={'sophie-example-message sophie-example-message--' + msg.role}>
+            <strong>{msg.role === 'user' ? 'Você' : 'Sophie IA'}</strong>
+            {msg.text}
+          </p>
+        ))}
+      </div>
+    </aside>
   </div>
 </section>

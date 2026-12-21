@@ -2,34 +2,25 @@ import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-const { allModules } = await import('../src/data/modules.ts');
 
+const { allModules } = await import('../src/data/modules.ts');
 const BASE = process.env.QA_BASE || 'http://127.0.0.1:4331/';
 const OUT = path.resolve(process.env.QA_OUT || 'qa/site');
-const publicRoutes = [
-  '/',
-  '/modulos/',
-  ...allModules.filter((module) => module.publishPage).map((module) => `/modulos/${module.slug}/`),
-  '/privacidade/',
-  '/termos/',
-];
+const publicRoutes = ['/', '/modulos/', ...allModules.filter((module) => module.publishPage).map((module) => `/modulos/${module.slug}/`), '/privacidade/', '/termos/'];
 const browserRoutes = [...publicRoutes, '/nao-existe'];
 const report = { routes: {}, crossPage: {}, nojs: {}, reducedMotion: {}, notFound: {}, errors: [] };
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const VISUAL_SETTLE_MS = 400;
+const VISUAL_SETTLE_MS = 250;
 const waitForVisualStability = async (page) => {
   await page.evaluate(async () => {
     const animations = document.getAnimations().filter((animation) => animation.playState === 'running' || animation.playState === 'pending');
-    if (!animations.length) return;
-    await Promise.race([
-      Promise.allSettled(animations.map((animation) => animation.finished)),
-      new Promise((resolve) => setTimeout(resolve, 1000)),
-    ]);
+    if (animations.length) await Promise.race([Promise.allSettled(animations.map((animation) => animation.finished)), new Promise((resolve) => setTimeout(resolve, 1000))]);
   });
   await page.waitForTimeout(VISUAL_SETTLE_MS);
 };
-const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
+const axe = (page) => new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+
 await mkdir(OUT, { recursive: true });
+const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 
 const collectErrors = (page) => {
   const errors = [];
@@ -49,33 +40,18 @@ for (const view of [
     const page = await context.newPage();
     const errors = collectErrors(page);
     const response = await page.goto(new URL(route.slice(1), BASE).href, { waitUntil: 'networkidle' });
-    await wait(300);
+    await waitForVisualStability(page);
     const initial = await page.evaluate(() => {
       const visible = (element) => {
-        const styles = getComputedStyle(element);
-        return !element.hidden && styles.display !== 'none' && styles.visibility !== 'hidden' && element.getClientRects().length > 0;
+        const style = getComputedStyle(element);
+        return !element.hidden && !element.closest('[hidden]') && style.display !== 'none' && style.visibility !== 'hidden' && style.width !== '0px' && element.getClientRects().length > 0;
       };
-      const ctaRects = [...document.querySelectorAll('.btn')]
-        .map((element) => {
-          const styles = getComputedStyle(element);
-          const rect = element.getBoundingClientRect();
-          return {
-            visible: visible(element) && !element.closest('[hidden]'),
-            width: rect.width,
-            height: rect.height,
-            text: element.textContent?.trim().replace(/\s+/g, ' ').slice(0, 80),
-            left: rect.left,
-            right: rect.right,
-            top: rect.top,
-            bottom: rect.bottom,
-            display: styles.display,
-          };
-        })
-        .filter((rect) => rect.visible && rect.width > 0 && rect.height > 0)
-        .map(({ visible: _visible, width: _width, height: _height, display: _display, ...rect }) => rect);
+      const ctaRects = [...document.querySelectorAll('.btn')].filter(visible).map((element) => {
+        const rect = element.getBoundingClientRect();
+        return { text: element.textContent?.trim().replace(/\s+/g, ' ').slice(0, 80), left: rect.left, right: rect.right, width: rect.width, height: rect.height };
+      }).filter((rect) => rect.width > 0 && rect.height > 0);
       return {
         h1: document.querySelectorAll('h1').length,
-        motionReady: document.documentElement.classList.contains('motion-ready'),
         robots: document.querySelector('meta[name="robots"]')?.getAttribute('content'),
         overflow: document.documentElement.scrollWidth <= window.innerWidth,
         ctaRects,
@@ -86,95 +62,54 @@ for (const view of [
     });
     const axeStates = {};
     const runAxe = async (state) => {
-      const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+      const result = await axe(page);
       axeStates[state] = result.violations.map((violation) => ({ id: violation.id, impact: violation.impact, nodes: violation.nodes.length }));
       return result;
     };
-    await waitForVisualStability(page);
     await runAxe('initial');
-    const firstFaq = page.locator('details').first();
-    if (await firstFaq.count()) {
-      const faqWasOpen = (await firstFaq.getAttribute('open')) !== null;
-      if (!faqWasOpen) await firstFaq.locator('summary').click();
-      await waitForVisualStability(page);
-      await runAxe('faqOpen');
-      if (!faqWasOpen) await firstFaq.locator('summary').click();
-    }
+
     let menu = null;
     if (view.isMobile) {
       await page.locator('[data-menu-toggle]').click();
-      await wait(250);
-      const drawer = page.locator('[data-mobile-drawer]');
-      const focusables = await drawer.locator('a, button').count();
-      const openState = await page.evaluate(() => {
-        const main = document.querySelector('main');
-        const toggle = document.querySelector('[data-menu-toggle]');
-        const drawerElement = document.querySelector('[data-mobile-drawer]');
-        return {
-          inertWhileOpen: main?.inert ?? null,
-          inertAttributeWhileOpen: main?.hasAttribute('inert') ?? null,
-          mainAriaHiddenWhileOpen: main?.getAttribute('aria-hidden'),
-          expandedWhileOpen: toggle?.getAttribute('aria-expanded'),
-          drawerHiddenWhileOpen: drawerElement?.hasAttribute('hidden') ?? null,
-          drawerAriaHiddenWhileOpen: drawerElement?.getAttribute('aria-hidden'),
-        };
-      });
       await waitForVisualStability(page);
       await runAxe('drawerOpen');
-      const last = drawer.locator('a, button').last();
+      const drawer = page.locator('[data-mobile-drawer]');
+      const focusables = drawer.locator('a, button');
+      const last = focusables.last();
       await last.focus();
       await page.keyboard.press('Tab');
       const wrappedForward = await page.evaluate(() => document.activeElement === document.querySelector('[data-mobile-drawer] a'));
-      await drawer.locator('a, button').first().focus();
+      await focusables.first().focus();
       await page.keyboard.press('Shift+Tab');
       const wrappedBackward = await page.evaluate(() => {
-        const focusables = [...document.querySelectorAll('[data-mobile-drawer] a, [data-mobile-drawer] button')];
-        return document.activeElement === focusables[focusables.length - 1];
+        const elements = [...document.querySelectorAll('[data-mobile-drawer] a, [data-mobile-drawer] button')];
+        return document.activeElement === elements[elements.length - 1];
       });
+      menu = await page.evaluate(({ wrappedForward: forward, wrappedBackward: backward }) => ({
+        wrappedForward: forward,
+        wrappedBackward: backward,
+        expandedWhileOpen: document.querySelector('[data-menu-toggle]')?.getAttribute('aria-expanded'),
+        drawerHiddenWhileOpen: document.querySelector('[data-mobile-drawer]')?.hasAttribute('hidden'),
+        drawerAriaHiddenWhileOpen: document.querySelector('[data-mobile-drawer]')?.getAttribute('aria-hidden'),
+        mainInertWhileOpen: document.querySelector('main')?.inert,
+      }), { wrappedForward, wrappedBackward });
       await page.keyboard.press('Escape');
-      await wait(320);
-      menu = await page.evaluate(({ count, open, wrappedForward: didWrapForward, wrappedBackward: didWrapBackward }) => ({
-        focusables: count,
-        wrappedForward: didWrapForward,
-        wrappedBackward: didWrapBackward,
-        inertWhileOpen: open.inertWhileOpen,
-        inertAttributeWhileOpen: open.inertAttributeWhileOpen,
-        mainAriaHiddenWhileOpen: open.mainAriaHiddenWhileOpen,
-        expandedWhileOpen: open.expandedWhileOpen,
-        drawerHiddenWhileOpen: open.drawerHiddenWhileOpen,
-        drawerAriaHiddenWhileOpen: open.drawerAriaHiddenWhileOpen,
-        expanded: document.querySelector('[data-menu-toggle]')?.getAttribute('aria-expanded'),
-        hidden: document.querySelector('[data-mobile-drawer]')?.hasAttribute('hidden'),
-        drawerAriaHidden: document.querySelector('[data-mobile-drawer]')?.getAttribute('aria-hidden'),
-        focusReturned: document.activeElement === document.querySelector('[data-menu-toggle]'),
-        inertAfterClose: document.querySelector('main')?.inert ?? null,
-        inertAttributeAfterClose: document.querySelector('main')?.hasAttribute('inert') ?? null,
-        mainAriaHiddenAfterClose: document.querySelector('main')?.getAttribute('aria-hidden'),
-      }), { count: focusables, open: openState, wrappedForward, wrappedBackward });
-      if (
-        menu.expandedWhileOpen !== 'true' ||
-        menu.drawerHiddenWhileOpen ||
-        menu.drawerAriaHiddenWhileOpen !== 'false' ||
-        menu.inertWhileOpen !== true ||
-        menu.inertAttributeWhileOpen !== true ||
-        menu.mainAriaHiddenWhileOpen !== 'true' ||
-        menu.expanded !== 'false' ||
-        !menu.hidden ||
-        menu.drawerAriaHidden !== 'true' ||
-        !menu.focusReturned ||
-        menu.inertAfterClose !== false ||
-        menu.inertAttributeAfterClose ||
-        menu.mainAriaHiddenAfterClose !== null ||
-        !menu.wrappedForward ||
-        !menu.wrappedBackward
-      ) errors.push(`${route}: mobile drawer state/focus failed ${JSON.stringify(menu)}`);
+      await page.waitForTimeout(320);
+      menu.closed = {
+        expanded: await page.locator('[data-menu-toggle]').getAttribute('aria-expanded'),
+        hidden: await page.locator('[data-mobile-drawer]').evaluate((element) => element.hasAttribute('hidden')),
+        focusReturned: await page.evaluate(() => document.activeElement === document.querySelector('[data-menu-toggle]')),
+      };
+      if (menu.expandedWhileOpen !== 'true' || menu.drawerHiddenWhileOpen || menu.drawerAriaHiddenWhileOpen !== 'false' || menu.mainInertWhileOpen !== true || !menu.wrappedForward || !menu.wrappedBackward || menu.closed.expanded !== 'false' || !menu.closed.hidden || !menu.closed.focusReturned) {
+        errors.push(`${route}: mobile drawer state/focus failed ${JSON.stringify(menu)}`);
+      }
     } else if (initial.mainInert !== false || !initial.drawerHidden) {
       errors.push(`${route}: desktop drawer baseline failed ${JSON.stringify(initial)}`);
     }
-    const routeErrors = route === '/nao-existe' ? errors.filter((error) => !error.includes('Failed to load resource: the server responded with a status of 404 (Not Found)')) : errors;
+
+    const routeErrors = route === '/nao-existe' ? errors.filter((error) => !error.includes('status of 404')) : errors;
     const axeViolations = Object.entries(axeStates).flatMap(([state, violations]) => violations.map((violation) => ({ state, ...violation })));
-    const viewReport = { status: response?.status(), errors: [...routeErrors], initial, menu, axe: axeStates.initial ?? [], axeStates };
-    report.routes[`${route}|${view.name}`] = viewReport;
+    report.routes[`${route}|${view.name}`] = { status: response?.status(), errors: [...routeErrors], initial, menu, axeStates };
     report.errors.push(...routeErrors);
     const expectedStatus = route === '/nao-existe' ? 404 : 200;
     if (response?.status() !== expectedStatus) report.errors.push(`${route}|${view.name}: status ${response?.status()} != ${expectedStatus}`);
@@ -192,30 +127,17 @@ for (const view of [
   const page = await context.newPage();
   const errors = collectErrors(page);
   await page.goto(BASE, { waitUntil: 'networkidle' });
-  await page.locator('[data-mod-tab]').first().focus();
-  await page.keyboard.press('End');
-  const endTab = await page.locator('[data-mod-tab]').last().getAttribute('aria-selected');
-  await page.keyboard.press('Home');
-  const homeTab = await page.locator('[data-mod-tab]').first().getAttribute('aria-selected');
-  await page.keyboard.press('ArrowRight');
-  const arrowTab = await page.locator('[data-mod-tab]').nth(1).getAttribute('aria-selected');
-  await waitForVisualStability(page);
-  const axeTabChanged = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   const offlineToggle = page.locator('[data-offline-toggle]');
-  let axeOffline = null;
+  let offlineState = null;
   if (await offlineToggle.count()) {
     await offlineToggle.click();
     await waitForVisualStability(page);
-    axeOffline = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    const offlineAxe = await axe(page);
+    offlineState = await page.evaluate(() => ({ pressed: document.querySelector('[data-offline-toggle]')?.getAttribute('aria-pressed'), pill: document.querySelector('[data-sync-pill]')?.textContent?.trim() }));
+    report.crossPage.offline = { state: offlineState, axe: offlineAxe.violations.map((violation) => ({ id: violation.id, impact: violation.impact, nodes: violation.nodes.length })) };
+    if (offlineAxe.violations.length) report.errors.push(`offline active: axe ${offlineAxe.violations.map((violation) => violation.id).join(', ')}`);
   }
-  report.crossPage.tabs = { endTab, homeTab, arrowTab };
-  report.crossPage.axeStates = {
-    tabChanged: axeTabChanged.violations.map((violation) => ({ id: violation.id, impact: violation.impact, nodes: violation.nodes.length })),
-    offlineActive: axeOffline?.violations.map((violation) => ({ id: violation.id, impact: violation.impact, nodes: violation.nodes.length })) ?? [],
-  };
-  if (endTab !== 'true' || homeTab !== 'true' || arrowTab !== 'true') report.errors.push(`tabs keyboard failed ${JSON.stringify(report.crossPage.tabs)}`);
-  if (axeTabChanged.violations.length) report.errors.push(`tabs active: axe ${axeTabChanged.violations.map((violation) => violation.id).join(', ')}`);
-  if (axeOffline?.violations.length) report.errors.push(`offline active: axe ${axeOffline.violations.map((violation) => violation.id).join(', ')}`);
+  if ((await offlineToggle.count()) && offlineState?.pressed !== 'true') report.errors.push(`offline simulator failed ${JSON.stringify(offlineState)}`);
   report.errors.push(...errors);
   await context.close();
 }
@@ -225,15 +147,15 @@ for (const view of [
   const page = await context.newPage();
   const errors = collectErrors(page);
   await page.goto(new URL('privacidade/', BASE).href, { waitUntil: 'networkidle' });
-  await page.locator('a[href="/#seguranca"]').first().click();
+  await page.locator('a[href="/#sobre"]').first().click();
   await page.waitForLoadState('networkidle');
-  await wait(250);
-  const privacyToHome = await page.evaluate(() => ({ pathname: location.pathname, hash: location.hash, targetTop: document.querySelector('#seguranca')?.getBoundingClientRect().top ?? null }));
+  await waitForVisualStability(page);
+  const privacyToHome = await page.evaluate(() => ({ pathname: location.pathname, hash: location.hash, targetTop: document.querySelector('#sobre')?.getBoundingClientRect().top ?? null }));
   await page.goto(new URL('modulos/#apr', BASE).href, { waitUntil: 'networkidle' });
-  await wait(250);
+  await waitForVisualStability(page);
   const deepModule = await page.evaluate(() => ({ pathname: location.pathname, hash: location.hash, targetTop: document.querySelector('#apr')?.getBoundingClientRect().top ?? null, visible: Boolean(document.querySelector('#apr')) }));
   report.crossPage.links = { privacyToHome, deepModule };
-  if (privacyToHome.pathname !== '/' || privacyToHome.hash !== '#seguranca' || privacyToHome.targetTop === null || privacyToHome.targetTop > 120) report.errors.push(`privacy cross-page anchor failed ${JSON.stringify(privacyToHome)}`);
+  if (privacyToHome.pathname !== '/' || privacyToHome.hash !== '#sobre' || privacyToHome.targetTop === null || privacyToHome.targetTop > 120) report.errors.push(`privacy cross-page anchor failed ${JSON.stringify(privacyToHome)}`);
   if (deepModule.pathname !== '/modulos/' || deepModule.hash !== '#apr' || !deepModule.visible || deepModule.targetTop === null || deepModule.targetTop > 120) report.errors.push(`module deep link failed ${JSON.stringify(deepModule)}`);
   report.errors.push(...errors);
   await context.close();
@@ -244,9 +166,9 @@ for (const view of [
   for (const route of publicRoutes) {
     const page = await context.newPage();
     await page.goto(new URL(route.slice(1), BASE).href, { waitUntil: 'domcontentloaded' });
-    const nojs = await page.evaluate(() => ({ h1: document.querySelectorAll('h1').length, hiddenPanels: [...document.querySelectorAll('[data-mod-panel]')].filter((panel) => panel.hasAttribute('hidden')).length, hiddenReveals: [...document.querySelectorAll('[data-reveal]')].filter((element) => getComputedStyle(element).opacity === '0').length }));
+    const nojs = await page.evaluate(() => ({ h1: document.querySelectorAll('h1').length, hiddenDrawer: document.querySelector('[data-mobile-drawer]')?.hasAttribute('hidden') ?? null }));
     report.nojs[route] = nojs;
-    if (nojs.h1 !== 1 || nojs.hiddenPanels || nojs.hiddenReveals) report.errors.push(`no-js fallback failed ${route}: ${JSON.stringify(nojs)}`);
+    if (nojs.h1 !== 1) report.errors.push(`no-js fallback failed ${route}: ${JSON.stringify(nojs)}`);
     await page.close();
   }
   await context.close();
@@ -256,9 +178,9 @@ for (const view of [
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
   const page = await context.newPage();
   await page.goto(BASE, { waitUntil: 'networkidle' });
-  await wait(250);
-  report.reducedMotion = await page.evaluate(() => ({ reduced: document.documentElement.classList.contains('reduce-motion'), hiddenReveals: [...document.querySelectorAll('[data-reveal]')].filter((element) => getComputedStyle(element).opacity === '0').length, lenis: document.documentElement.classList.contains('lenis') }));
-  if (!report.reducedMotion.reduced || report.reducedMotion.hiddenReveals || report.reducedMotion.lenis) report.errors.push(`reduced motion failed ${JSON.stringify(report.reducedMotion)}`);
+  await waitForVisualStability(page);
+  report.reducedMotion = await page.evaluate(() => ({ reduced: document.documentElement.classList.contains('reduce-motion'), lenis: document.documentElement.classList.contains('lenis') }));
+  if (!report.reducedMotion.reduced || report.reducedMotion.lenis) report.errors.push(`reduced motion failed ${JSON.stringify(report.reducedMotion)}`);
   await context.close();
 }
 

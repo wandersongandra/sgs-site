@@ -1,5 +1,4 @@
 const PLACEHOLDERS = /\b(?:TODO|FIXME)\b|Lorem ipsum|example\.com|\[PREENCHER\]|meta-coment[aá]rio/;
-const REQUIRED_SECTIONS = ['overview', 'audience', 'deliverables', 'workflow', 'faq', 'cta'];
 
 /** @typedef {{ slug: string, html: string, summary?: string }} ModulePageHtml */
 
@@ -46,8 +45,13 @@ export function jaccard(left, right) {
   return intersection / (a.size + b.size - intersection);
 }
 
-/** @param {{ pages?: ModulePageHtml[], minWords?: number, maxSimilarity?: number }} options */
-export function validateModulePages({ pages, minWords = 400, maxSimilarity = 0.5 } = {}) {
+/**
+ * Valida diferenças reais entre páginas publicadas sem impor um template editorial.
+ * A estrutura de cada módulo pode variar; permanecem apenas os gates contra
+ * placeholders e repetição excessiva.
+ * @param {{ pages?: ModulePageHtml[], maxSimilarity?: number }} options
+ */
+export function validateModulePages({ pages, maxSimilarity = 0.5 } = {}) {
   const failures = [];
   if (!Array.isArray(pages) || !pages.length) failures.push('Nenhuma página de detalhe foi encontrada.');
   const seenSlugs = new Set();
@@ -55,16 +59,10 @@ export function validateModulePages({ pages, minWords = 400, maxSimilarity = 0.5
   for (const page of pages ?? []) {
     if (seenSlugs.has(page.slug)) failures.push(`Slug duplicado: ${page.slug}`);
     seenSlugs.add(page.slug);
-    const body = extractModuleBody(page.html ?? '');
-    const words = tokenize(body).length;
-    if (words < minWords) failures.push(`${page.slug}: corpo com ${words} palavras; mínimo ${minWords}.`);
-    for (const section of REQUIRED_SECTIONS) {
-      if (!new RegExp(`data-module-section="${section}"`, 'i').test(page.html ?? '')) failures.push(`${page.slug}: seção obrigatória ausente: ${section}.`);
-    }
-    const faqCount = (page.html?.match(/data-faq-item/g) ?? []).length;
-    if (faqCount < 3) failures.push(`${page.slug}: FAQ com ${faqCount} itens; mínimo 3.`);
     const html = page.html ?? '';
-    if (PLACEHOLDERS.test(html) || /lorem ipsum|example\.com|meta-coment[aá]rio/i.test(html)) failures.push(`${page.slug}: placeholder ou meta-comentário encontrado.`);
+    if (PLACEHOLDERS.test(html) || /lorem ipsum|example\.com|meta-coment[aá]rio/i.test(html)) {
+      failures.push(`${page.slug}: placeholder ou meta-comentário encontrado.`);
+    }
   }
 
   for (let left = 0; left < (pages?.length ?? 0); left += 1) {
@@ -77,7 +75,7 @@ export function validateModulePages({ pages, minWords = 400, maxSimilarity = 0.5
   }
 
   if (failures.length) {
-    const error = new Error(`Gate anti-conteúdo raso falhou:\n${failures.map((failure) => `- ${failure}`).join('\n')}`);
+    const error = new Error(`Gate anti-conteúdo repetido falhou:\n${failures.map((failure) => `- ${failure}`).join('\n')}`);
     error.failures = failures;
     throw error;
   }

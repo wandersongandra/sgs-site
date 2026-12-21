@@ -16,7 +16,7 @@
 
 Além da regra ampla de preview, o `_headers` contém regras específicas para `https://:project.pages.dev/*` e `https://:version.:project.pages.dev/*`. Elas removem (`! X-Robots-Tag`) uma eventual herança e aplicam `noindex, nofollow` às URLs pages.dev, inclusive quando um build indexável é gerado para validação local.
 
-`style-src` mantém `'unsafe-inline'` porque o Astro injeta CSS inline e o GSAP escreve estilos inline; o site não recebe entrada de usuário.
+`style-src` mantém `'unsafe-inline'` porque o Astro injeta CSS inline; o site não recebe entrada de usuário e não usa biblioteca de motion que escreva transformações inline.
 
 ### HSTS e precedência do edge
 

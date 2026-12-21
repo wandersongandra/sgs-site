@@ -3,20 +3,19 @@ export const site = {
   shortName: 'SGS',
   title: 'SGS Segurança | Gestão de Segurança do Trabalho',
   description:
-    'Sistema para gestão de Segurança e Saúde do Trabalho: análise de risco, permissão de trabalho, checklists, documentos, treinamentos, exames e indicadores — com uso em campo e Sophie IA.',
+    'Sistema para contratadas que precisam entregar APR, PT e registros de treinamento antes de iniciar um serviço em uma planta ou obra.',
   locale: 'pt-BR',
   canonicalUrl: 'https://sgsseguranca.com.br',
   url: 'https://sgsseguranca.com.br',
   appUrl: 'https://app.sgsseguranca.com.br',
-  appLoginUrl: 'https://app.sgsseguranca.com.br/login',
   controllerName: 'Gandra Tecnologia',
   supportEmail: 'suporte@sgsseguranca.com.br',
   whatsapp: '553186937268',
-  whatsappDisplay: '(31) 8693-7268',
+  whatsappDisplay: '(31) 98693-7268',
   whatsappIsPlaceholder: false,
   whatsappDefaultMessage: 'Olá! Quero conhecer o SGS Segurança.',
-  plansLabel: 'Planos sob consulta',
-  contentUpdatedAt: '2026-12-18',
+  availabilityNotice: 'O SGS está em testes e ainda não está à venda.',
+  contentUpdatedAt: '2026-12-21',
   contentUpdatedLabel: '18 de dezembro de 2026',
 } as const;
 
@@ -35,23 +34,17 @@ export const edgePolicy = {
 } as const;
 
 export const homeNavigation = [
-  { id: 'produto', label: 'Produto' },
-  { id: 'perfis', label: 'Para quem é' },
-  { id: 'modulos', label: 'Módulos' },
+  { id: 'fluxo', label: 'APR e PT' },
   { id: 'offline', label: 'Offline' },
-  { id: 'sophie', label: 'Sophie IA' },
-  { id: 'seguranca', label: 'Segurança' },
-  { id: 'perguntas', label: 'Perguntas' },
+  { id: 'modulos', label: 'Módulos' },
+  { id: 'sobre', label: 'Sobre o SGS' },
 ] as const;
 
 export const footerSectionLinks = [
-  { id: 'produto', label: 'O problema' },
-  { id: 'perfis', label: 'Para quem é' },
-  { id: 'modulos', label: '22 módulos' },
+  { id: 'fluxo', label: 'APR e PT' },
   { id: 'offline', label: 'Modo offline' },
-  { id: 'sophie', label: 'Sophie IA' },
-  { id: 'seguranca', label: 'Segurança e LGPD' },
-  { id: 'perguntas', label: 'Perguntas frequentes' },
+  { id: 'modulos', label: '22 módulos' },
+  { id: 'sobre', label: 'Sobre o SGS' },
 ] as const;
 
 export const footerPageLinks = [

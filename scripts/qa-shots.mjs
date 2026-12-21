@@ -35,6 +35,7 @@ for (const view of [
   { name: 'desktop', viewport: { width: 1440, height: 900 }, context: {} },
   { name: 'tablet', viewport: { width: 768, height: 900 }, context: {} },
   { name: 'mobile', viewport: { width: 390, height: 844 }, context: { isMobile: true, hasTouch: true } },
+  { name: 'mobile-360', viewport: { width: 360, height: 844 }, context: { isMobile: true, hasTouch: true } },
 ]) {
   const context = await browser.newContext({ ...view.context, viewport: view.viewport, deviceScaleFactor: 1 });
   const page = await context.newPage();

@@ -1,13 +1,9 @@
 ---
-import '@fontsource-variable/plus-jakarta-sans/wght.css';
 import '@fontsource-variable/archivo/wdth.css';
-import '@fontsource-variable/jetbrains-mono/wght.css';
 import '../styles/global.css';
 import { site } from '../data/site';
 import { allModules } from '../data/modules';
-import { faqs } from '../data/content';
 import type { JsonLd } from '../data/site';
-import fontBody from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url';
 import fontDisplay from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
 
 interface Props {
@@ -19,7 +15,6 @@ interface Props {
   canonicalPath?: string;
   path?: string;
   jsonLd?: JsonLd | readonly JsonLd[];
-  motionMode?: 'full' | 'lite' | 'none';
 }
 
 const {
@@ -29,7 +24,6 @@ const {
   canonicalPath,
   path,
   jsonLd,
-  motionMode = 'none',
 } = Astro.props;
 const isCloudflarePages = import.meta.env.CF_PAGES === '1' || import.meta.env.CF_PAGES === 'true';
 const pagesBranch = import.meta.env.CF_PAGES_BRANCH?.trim();
@@ -49,11 +43,11 @@ const homeJsonLd: JsonLd = {
       url: `${site.url}/`,
       logo: new URL('/icon-512.png', site.url).href,
       email: site.supportEmail,
-      parentOrganization: { '@type': 'Organization', name: site.controllerName },
+      creator: { '@type': 'Organization', name: 'Gandra Tecnologia' },
       contactPoint: {
         '@type': 'ContactPoint',
         contactType: 'sales',
-        telephone: '+55-31-8693-7268',
+        telephone: '+55-31-98693-7268',
         availableLanguage: 'pt-BR',
       },
     },
@@ -78,16 +72,6 @@ const homeJsonLd: JsonLd = {
       featureList,
       publisher: { '@id': `${site.url}/#org` },
     },
-    {
-      '@type': 'FAQPage',
-      '@id': `${site.url}/#faq`,
-      inLanguage: 'pt-BR',
-      mainEntity: faqs.map((f) => ({
-        '@type': 'Question',
-        name: f.q,
-        acceptedAnswer: { '@type': 'Answer', text: f.a },
-      })),
-    },
   ],
 };
 const structuredData = jsonLd ?? homeJsonLd;
@@ -103,10 +87,9 @@ const structuredDataHtml = JSON.stringify(structuredData).replace(/</g, '\\u003c
     <meta name="description" content={description} />
     <meta name="robots" content={isIndexable ? 'index, follow' : 'noindex, nofollow'} />
     {canonical && <link rel="canonical" href={canonical} />}
-    <meta name="theme-color" content="#07223B" />
+    <meta name="theme-color" content="#1D5B8D" />
     <meta name="color-scheme" content="light" />
     <link rel="preload" href={fontDisplay} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={fontBody} as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href="/logo-sgs-mark.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
@@ -120,7 +103,7 @@ const structuredDataHtml = JSON.stringify(structuredData).replace(/</g, '\\u003c
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="SGS Segurança: gestão de Segurança e Saúde do Trabalho" />
+    <meta property="og:image:alt" content="Primeira página de uma Permissão de Trabalho do SGS. Documento com dados fictícios." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
@@ -141,13 +124,5 @@ const structuredDataHtml = JSON.stringify(structuredData).replace(/</g, '\\u003c
       import { initSiteInteractions } from '../scripts/site-interactions';
       initSiteInteractions();
     </script>
-    {motionMode === 'full' && <script>
-      import { initFullMotion } from '../scripts/motion';
-      initFullMotion();
-    </script>}
-    {motionMode === 'lite' && <script>
-      import { initLiteMotion } from '../scripts/motion-lite';
-      initLiteMotion();
-    </script>}
   </body>
 </html>

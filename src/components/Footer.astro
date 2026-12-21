@@ -14,7 +14,7 @@ const wa = whatsappUrl();
           <span class="brand-text"><strong>SGS</strong><span>Segurança</span></span>
         </a>
         <p class="footer-desc">
-          Gestão integrada de Segurança e Saúde do Trabalho desenvolvida pela Gandra Tecnologia.
+          APR, PT e registros de treinamento para a operação que precisa entrar preparada na planta ou na obra.
         </p>
       </div>
 
@@ -31,15 +31,14 @@ const wa = whatsappUrl();
         <ul class="footer-links">
           <li><a href={wa} target="_blank" rel="noopener noreferrer">WhatsApp: {site.whatsappDisplay}</a></li>
           <li><a href={`mailto:${site.supportEmail}`}>Suporte: {site.supportEmail}</a></li>
-          <li><a href={site.appLoginUrl} target="_blank" rel="noopener noreferrer">Aplicativo: app.sgsseguranca.com.br</a></li>
-          <li><span>{site.plansLabel}</span></li>
+          <li><span>{site.availabilityNotice}</span></li>
         </ul>
       </div>
     </div>
 
     <div class="footer-bottom">
-      <span>© {new Date().getFullYear()} {site.name} — Gandra Tecnologia.</span>
-      <span>Segurança e Saúde do Trabalho</span>
+      <span>© {new Date().getFullYear()} {site.name}.</span>
+      <span>Construído por Gandra Tecnologia · Segurança e Saúde do Trabalho</span>
     </div>
   </div>
 </footer>

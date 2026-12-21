@@ -4,6 +4,8 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import Icon from '../components/Icon.astro';
+import ModuleSection from '../components/ModuleSection.astro';
+import ModuleDocument from '../components/ModuleDocument.astro';
 import { breadcrumbJsonLd, site, whatsappUrl } from '../data/site';
 import type { ModuleItem, ModulePageContent } from '../data/modules';
 
@@ -15,6 +17,26 @@ interface Props {
 const { module, page } = Astro.props;
 const canonicalPath = `/modulos/${module.slug}/`;
 const pageUrl = `${site.canonicalUrl}${canonicalPath}`;
+const sectionHeadings: Record<string, { overview: string; audience: string; deliverables: string; workflow: string }> = {
+  apr: { overview: 'A análise antes da atividade', audience: 'Quem participa da decisão', deliverables: 'O que fica registrado', workflow: 'Da análise à evidência' },
+  pt: { overview: 'A permissão que bloqueia o que falta', audience: 'Quem precisa validar', deliverables: 'O que acompanha a permissão', workflow: 'Como a PT chega à aprovação' },
+  checklists: { overview: 'A inspeção ligada à ação', audience: 'Quem executa e acompanha', deliverables: 'O que a inspeção entrega', workflow: 'Do item encontrado à tratativa' },
+  'nao-conformidades': { overview: 'A ocorrência com origem', audience: 'Quem acompanha a tratativa', deliverables: 'O que precisa permanecer ligado', workflow: 'Da ocorrência ao fechamento' },
+  treinamentos: { overview: 'Obrigações e vencimentos', audience: 'Quem consulta a situação', deliverables: 'O que fica sob controle', workflow: 'Da obrigação ao histórico' },
+  acervo: { overview: 'O lugar da evidência documental', audience: 'Quem precisa consultar', deliverables: 'Como o documento é organizado', workflow: 'Do registro à verificação' },
+  rdo: { overview: 'O registro diário da obra', audience: 'Quem preenche e acompanha', deliverables: 'O que entra no relatório', workflow: 'Da jornada ao documento' },
+};
+const headings = sectionHeadings[module.slug] ?? { overview: 'Visão geral', audience: 'Para quem é', deliverables: 'O que entra no fluxo', workflow: 'Como funciona no SGS' };
+const sectionOrders: Record<string, ('overview' | 'audience' | 'deliverables' | 'workflow')[]> = {
+  apr: ['workflow', 'overview', 'deliverables'],
+  pt: ['workflow', 'deliverables', 'overview'],
+  checklists: ['overview', 'workflow', 'deliverables'],
+  'nao-conformidades': ['workflow', 'overview', 'deliverables'],
+  treinamentos: ['deliverables', 'workflow', 'overview'],
+  acervo: ['overview', 'deliverables', 'workflow'],
+  rdo: ['workflow', 'overview', 'deliverables'],
+};
+const sectionOrder = sectionOrders[module.slug] ?? ['overview', 'audience', 'deliverables', 'workflow'];
 const breadcrumbs = [
   { label: 'Início', href: '/' },
   { label: 'Catálogo de módulos', href: '/modulos/' },
@@ -33,33 +55,21 @@ const jsonLd = [
     about: { '@id': `${site.canonicalUrl}/#app` },
   },
   { '@context': 'https://schema.org', ...breadcrumbJsonLd(breadcrumbs) },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    '@id': `${pageUrl}#faq`,
-    isPartOf: { '@id': `${site.canonicalUrl}/#site` },
-    mainEntity: page.faq.map((faq) => ({
-      '@type': 'Question',
-      name: faq.q,
-      acceptedAnswer: { '@type': 'Answer', text: faq.a },
-    })),
-  },
 ];
 const wa = whatsappUrl(`Olá! Quero conhecer o módulo ${module.full} do SGS Segurança.`);
 ---
 
-<BaseLayout title={`${module.full} | SGS Segurança`} description={page.metaDescription} canonicalPath={canonicalPath} jsonLd={jsonLd} motionMode="lite">
+<BaseLayout title={`${module.full} | SGS Segurança`} description={page.metaDescription} canonicalPath={canonicalPath} jsonLd={jsonLd}>
   <Header />
   <main id="conteudo" tabindex="-1" class="module-page">
     <div class="container module-shell">
       <Breadcrumbs items={breadcrumbs} />
-      <article class="module-article" data-module-detail data-module-slug={module.slug}>
+      <article class:list={['module-article', `module-article--${module.slug}`]} data-module-detail data-module-slug={module.slug}>
         <header class="module-detail-hero" data-module-section="overview">
           <div class="module-detail-hero-copy">
             <span class="sec-label">{page.eyebrow}</span>
             <div class="module-detail-title-row">
               <span class="mod-icon-sq" aria-hidden="true"><Icon name={module.icon} size={24} /></span>
-              <span class={`module-status module-status--${module.statusTone}`} aria-label={`Status do módulo: ${module.status}`}>{module.status}</span>
             </div>
             <h1>{module.full}</h1>
             {module.name !== module.full && <p class="module-detail-short">{module.name}</p>}
@@ -67,52 +77,13 @@ const wa = whatsappUrl(`Olá! Quero conhecer o módulo ${module.full} do SGS Seg
           </div>
         </header>
 
+        <ModuleDocument document={page.document} rule={page.rule} />
+
         <div class="module-body" data-thin-body>
-          <section data-module-section="overview" aria-labelledby="module-overview-title" data-reveal>
-            <h2 id="module-overview-title">Visão geral</h2>
-            {page.intro.map((paragraph) => <p>{paragraph}</p>)}
-          </section>
-
-          <section data-module-section="audience" aria-labelledby="module-audience-title" data-reveal>
-            <h2 id="module-audience-title">Para quem é</h2>
-            <ul class="module-bullet-list">
-              {page.audience.map((item) => <li>{item}</li>)}
-            </ul>
-          </section>
-
-          <section data-module-section="deliverables" aria-labelledby="module-deliverables-title" data-reveal>
-            <h2 id="module-deliverables-title">O que entra no fluxo</h2>
-            <ul class="module-bullet-list">
-              {page.deliverables.map((item) => <li>{item}</li>)}
-            </ul>
-          </section>
-
-          <section data-module-section="workflow" aria-labelledby="module-workflow-title" data-reveal>
-            <h2 id="module-workflow-title">Como funciona no SGS</h2>
-            <ol class="module-workflow">
-              {page.workflow.map((step) => (
-                <li>
-                  <h3>{step.title}</h3>
-                  <p>{step.text}</p>
-                </li>
-              ))}
-            </ol>
-          </section>
-
-          <section data-module-section="faq" aria-labelledby="module-faq-title" data-reveal>
-            <h2 id="module-faq-title">Perguntas frequentes</h2>
-            <div class="module-faq-list">
-              {page.faq.map((faq) => (
-                <details data-faq-item>
-                  <summary>{faq.q}</summary>
-                  <p>{faq.a}</p>
-                </details>
-              ))}
-            </div>
-          </section>
+          {sectionOrder.map((kind) => <ModuleSection kind={kind} page={page} heading={headings[kind]} />)}
         </div>
 
-        <section class="module-cta" data-module-section="cta" aria-labelledby="module-cta-title" data-reveal>
+        <section class="module-cta" data-module-section="cta" aria-labelledby="module-cta-title">
           <h2 id="module-cta-title">Leve esse fluxo para sua operação</h2>
           <p>{page.cta}</p>
           <a class="btn btn--wa" href={wa} target="_blank" rel="noopener noreferrer">Falar sobre o módulo</a>

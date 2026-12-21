@@ -8,13 +8,13 @@ import { offlineCaps } from '../data/content';
       <span class="sec-label">Modo campo no navegador</span>
       <h2 class="sec-title">Sem internet na obra? O registro não para.</h2>
       <p class="sec-lead sec-lead--flush">
-        Nos módulos de campo preparados, o técnico continua preenchendo no celular mesmo sem sinal e o sistema sincroniza quando a conexão voltar.
+        APR, PT e checklists têm suporte offline com limites claros. O que exige servidor fica indicado antes de você sair para o campo.
       </p>
 
       <ul class="clean-list">
         {offlineCaps.map((cap) => (
           <li>
-            <Icon name="check-circle" size={19} />
+            <Icon name={cap.offlineForm ? 'check-circle' : 'wifi-off'} size={19} />
             <div>
               <strong>{cap.name}</strong>
               <span>{cap.status}</span>
@@ -33,7 +33,7 @@ import { offlineCaps } from '../data/content';
       <div class="sync-head">
         <div>
           <strong class="sync-title">Fila de campo · Celular</strong>
-          <span class="sync-sub" data-sync-sub>Conexão ativa com app.sgsseguranca.com.br</span>
+          <span class="sync-sub" data-sync-sub>Conexão ativa</span>
         </div>
         <span class="sync-pill" data-sync-pill aria-live="polite">Online · Sincronizado</span>
       </div>
@@ -42,21 +42,21 @@ import { offlineCaps } from '../data/content';
         <div class="sync-row">
           <div>
             <strong>APR · Trabalho em altura</strong>
-            <span>Galpão 02 · Com fotos</span>
+            <span>Galpão 02 · Falta foto e assinatura</span>
           </div>
           <span class="sync-state" data-sync-state>Enviado</span>
         </div>
         <div class="sync-row">
           <div>
             <strong>PT · Serviço a quente</strong>
-            <span>Caldeiraria · Assinaturas</span>
+            <span>Caldeiraria · Falta foto e assinatura</span>
           </div>
           <span class="sync-state" data-sync-state>Enviado</span>
         </div>
         <div class="sync-row">
           <div>
-            <strong>Checklist + Não conformidade</strong>
-            <span>Inspeção de campo · Ação aberta</span>
+            <strong>Checklist · Inspeção de campo</strong>
+            <span>Inspeção de campo · Com fotos</span>
           </div>
           <span class="sync-state" data-sync-state>Enviado</span>
         </div>

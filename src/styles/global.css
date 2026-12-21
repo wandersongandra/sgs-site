@@ -431,6 +431,11 @@ h1, h2, h3, h4 {
   max-width: 640px;
   font-weight: 400;
 }
+.hero-stage-note {
+  margin: -20px 0 0;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.86rem;
+}
 .hero-inline-features {
   margin-top: 38px;
   display: flex;
@@ -915,6 +920,14 @@ h1, h2, h3, h4 {
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+.chat-note {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 .chat-msg {
   max-width: 88%;

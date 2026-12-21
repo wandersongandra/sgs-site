@@ -199,10 +199,10 @@ export function initSiteInteractions(): void {
     syncCard?.classList.toggle('is-offline', goingOffline);
     if (offlineLabel) offlineLabel.textContent = goingOffline ? 'Restaurar conexão' : 'Simular sem internet';
     if (syncPill) syncPill.textContent = goingOffline ? 'Sem internet · Fila local (3)' : 'Online · Sincronizado';
-    if (syncSub) syncSub.textContent = goingOffline ? 'Gravando no navegador do aparelho' : 'Conexão ativa com app.sgsseguranca.com.br';
+    if (syncSub) syncSub.textContent = goingOffline ? 'Gravando no navegador do aparelho' : 'Conexão ativa';
     if (syncFooter) {
       syncFooter.textContent = goingOffline
-        ? 'APR, PT, checklists e não conformidades continuam sendo salvos no aparelho e sobem assim que o sinal voltar.'
+        ? 'APR e PT ficam salvos como formulário; fotos, anexos, assinaturas e etapas finais aguardam conexão. Checklists podem incluir fotos até o limite do aparelho.'
         : 'Todos os registros de campo estão sincronizados com o painel do escritório.';
     }
     syncStates.forEach((element) => {

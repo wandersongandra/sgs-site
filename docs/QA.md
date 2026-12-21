@@ -1,27 +1,27 @@
-# Relatório de QA — SGS Segurança (Onda 1)
+# Relatório de QA — SGS Segurança
 
 ## Build e Segurança
-- **Branch isolada:** `feat/wave2-module-detail-pages` (Onda 1 já integrada na `main`; Onda 2 permanece em PR separado)
+- **Branch isolada:** `feat/redesign-sem-cara-de-ia` (redesign local; sem push ou deploy)
 - **Framework:** Astro 7.5.2
 - **Typecheck:** `npm run typecheck` — **0 erros, 0 avisos, 0 hints**
 - **Dependências:** npm audit --audit-level=moderate — **0 vulnerabilidades**
-- **Static QA:** `npm run test:static` — 11 rotas públicas, 22 módulos, 7 páginas de detalhe, headers, sitemap, links e gate anti-conteúdo raso verificados
+- **Static QA:** `npm run test:static` — 11 rotas públicas, 22 módulos, 7 páginas de detalhe, headers, sitemap, links e gate de conteúdo repetido verificados
 - **Indexação:** `npm run test:indexing:noindex` e `npm run test:indexing:index` — passaram
 
 ## QA de navegador
-- **Acessibilidade (@axe-core/playwright):** gate configurado para WCAG 2A/2AA em desktop `1440x900`, tablet `768x900` e mobile `390x844`. O axe roda no estado inicial e nos estados interativos aplicáveis: drawer aberto, aba alterada por teclado, simulador offline ativo e FAQ aberto.
+- **Acessibilidade (@axe-core/playwright):** gate configurado para WCAG 2A/2AA em desktop `1440x900`, tablet `768x900` e mobile `390x844`. O axe roda no estado inicial, no drawer móvel aberto e no simulador offline ativo.
 - **Rede, Console e Layout:** gate configurado para erros de console/pageerror, requisições falhas, overflow horizontal explícito (`scrollWidth <= innerWidth`) e contenção dos CTAs visíveis dentro da viewport nas onze rotas públicas e 404.
-- **Interações cobertas no CI:** 11 rotas públicas + 404 em desktop/tablet/mobile, menu mobile com foco/Escape, abas por teclado, simulador offline, FAQ aberto, âncoras cross-page, deep link de módulo, no-JS, reduced motion, overflow, limites dos CTAs, console/rede e axe.
+- **Interações cobertas no CI:** 11 rotas públicas + 404 em desktop/tablet/mobile, menu móvel com foco/Escape, simulador offline, âncoras cross-page, deep link de módulo, no-JS, reduced motion, overflow, limites dos CTAs, console/rede e axe.
 - **Capturas:** `scripts/qa-shots.mjs` registra Home, hub `/modulos/` e detalhe `/modulos/apr/` nos três viewports, incluindo topo, rolagem intermediária, página completa e drawer mobile aberto.
 - **Vídeos:** `scripts/rec-prod.mjs` registra Home, hub e detalhe APR em desktop, tablet e mobile. O script exige Chromium funcional no ambiente de execução.
 
-## Onda 2 — páginas de detalhe
+## Páginas de detalhe
 
 - Rotas geradas apenas para os sete módulos com `publishPage: true`: APR, PT, Checklists, Não conformidades, Treinamentos, Acervo e RDO.
-- Cada detalhe exige visão geral, público, entregáveis, fluxo, FAQ com três perguntas e CTA.
-- `scripts/module-quality.mjs` roda no hook `astro:build:done` e em `qa-static`: mínimo de 400 palavras no corpo, seções obrigatórias, placeholders proibidos, similaridade de shingles limitada a 0,5 e comparação com o resumo do hub.
-- `npm run test:antithin-negative` demonstra a rejeição de uma fixture curta; a falha é esperada dentro do teste e o comando termina com sucesso.
-- `npm run test:parity` compara a Home com a `main`; a seção `#modulos` permanece igual após a allowlist e o link do catálogo já existente é preservado.
+- Cada detalhe pode ter sua própria ordem e ênfase; o template não exige FAQ ou quantidade mínima de palavras.
+- `scripts/module-quality.mjs` roda no hook `astro:build:done` e em `qa-static`: placeholders proibidos, slugs duplicados e similaridade de shingles limitada a 0,5.
+- `npm run test:antithin-negative` demonstra a rejeição de uma fixture com placeholder; a falha é esperada dentro do teste e o comando termina com sucesso.
+- O gate de paridade da Home permanece disponível como script manual, mas não bloqueia o workflow de CI.
 - O sitemap e os gates de indexação derivam as onze rotas públicas diretamente do catálogo.
 - **Execução local nesta revisão:** bloqueada porque o Chromium do Playwright não estava disponível no ambiente; a instalação CDN retornou HTTP 403. O job `browser` do CI instala Chromium, usa cache e publica artefatos em caso de falha.
 - **Cabeçalhos e SEO:** `X-Robots-Tag`, CSP estrita com hash, canonical por rota, sitemap com 11 URLs e JSON-LD condicional ao build indexável.

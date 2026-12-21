@@ -6,17 +6,7 @@ export function initSiteInteractions(): void {
   const root = document.documentElement;
   const header = document.querySelector<HTMLElement>('[data-header]');
 
-  // Sticky header state and section navigation work without the motion bundle.
-  const updateHeader = () => {
-    header?.classList.toggle('is-scrolled', window.scrollY > 40);
-  };
-  updateHeader();
-  window.addEventListener('scroll', updateHeader, { passive: true });
-
-  const sectionLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-section-link]'));
-  const sectionTargets = sectionLinks
-    .map((link) => document.getElementById(link.hash.slice(1)))
-    .filter((section): section is HTMLElement => section !== null);
+  // Cross-page anchors are adjusted for the sticky header; content remains visible without JS.
   const scrollToHashTarget = () => {
     if (!window.location.hash) return;
     const targetId = decodeURIComponent(window.location.hash.slice(1));
@@ -29,21 +19,6 @@ export function initSiteInteractions(): void {
     root.style.scrollBehavior = previousBehavior;
   };
   window.setTimeout(scrollToHashTarget, 80);
-  const updateCurrentSection = () => {
-    if (!sectionLinks.length || !sectionTargets.length) return;
-    const marker = window.scrollY + Math.min(window.innerHeight * 0.35, 240);
-    let currentId = '';
-    sectionTargets.forEach((section) => {
-      if (section.getBoundingClientRect().top + window.scrollY <= marker) currentId = section.id;
-    });
-    sectionLinks.forEach((link) => {
-      if (currentId && link.hash === `#${currentId}`) link.setAttribute('aria-current', 'location');
-      else if (link.getAttribute('aria-current') !== 'page') link.removeAttribute('aria-current');
-    });
-  };
-  updateCurrentSection();
-  window.addEventListener('scroll', updateCurrentSection, { passive: true });
-  window.addEventListener('resize', updateCurrentSection);
 
   // Mobile drawer with focus containment and a progressive hidden fallback.
   const toggleBtn = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
@@ -145,44 +120,6 @@ export function initSiteInteractions(): void {
   const desktopQuery = window.matchMedia('(min-width: 1024px)');
   desktopQuery.addEventListener?.('change', () => {
     if (desktopQuery.matches && drawerOpen) setDrawer(false, false);
-  });
-
-  // Module tabs are native and expose a small event for the optional full motion layer.
-  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-mod-tab]'));
-  const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-mod-panel]'));
-  const activateTab = (id: string, focusTab = false) => {
-    let activePanel: HTMLElement | undefined;
-    tabs.forEach((tab) => {
-      const active = tab.dataset.modTab === id;
-      tab.setAttribute('aria-selected', String(active));
-      tab.tabIndex = active ? 0 : -1;
-      if (active && focusTab) tab.focus();
-    });
-    panels.forEach((panel) => {
-      const active = panel.dataset.modPanel === id;
-      panel.hidden = !active;
-      panel.setAttribute('aria-hidden', String(!active));
-      if (active) activePanel = panel;
-    });
-    if (activePanel) document.dispatchEvent(new CustomEvent('sgs:tab-change', { detail: { panel: activePanel } }));
-  };
-  const initialTab = tabs.find((tab) => tab.getAttribute('aria-selected') === 'true') ?? tabs[0];
-  if (initialTab) activateTab(initialTab.dataset.modTab || 'campo');
-  tabs.forEach((tab, index) => {
-    tab.addEventListener('click', () => activateTab(tab.dataset.modTab || 'campo'));
-    tab.addEventListener('keydown', (event) => {
-      if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
-      event.preventDefault();
-      const nextIdx =
-        event.key === 'Home'
-          ? 0
-          : event.key === 'End'
-            ? tabs.length - 1
-            : event.key === 'ArrowRight'
-              ? (index + 1) % tabs.length
-              : (index - 1 + tabs.length) % tabs.length;
-      activateTab(tabs[nextIdx].dataset.modTab || 'campo', true);
-    });
   });
 
   // Offline simulator is content state, not motion.

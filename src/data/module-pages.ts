@@ -7,6 +7,9 @@ export const modulePages: Readonly<Record<string, ModulePageContent>> = {
   apr: {
     eyebrow: 'Campo e operação',
     metaDescription: 'Conheça a APR do SGS Segurança: itens, evidências e fluxo de aprovação antes da atividade, com registro em campo.',
+    rule: 'A APR passa por três aprovações: TST, supervisor e administrador da empresa. A foto de evidência só é aceita com a localização do aparelho.',
+    ruleSource: 'apr-permissions.constants.ts:13; useAprWorkflowActions.ts:439',
+    document: { src: '/module-documents/apr-template-final-assinada-pagina-1.png', filename: 'apr-template-final-assinada.pdf', width: 1287, height: 910, alt: 'Primeira página de uma APR assinada, com dados fictícios.' },
     intro: [
       'A APR — Análise Preliminar de Risco — reúne, em um único registro, os itens da análise, as evidências e o fluxo de aprovação que antecede a atividade. No SGS, o formulário pode ser preenchido no celular sem internet; para anexar fotos, coletar assinaturas e gerar o PDF final, é preciso conexão.',
       'O foco é a decisão registrada. Cada item analisado, cada evidência anexada e cada aprovação ficam vinculados ao contexto da atividade, com clareza sobre quem validou e quando. A APR de trabalho em altura aparece no fluxo com itens, fotos e aprovação antes da atividade — o mesmo padrão que organiza as demais análises preliminares da frente de campo.',
@@ -26,7 +29,7 @@ export const modulePages: Readonly<Record<string, ModulePageContent>> = {
     workflow: [
       { title: '01 · Registre no campo', text: 'Preencha a APR no celular com os itens da análise. O formulário funciona sem internet; fotos, assinaturas e o PDF final dependem de conexão.' },
       { title: '02 · Assine e aprove', text: 'A APR passa por três aprovações: Técnico de Segurança do Trabalho (TST), Supervisor / Encarregado e Administrador da Empresa.' },
-      { title: '03 · Transforme em evidência', text: 'O registro aprovado segue para o acervo, o relatório ou a tratativa, pronto para consulta e auditoria.' },
+      { title: '03 · Transforme em evidência', text: 'A foto de evidência só é aceita com a localização do aparelho. O registro aprovado segue para o acervo, o relatório ou a tratativa, pronto para consulta e auditoria.' },
       { title: '04 · Acompanhe pendências', text: 'O Administrador da Empresa consulta pendências e conformidade na visão de indicadores, sem consolidar planilhas manualmente.' },
     ],
     faq: [
@@ -35,14 +38,18 @@ export const modulePages: Readonly<Record<string, ModulePageContent>> = {
       { q: 'O que acontece depois da aprovação?', a: 'O registro vira evidência e pode seguir para o acervo, o relatório ou a tratativa, alimentando a visão de indicadores da gestão.' },
     ],
     cta: 'O SGS está em testes e ainda não está à venda. Fale comigo no WhatsApp se quiser comentar como a APR entra na sua rotina de SST.',
-    sourceRefs: ['backend/src/modules/aprs/aprs.service.ts', 'backend/src/modules/aprs/apr-permissions.constants.ts', 'frontend/src/lib/offline-capabilities.ts'],
+    sourceRefs: ['backend/src/modules/aprs/aprs.service.ts', 'backend/src/modules/aprs/apr-permissions.constants.ts', 'frontend/app/dashboard/aprs/hooks/useAprWorkflowActions.ts', 'frontend/src/lib/offline-capabilities.ts'],
   },
   pt: {
     eyebrow: 'Campo e operação',
     metaDescription: 'Conheça a PT do SGS Segurança para organizar permissões de trabalho em altura, confinado, quente, elétrica e escavação.',
+    rule: 'A PT não é aprovada enquanto alguém da equipe tem treinamento vencido; o bloqueio identifica a pessoa e o treinamento.',
+    ruleSource: 'pts.service.ts:3027',
+    document: { src: '/module-documents/pt-template-final-pagina-1.png', filename: 'pt-template-final.pdf', width: 910, height: 1287, alt: 'Primeira página de uma Permissão de Trabalho, com dados fictícios.' },
     intro: [
       'A PT — Permissão de Trabalho — é o módulo do SGS dedicado às permissões que autorizam a execução de tarefas críticas. O escopo apresentado cobre trabalho em altura, espaço confinado, trabalho a quente, eletricidade e escavação, reunindo em um só fluxo a autorização, as evidências e a aprovação que antecedem a atividade.',
       'O formulário da PT pode ser preenchido no celular sem internet. Fotos, anexos, assinaturas e o encerramento da permissão precisam de conexão para seguir no fluxo de aprovação.',
+      'A PT não é aprovada enquanto alguém da atividade tiver treinamento vencido; o bloqueio identifica a pessoa e o treinamento. Todos os executantes precisam assinar antes da aprovação, e uma PT aprovada fica expirada depois do horário final.',
       'A PT integra a jornada do SGS: o registro pode virar evidência no acervo, em um relatório ou em uma tratativa, e aparece na visão de indicadores que ajuda o Administrador da Empresa a acompanhar pendências e conformidade. O formulário continua disponível no campo sem sinal, dentro desses limites.',
     ],
     audience: [
@@ -52,14 +59,14 @@ export const modulePages: Readonly<Record<string, ModulePageContent>> = {
     ],
     deliverables: [
       'Registro de PT dentro do conjunto de permissões apresentado: altura, confinado, quente, eletricidade e escavação.',
-      'Fotos e observações associadas ao registro de campo.',
+      'Fotos organizadas como antes, durante e depois, além das observações associadas ao registro de campo.',
       'Fluxo de aprovação e assinatura com identificação de quem validou e quando.',
       'Evidência que pode seguir para acervo, relatório ou tratativa dentro da jornada do SGS.',
     ],
     workflow: [
       { title: '01 · Escolha o contexto', text: 'Selecione o tipo de trabalho apresentado no módulo: altura, espaço confinado, quente, eletricidade ou escavação.' },
       { title: '02 · Registre no campo', text: 'Preencha o formulário no celular sem internet. Fotos, anexos, assinaturas e o encerramento da PT precisam de conexão.' },
-      { title: '03 · Valide o fluxo', text: 'A aprovação e a assinatura registram quem validou e quando, deixando a decisão legível para a operação e para a auditoria.' },
+      { title: '03 · Valide o fluxo', text: 'A aprovação bloqueia treinamento vencido e exige a assinatura de todos os executantes. O bloqueio identifica a pessoa e o treinamento; a decisão registra quem validou e quando.' },
       { title: '04 · Consulte a evidência', text: 'O registro pode entrar no acervo, em relatório ou em tratativa, e depois aparecer nos indicadores de conformidade e pendências.' },
     ],
     faq: [
@@ -73,6 +80,9 @@ export const modulePages: Readonly<Record<string, ModulePageContent>> = {
   checklists: {
     eyebrow: 'Campo e operação',
     metaDescription: 'Conheça os checklists do SGS Segurança: modelos e execuções com não conformidades e ações no fluxo de campo.',
+    rule: 'Depois de assinada, a execução não pode ser editada; qualquer correção vira uma nova revisão.',
+    ruleSource: 'checklists.service.ts:680',
+    document: { src: '/module-documents/checklist-template-final-assinado-pagina-1.png', filename: 'checklist-template-final-assinado.pdf', width: 910, height: 1287, alt: 'Primeira página de um checklist assinado, com dados fictícios.' },
     intro: [
       'O módulo de Checklists organiza a inspeção de frente em modelos e execuções. No SGS, o técnico parte de um modelo, percorre os itens no celular e registra o que encontrou, com foto e observação, vinculando não conformidades e ações ao próprio checklist.',
       'O valor está na conexão entre observação e ação. Quando um item aponta uma não conformidade, o registro pode seguir para uma ação e para o acompanhamento da tratativa, mantendo o vínculo com a inspeção que a originou. O checklist deixa de ser uma lista solta e passa a ser o ponto de partida de um ciclo rastreável.',
@@ -106,6 +116,9 @@ export const modulePages: Readonly<Record<string, ModulePageContent>> = {
   'nao-conformidades': {
     eyebrow: 'Gestão e conformidade',
     metaDescription: 'Conheça o módulo de não conformidades do SGS Segurança para registrar, acompanhar e vincular ocorrências a inspeções.',
+    rule: 'Só fecha com ação corretiva, eficácia confirmada por evidência e duas assinaturas: responsável da área e técnico/auditor de SST.',
+    ruleSource: 'nonconformity-closure.util.ts:49',
+    document: { src: '/module-documents/nc-template-final-pagina-1.png', filename: 'nc-template-final.pdf', width: 910, height: 1287, alt: 'Primeira página de uma não conformidade encerrada, com dados fictícios.' },
     intro: [
       'O módulo de Não conformidades registra o que foge do padrão, acompanha a tratativa e mantém o vínculo com a inspeção que originou a ocorrência. No SGS, cada não conformidade nasce de um contexto verificável — em geral uma inspeção de campo — e permanece conectada a ele durante todo o acompanhamento.',
       'A conexão com o campo é o centro da proposta. O técnico registra a inspeção com foto e observação no celular; o registro vira evidência e, quando aponta uma não conformidade, entra no ciclo de acompanhamento. O Administrador da Empresa passa a ver pendências e conformidade em uma visão única, em vez de procurar informação em planilhas, e o Técnico de Segurança do Trabalho (TST) consulta o histórico ligado à origem.',
@@ -134,14 +147,17 @@ export const modulePages: Readonly<Record<string, ModulePageContent>> = {
       { q: 'Como a ocorrência é fechada?', a: 'O acompanhamento se conecta ao fluxo de ações corretivas, com responsável, prazo e status até o fechamento, conforme a configuração da operação.' },
     ],
     cta: 'O SGS está em testes e ainda não está à venda. Fale comigo no WhatsApp se quiser comentar como inspeções e tratativas se conectam.',
-    sourceRefs: ['backend/src/modules/nonconformities/nonconformities.service.ts', 'frontend/src/lib/offline-capabilities.ts'],
+    sourceRefs: ['backend/src/modules/nonconformities/nonconformities.service.ts', 'backend/src/modules/nonconformities/nonconformity-closure.util.ts', 'frontend/src/lib/offline-capabilities.ts'],
   },
   treinamentos: {
     eyebrow: 'Saúde ocupacional',
     metaDescription: 'Conheça o módulo de treinamentos do SGS Segurança para acompanhar obrigações, vencimentos e certificados.',
+    rule: 'Um registro com certificado emitido não pode ser editado. A renovação cria novo registro, substitui o vencido e desbloqueia a PT.',
+    ruleSource: 'trainings.service.ts:767; training-supersession.ts',
+    document: { src: '/module-documents/certificado-treinamento-template-pagina-1.png', filename: 'certificado-treinamento-template.pdf', width: 910, height: 1287, alt: 'Primeira página de um certificado de treinamento, com dados fictícios.' },
     intro: [
       'Treinamentos é o módulo do SGS para manter obrigações, vencimentos e certificados sob controle. Na frente de Saúde ocupacional, ao lado de Exames médicos, EPI e Calendário de segurança, ele organiza a informação necessária para acompanhar as obrigações de pessoas da operação, com os vencimentos visíveis para quem precisa decidir.',
-      'A proposta é organização e acompanhamento contínuo. O Administrador da Empresa vê conformidade e pendências em um painel único; administradores organizam unidades, usuários e o acesso de cada um aos módulos; Técnicos de Segurança do Trabalho (TST) consultam histórico e documentos versionados. O módulo reúne a obrigação de treinamento, o vencimento e o certificado, e o acompanhamento dos vencimentos ajuda a antecipar o que precisa ser renovado, mantendo a informação acessível conforme o perfil de cada usuário, sem depender de planilhas separadas.',
+      'A proposta é manter a obrigação, o vencimento e o certificado ligados ao mesmo registro. Administradores organizam unidades, usuários e o acesso de cada um aos módulos; Técnicos de Segurança do Trabalho (TST) consultam o histórico e o que precisa ser renovado.',
       'Treinamentos é usado conectado ao servidor. O uso offline está disponível nos formulários de APR e PT e nas execuções de checklist, com os limites próprios de cada módulo; não conformidades exigem conexão para qualquer ação além da leitura do que já foi carregado.',
     ],
     audience: [
@@ -167,11 +183,14 @@ export const modulePages: Readonly<Record<string, ModulePageContent>> = {
       { q: 'O SGS oferece uma lista de cursos?', a: 'O módulo controla obrigações, vencimentos e certificados. Os cursos e certificados específicos são os cadastrados pela sua operação.' },
     ],
     cta: 'O SGS está em testes e ainda não está à venda. Fale comigo no WhatsApp se quiser comentar como controlar obrigações e vencimentos de treinamento.',
-    sourceRefs: ['backend/src/modules/trainings/trainings.service.ts', 'frontend/src/lib/offline-capabilities.ts'],
+    sourceRefs: ['backend/src/modules/trainings/trainings.service.ts', 'backend/src/modules/trainings/training-supersession.ts', 'frontend/src/lib/offline-capabilities.ts'],
   },
   acervo: {
     eyebrow: 'Controle de documentos',
     metaDescription: 'Conheça o acervo documental do SGS Segurança com documentos versionados, rastreabilidade e acompanhamento de pendências.',
+    rule: 'Documento finalizado ou assinado não pode ser alterado; a correção é uma nova versão. Os documentos de uma semana saem em um PDF.',
+    ruleSource: 'document-registry.service.ts:104, 786',
+    document: { src: '/module-documents/dossie-unidade-template-pagina-1.png', filename: 'dossie-unidade-template.pdf', width: 910, height: 1287, alt: 'Primeira página de um dossiê de unidade, com dados fictícios.' },
     intro: [
       'O Acervo documental é o módulo do SGS que organiza documentos com rastreabilidade e pendências. A frente de Controle de documentos reúne PDFs com versionamento, assinatura e verificação pública, e o acervo é o espaço onde a documentação da operação fica organizada, versionada e acompanhada, permitindo distinguir o que foi consultado e o que ainda está pendente.',
       'O acervo ocupa uma posição clara na jornada do SGS. Um registro feito no campo, com foto e observação, passa pela aprovação e assinatura e pode entrar no acervo, em um relatório ou em uma tratativa, pronto para auditoria. O módulo é o ponto de organização da evidência documental, conectando o que foi produzido na operação ao que precisa ser consultado e acompanhado.',
@@ -205,6 +224,9 @@ export const modulePages: Readonly<Record<string, ModulePageContent>> = {
   rdo: {
     eyebrow: 'Relatórios e indicadores',
     metaDescription: 'Conheça o RDO do SGS Segurança: Relatório Diário de Obra no fluxo de Segurança e Saúde do Trabalho.',
+    rule: 'O PDF final precisa de aprovação e duas assinaturas, responsável e engenheiro. Uma paralisação precisa de motivo.',
+    ruleSource: 'rdos.service.ts:912, 2914, 2927',
+    document: { src: '/module-documents/rdo-template-final-assinado-pagina-1.png', filename: 'rdo-template-final-assinado.pdf', width: 910, height: 1287, alt: 'Primeira página de um relatório diário de obra assinado, com dados fictícios.' },
     intro: [
       'O RDO — Relatório Diário de Obra — é o registro diário no fluxo de segurança do SGS. Na frente de Relatórios e indicadores, ele organiza o que acontece na obra a cada dia, conectando o registro de campo à evidência e ao painel de quem decide.',
       'A jornada do SGS liga o registro à gestão. O técnico preenche o registro com foto e observação; a aprovação e a assinatura deixam claro quem validou e quando; o resultado pode entrar em um relatório ou no acervo antes de aparecer para a gestão. O RDO é o ponto diário desse fluxo, reunindo a rotina da obra em um registro consultável.',

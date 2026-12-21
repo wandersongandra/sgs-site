@@ -26,7 +26,7 @@ const jsonLd = [
 ];
 const wa = whatsappUrl('Olá! Quero conhecer os módulos do SGS Segurança.');
 ---
-<BaseLayout title="Módulos | SGS Segurança" description={`Conheça os ${moduleCount} módulos do SGS Segurança para gestão de SST.`} canonicalPath="/modulos/" jsonLd={jsonLd} motionMode="lite">
+<BaseLayout title="Módulos | SGS Segurança" description={`Conheça os ${moduleCount} módulos do SGS Segurança para gestão de SST.`} canonicalPath="/modulos/" jsonLd={jsonLd}>
   <Header />
   <main id="conteudo" tabindex="-1" class="module-hub">
     <div class="container">
@@ -39,10 +39,9 @@ const wa = whatsappUrl('Olá! Quero conhecer os módulos do SGS Segurança.');
 
       <div class="module-catalog">
         {moduleGroups.map((group) => (
-          <section class="module-group" aria-labelledby={`group-${group.id}`} data-reveal>
+          <section class="module-group" aria-labelledby={`group-${group.id}`}>
             <div class="module-group-head">
               <div>
-                <span class="sec-label">{group.mockLabel}</span>
                 <h2 id={`group-${group.id}`}>{group.title}</h2>
               </div>
               <p>{group.lead}</p>
@@ -52,7 +51,6 @@ const wa = whatsappUrl('Olá! Quero conhecer os módulos do SGS Segurança.');
                 <article id={module.slug} class="module-detail">
                   <div class="module-detail-head">
                     <span class="mod-icon-sq"><Icon name={module.icon} size={22} /></span>
-                    <span class={`module-status module-status--${module.statusTone}`}>{module.status}</span>
                   </div>
                   {module.publishPage
                     ? <h3><a class="module-detail-link" href={`/modulos/${module.slug}/`}>{module.full}</a></h3>
@@ -66,7 +64,7 @@ const wa = whatsappUrl('Olá! Quero conhecer os módulos do SGS Segurança.');
         ))}
       </div>
 
-      <div class="hub-cta" data-reveal>
+      <div class="hub-cta">
         <h2>Quer entender o fluxo para sua operação?</h2>
         <p>O SGS está em testes e ainda não está à venda. Fale comigo no WhatsApp para comentar sua operação.</p>
         <a class="btn btn--wa" href={wa} target="_blank" rel="noopener noreferrer">Falar sobre o SGS</a>

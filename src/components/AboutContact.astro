@@ -1,0 +1,38 @@
+---
+import Icon from './Icon.astro';
+import { site, whatsappUrl } from '../data/site';
+
+const wa = whatsappUrl('Olá! Quero comentar a rotina de SST da minha operação.');
+---
+<section id="sobre" class="section section--paper">
+  <div class="container about-grid">
+    <div>
+      <span class="sec-label">Quem faz e em que fase está</span>
+      <h2 class="sec-title">O SGS foi construído por um técnico de segurança do trabalho.</h2>
+      <p class="sec-lead sec-lead--flush">Eu estou testando o sistema com a rotina real de quem precisa entregar APR, PT e registros de treinamento antes de entrar no cliente.</p>
+    </div>
+
+    <div class="about-details">
+      <div class="about-detail">
+        <strong>Fase atual</strong>
+        <p>{site.availabilityNotice}</p>
+      </div>
+      <div class="about-detail">
+        <strong>Proteção de dados</strong>
+        <ul class="plain-list">
+          <li>Isolamento entre clientes reforçado por RLS no PostgreSQL.</li>
+          <li>Trilha de auditoria para ações importantes.</li>
+          <li>Acesso restrito a dados de saúde.</li>
+        </ul>
+      </div>
+      <div class="about-contact">
+        <strong>Quer falar comigo?</strong>
+        <p>O WhatsApp chega direto até mim. O SGS ainda está em testes e não está à venda.</p>
+        <a class="btn btn--wa" href={wa} target="_blank" rel="noopener noreferrer">
+          <Icon name="whatsapp" size={18} />
+          <span>Pedir contato no WhatsApp · {site.whatsappDisplay}</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

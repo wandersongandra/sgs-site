@@ -3,7 +3,7 @@ export const site = {
   shortName: 'SGS',
   title: 'SGS Segurança | Gestão de Segurança do Trabalho',
   description:
-    'Sistema para gestão de Segurança e Saúde do Trabalho: análise de risco, permissão de trabalho, checklists, documentos, treinamentos, exames e indicadores — com uso em campo e Sophie IA.',
+    'Sistema para contratadas que precisam entregar APR, PT e registros de treinamento antes de iniciar um serviço em uma planta ou obra.',
   locale: 'pt-BR',
   canonicalUrl: 'https://sgsseguranca.com.br',
   url: 'https://sgsseguranca.com.br',
@@ -34,23 +34,17 @@ export const edgePolicy = {
 } as const;
 
 export const homeNavigation = [
-  { id: 'produto', label: 'Produto' },
-  { id: 'perfis', label: 'Para quem é' },
-  { id: 'modulos', label: 'Módulos' },
+  { id: 'fluxo', label: 'APR e PT' },
   { id: 'offline', label: 'Offline' },
-  { id: 'sophie', label: 'Sophie IA' },
-  { id: 'seguranca', label: 'Segurança' },
-  { id: 'perguntas', label: 'Perguntas' },
+  { id: 'modulos', label: 'Módulos' },
+  { id: 'sobre', label: 'Sobre o SGS' },
 ] as const;
 
 export const footerSectionLinks = [
-  { id: 'produto', label: 'O problema' },
-  { id: 'perfis', label: 'Para quem é' },
-  { id: 'modulos', label: '22 módulos' },
+  { id: 'fluxo', label: 'APR e PT' },
   { id: 'offline', label: 'Modo offline' },
-  { id: 'sophie', label: 'Sophie IA' },
-  { id: 'seguranca', label: 'Segurança e LGPD' },
-  { id: 'perguntas', label: 'Perguntas frequentes' },
+  { id: 'modulos', label: '22 módulos' },
+  { id: 'sobre', label: 'Sobre o SGS' },
 ] as const;
 
 export const footerPageLinks = [
